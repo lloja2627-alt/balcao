@@ -1,1 +1,23 @@
-# balcao
+# Balcão de pedidos
+
+Cardápio digital e painel de pedidos para lanchonete. Funciona no celular.
+
+- **Link do cliente:** https://lloja2627-alt.github.io/balcao/#cliente
+  O cliente monta a sacola e envia. O pedido cai sozinho no painel e o cliente acompanha a etapa.
+- **Painel da loja:** https://lloja2627-alt.github.io/balcao/
+  Entre com o e-mail e a senha do dono (em Pedidos → Entrar). Pedidos novos aparecem na hora.
+
+## Como funciona
+
+- `index.html`: o aplicativo inteiro, num arquivo só (publicado pelo GitHub Pages).
+- Banco de dados: Supabase, projeto `balcao`. Estrutura e regras de segurança em `supabase/schema.sql`.
+- A chave que aparece no `index.html` é a chave pública (anon) do Supabase. Ela foi feita para ficar na página: quem não está logado só consegue ler o cardápio e criar pedido. Nunca coloque aqui a chave `service_role`.
+- Quando o dono muda o cardápio (preço, foto, produto, loja aberta/fechada), o link do cliente se atualiza sozinho, sem mudar o endereço.
+
+## Primeiro acesso do dono
+
+1. No Supabase: Authentication → Users → Add user → e-mail e senha (marque "Auto Confirm User").
+2. Abra o painel, toque em **Entrar** e use esse e-mail e senha.
+3. No primeiro login a loja é criada online com o cardápio que está no aparelho.
+
+Ilustrações: Fluent Emoji 3D, © Microsoft, licença MIT. Foto do hambúrguer: Renee Comet, National Cancer Institute (domínio público).
