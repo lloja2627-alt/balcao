@@ -1153,11 +1153,9 @@ function vGastos(){carregaX().catch(()=>{});
 }
 async function gExcel(){try{await carregaX()}catch(e){toast('Não deu para preparar o Excel agora. Confira a internet.');return}
  const G=[...gastos()].sort((a,b)=>a.t-b.t);if(!G.length){toast('Nenhum gasto lançado ainda');return}
- const rows=[['Data','Mês','Item','Valor']].concat(G.map(g=>{const d=new Date(g.t);return[ddmmaa(g.t),MESES[d.getMonth()]+'/'+d.getFullYear(),g.item,+g.v.toFixed(2)]}));rows.push(['','','Total',+G.reduce((s,g)=>s+g.v,0).toFixed(2)]);
- const pm={};G.forEach(g=>{const d=new Date(g.t),k=d.getFullYear()*12+d.getMonth();pm[k]=(pm[k]||0)+g.v});
- const mes=[['Mês','Gastos','Vendas','Lucro']].concat(Object.keys(pm).map(Number).sort((a,b)=>a-b).map(k=>{const a=new Date(Math.floor(k/12),k%12,1).getTime(),b=new Date(Math.floor(k/12),k%12+1,1).getTime(),v=ADM.orders.filter(o=>o.t>=a&&o.t<b&&!o.naoConta&&o.status!=='cancelado').reduce((s,o)=>s+total(o),0);return[MESES[k%12]+'/'+Math.floor(k/12),+pm[k].toFixed(2),+v.toFixed(2),+(v-pm[k]).toFixed(2)]}));
- const wb=XLSX.utils.book_new();for(const [n,r,w] of [['Gastos',rows,[11,16,40,12]],['Por mês',mes,[16,13,13,13]]]){const ws=XLSX.utils.aoa_to_sheet(r);ws['!cols']=w.map(x=>({wch:x}));
-  const rg=XLSX.utils.decode_range(ws['!ref']);for(let i=1;i<=rg.e.r;i++)for(let c=0;c<=rg.e.c;c++){const cell=ws[XLSX.utils.encode_cell({r:i,c})];if(cell&&cell.t==='n')cell.z='"R$" #,##0.00'}XLSX.utils.book_append_sheet(wb,ws,n)}
+ const L=[[ADM.loja.nome+': gastos lançados'],['Gerado em '+ddmmaa(Date.now())+' '+hm(Date.now())],[],['Data','Item','Valor']],fmt={};
+ G.forEach(g=>{fmt[L.length+',2']='r';L.push([ddmmaa(g.t),g.item,+g.v.toFixed(2)])});fmt[L.length+',2']='r';L.push(['','Total',+G.reduce((s,g)=>s+g.v,0).toFixed(2)]);
+ const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,folhaUma(XLSX,{L,fmt,w:[12,40,13]}),'Gastos');
  const buf=XLSX.write(wb,{bookType:'xlsx',type:'array'}),nome='gastos-'+ADM.loja.nome.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-')+'-'+ddmmaa(Date.now()).replace(/\//g,'-')+'.xlsx';
  if(DL){try{await DL.save({filename:nome,data:new Uint8Array(buf)});toast('Gastos salvos em Excel')}catch(e){toast('Não deu para baixar aqui')}return}
  const u=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})),a=document.createElement('a');a.href=u;a.download=nome;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Gastos baixados em Excel')}
@@ -1269,37 +1267,36 @@ function vRel(){
  ${demo?'<p class="note">Há vendas simuladas (marcadas "exemplo") misturadas nos números.</p>':''}`;
 }
 /* ---- exportar ---- */
-function planilhas(){
- const {F,R}=rel,per=periodo==='data'?'Período escolhido':PER.find(p=>p[0]===periodo)[1];
- const Pd=[['Nº','Data','Hora','Cliente','Telefone','Tipo','Status','Pagamento','Bairro','Referência','Itens','Subtotal','Taxa/serviço','Desconto','Total']].concat([...R.os].sort((a,b)=>a.t-b.t).map(o=>[o.n,ddmmaa(o.t),hm(o.t),o.cli,o.tel||'',tipoTxt[o.tipo]||o.tipo,STATUS[o.status]||o.status,o.pag||'',o.bairro||'',o.ref||'',o.itens.map(i=>i.q+'x '+i.nome+(xt(i).length?' ('+xt(i).join(' · ')+')':'')).join('; '),+sub(o).toFixed(2),+o.taxa.toFixed(2),+o.desc.toFixed(2),+total(o).toFixed(2)]));
- const It=[['Nº pedido','Data','Produto','Categoria','Vem com / escolhas / adicionais','Quantidade','Preço unitário','Total']].concat(R.its.map(i=>[i.o.n,ddmmaa(i.o.t),i.nome,catDe(i),xt(i).join(' · '),i.q,+i.preco.toFixed(2),+(i.preco*i.q).toFixed(2)]));
- const pv=Object.fromEntries(agr(R.its,i=>i.nome,i=>i.preco*i.q));
- const Pr=[['Produto','Categoria','Quantidade','Receita']].concat(agr(R.its,i=>i.nome,i=>i.q).map(x=>[x[0],catDe(R.its.find(i=>i.nome===x[0])),x[1],+pv[x[0]].toFixed(2)]));
- const Di=[['Data','Pedidos','Faturamento','Ticket médio']].concat(serieTempo(F,R).filter(x=>x.n).map(x=>[x.l,x.n,+x.v.toFixed(2),+(x.v/x.n).toFixed(2)]));
- const tab=(t,l)=>[[t,'Valor','% do total']].concat(l.map(x=>[x[0],+x[1].toFixed(2),+(R.fat?x[1]/R.fat:0).toFixed(4)]));
- const cn=Object.fromEntries(agr(R.ok,o=>o.cli,()=>1));
- const Re=[['Indicador','Valor'],['Loja',S.loja.nome],['Período',per+(F[0]?` (${ddmmaa(F[0])} a ${ddmmaa(Math.min(F[1],Date.now())-1)})`:'')],['Gerado em',ddmmaa(Date.now())+' '+hm(Date.now())],
-  ['Faturamento (R$)',+R.fat.toFixed(2)],['Gastos (R$)',+R.gas.toFixed(2)],['Lucro (R$)',+R.lucro.toFixed(2)],['Margem de lucro (%)',R.marg!=null?+R.marg.toFixed(4):'sem vendas'],['Taxas de entrega (R$)',+R.taxas.toFixed(2)],['Descontos dados (R$)',+R.descs.toFixed(2)],['Pedidos',R.n],['Ticket médio (R$)',+R.tk.toFixed(2)],['Itens vendidos',R.itens],['Tempo médio de preparo (min)',R.prep!=null?Math.round(R.prep):'sem dados'],
-  ['Vendas em combos (% do valor)',+R.pcmb.toFixed(4)],['Pedidos cancelados',R.canc],['Taxa de cancelamento',+R.pcanc.toFixed(4)],['Clientes identificados',R.clientes],['Clientes que voltaram',R.volta]];
- const Ga=[['Data','Item','Valor']].concat([...R.gs].sort((a,b)=>a.t-b.t).map(g=>[ddmmaa(g.t),g.item,+g.v.toFixed(2)]));
- if(R.gs.length)Ga.push(['','Total de gastos',+R.gas.toFixed(2)]);else Ga.push(['','Nenhum gasto lançado neste período. Lance na aba Gastos do painel.','']);
- return [['Resumo',Re,[34,30]],['Gastos',Ga,[11,40,12]],['Pedidos',Pd,[6,11,6,22,15,10,18,14,12,50,10,10,10,10]],['Itens',It,[9,11,28,22,30,10,13,10]],['Produtos',Pr,[30,22,11,11]],['Por dia',Di,[10,9,13,13]],
-  ['Por tipo de pedido',tab('Tipo',agr(R.ok,o=>tipoTxt[o.tipo]||o.tipo,total)),[20,12,11]],['Pagamento',tab('Forma',agr(R.ok,o=>(o.pag||'').replace(/ \(.*\)$/,'')||'Não informado',total)),[20,12,11]],
-  ['Dia da semana',[['Dia','Pedidos','Faturamento','Ticket médio']].concat([1,2,3,4,5,6,0].map(d=>{const os=R.ok.filter(o=>new Date(o.t).getDay()===d),v=os.reduce((s,o)=>s+total(o),0);return[['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'][d],os.length,+v.toFixed(2),os.length?+(v/os.length).toFixed(2):0]})),[12,9,13,13]],
-  ['Bairros',[['Bairro','Entregas','Faturamento','Taxas de entrega']].concat(agr(R.ok.filter(o=>o.tipo==='entrega'),o=>o.bairro||'Sem bairro',total).map(x=>{const os=R.ok.filter(o=>o.tipo==='entrega'&&(o.bairro||'Sem bairro')===x[0]);return[x[0],os.length,+x[1].toFixed(2),+os.reduce((s,o)=>s+(+o.taxa||0),0).toFixed(2)]})),[22,10,13,16]],
-  ['Clientes',[['Cliente','Pedidos','Total gasto']].concat(agr(R.ok.filter(o=>o.tipo!=='mesa'),o=>o.cli,total).map(x=>[x[0],cn[x[0]],+x[1].toFixed(2)])),[26,9,12]]];
+function pedidosLinhas(){return [['Nº','Data','Hora','Cliente','Telefone','Tipo','Status','Pagamento','Bairro','Referência','Itens','Subtotal','Taxa/serviço','Desconto','Total']].concat([...rel.R.os].sort((a,b)=>a.t-b.t).map(o=>[o.n,ddmmaa(o.t),hm(o.t),o.cli,o.tel||'',tipoTxt[o.tipo]||o.tipo,STATUS[o.status]||o.status,o.pag||'',o.bairro||'',o.ref||'',o.itens.map(i=>i.q+'x '+i.nome+(xt(i).length?' ('+xt(i).join(' · ')+')':'')).join('; '),+sub(o).toFixed(2),+o.taxa.toFixed(2),+o.desc.toFixed(2),+total(o).toFixed(2)]))}
+/* Excel de uma aba só: blocos empilhados, só as colunas principais. fmt marca células: 'r' = R$, 'p' = % */
+function umaAba(){
+ const {F,R}=rel,per=periodo==='data'?'Período escolhido':PER.find(p=>p[0]===periodo)[1],L=[],fmt={};
+ const add=(row,f)=>{if(f)row.forEach((v,c)=>{if(f[c]&&typeof v==='number')fmt[L.length+','+c]=f[c]});L.push(row)};
+ add([S.loja.nome+': relatório']);
+ add([per+(F[0]?` (${ddmmaa(F[0])} a ${ddmmaa(Math.min(F[1],Date.now())-1)})`:'')+', gerado em '+ddmmaa(Date.now())+' '+hm(Date.now())]);add([]);
+ add(['Resumo']);
+ add(['Vendas','Gastos','Lucro','Margem','Pedidos','Ticket médio','Cancelados']);
+ add([+R.fat.toFixed(2),+R.gas.toFixed(2),+R.lucro.toFixed(2),R.marg!=null?+R.marg.toFixed(4):'-',R.n,+R.tk.toFixed(2),R.canc],['r','r','r','p','','r','']);add([]);
+ add(['Gastos']);add(['Data','Item','Valor']);
+ const gs=[...R.gs].sort((a,b)=>a.t-b.t);gs.forEach(g=>add([ddmmaa(g.t),g.item,+g.v.toFixed(2)],{2:'r'}));
+ if(gs.length)add(['','Total de gastos',+R.gas.toFixed(2)],{2:'r'});else add(['','Nenhum gasto lançado neste período.']);add([]);
+ const pv=Object.fromEntries(agr(R.its,i=>i.nome,i=>i.preco*i.q)),top=agr(R.its,i=>i.nome,i=>i.q).slice(0,10);
+ if(top.length){add(['Mais vendidos']);add(['Produto','Quantidade','Receita']);top.forEach(x=>add([x[0],x[1],+pv[x[0]].toFixed(2)],{2:'r'}));add([])}
+ add(['Pedidos']);
+ add(['Nº','Data','Hora','Cliente','Tipo','Pagamento','Status','Total','Itens']);
+ const os=[...R.os].sort((a,b)=>a.t-b.t);
+ os.forEach(o=>add([o.n,ddmmaa(o.t),hm(o.t),o.cli||'',tipoTxt[o.tipo]||o.tipo,(o.pag||'').replace(/ \(.*\)$/,''),STATUS[o.status]||o.status,+total(o).toFixed(2),o.itens.map(i=>i.q+'x '+i.nome).join(', ')],{7:'r'}));
+ if(!os.length)add(['','Nenhum pedido neste período.']);else add(['','','','','','','Total (sem cancelados)',+R.fat.toFixed(2)],{7:'r'});
+ return {L,fmt,w:[22,12,12,22,12,14,22,13,50]};
 }
+function folhaUma(XL,{L,fmt,w}){const ws=XL.utils.aoa_to_sheet(L);ws['!cols']=w.map(x=>({wch:x}));
+ for(const k in fmt){const [r,c]=k.split(',').map(Number),cell=ws[XL.utils.encode_cell({r,c})];if(cell)cell.z=fmt[k]==='r'?'"R$" #,##0.00':'0.0%'}return ws}
 let xlsxP=null;
 const carregaX=()=>xlsxP||(xlsxP=new Promise((r,j)=>{if(window.XLSX)return r();const sc=document.createElement('script');const loc=/^https?:$/.test(location.protocol)&&!window.claude;sc.src=loc?'vendor/xlsx.full.min.js':'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';sc.onload=r;sc.onerror=()=>{if(loc&&!sc.dataset.cdn){sc.remove();const s2=document.createElement('script');s2.dataset.cdn=1;s2.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s2.onload=r;s2.onerror=()=>{xlsxP=null;j()};document.head.append(s2);return}xlsxP=null;j()};document.head.append(sc)}));
 async function baixarExcel(){const bt=$('xlsx');if(bt){bt.disabled=true;bt.textContent='Gerando Excel…'}try{await baixarExcel2()}finally{const b2=$('xlsx');if(b2){b2.disabled=false;b2.textContent='Baixar relatório em Excel'}}}
 async function baixarExcel2(){
  try{await carregaX()}catch(e){toast('Não deu para preparar o Excel. Use "Copiar pedidos".');return}
- const wb=XLSX.utils.book_new();
- for(const [nome,rows,w] of planilhas()){const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=w.map(x=>({wch:x}));
-  const rg=XLSX.utils.decode_range(ws['!ref']);for(let r=1;r<=rg.e.r;r++)for(let c=0;c<=rg.e.c;c++){const cell=ws[XLSX.utils.encode_cell({r,c})];if(cell&&cell.t==='n'){const h=String(rows[0][c]);
-   const lb=String(rows[r][0]);if(nome==='Resumo'){if(/\(R\$\)/.test(lb))cell.z='"R$" #,##0.00';else if(/\(%\)|^Taxa de canc|^Vendas em combos/.test(lb))cell.z='0.0%';continue}
-   if(/Valor|Subtotal|Taxa|Desconto|Total|Preço|Receita|Faturamento|Ticket|Gasto/.test(h))cell.z='"R$" #,##0.00';if(/^%|% do/.test(h))cell.z='0.0%'}}
-  XLSX.utils.book_append_sheet(wb,ws,nome)}
+ const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,folhaUma(XLSX,umaAba()),'Relatório');
  const buf=XLSX.write(wb,{bookType:'xlsx',type:'array'});
  const nome=`relatorio-${S.loja.nome.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-')}-${periodo}-${ddmmaa(Date.now()).replace(/\//g,'-')}.xlsx`;
  if(!DL){try{const u=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})),a=document.createElement('a');a.href=u;a.download=nome;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Relatório em Excel baixado')}catch(e){toast('Não deu para baixar aqui. Use "Copiar pedidos".')}return}
@@ -1359,7 +1356,7 @@ async function planilhaSemanal(arquivo){
  if(DL){try{await DL.save({filename:nome,data:out});toast(msg)}catch(e){toast('Não deu para baixar aqui')}return}
  const u=URL.createObjectURL(new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})),a=document.createElement('a');a.href=u;a.download=nome;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast(msg)}
 function copiarExcel(){
- const rows=planilhas()[1][1],t=rows.map(r=>r.map(v=>typeof v==='number'?String(v).replace('.',','):String(v).replace(/[\t\n]/g,' ')).join('\t')).join('\n');
+ const rows=pedidosLinhas(),t=rows.map(r=>r.map(v=>typeof v==='number'?String(v).replace('.',','):String(v).replace(/[\t\n]/g,' ')).join('\t')).join('\n');
  navigator.clipboard?.writeText(t).then(()=>toast(`${rows.length-1} pedidos copiados: abra o Excel e cole (Ctrl+V)`)).catch(()=>toast('Não deu para copiar'));
 }
 function simular30(){
