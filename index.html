@@ -199,7 +199,8 @@ a.btn.p{background:var(--red);color:#fff}a.btn.wa{background:#1f8f4e;color:#fff}
 body.cli #nav,body.cli #abertoBtn,body.cli #admTag{display:none}body.cli #marca{pointer-events:none}
 #gate{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px;background:#f8f5f2;overflow:auto}#gate[hidden]{display:none}
 #gate .gc{width:min(100%,400px);background:#fff;border:1px solid var(--line);border-radius:20px;padding:26px 22px;display:grid;gap:14px;box-shadow:0 10px 30px rgba(0,0,0,.08)}
-#gate h2{margin:0;font-size:26px}#gate a{color:var(--red);font-weight:700}#gate .gl{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--red);margin:0}
+#gate h1{margin:0;font-size:26px;font-family:Archivo,Inter,sans-serif}#gate a{color:var(--red);font-weight:700}#gate .gl{font-size:15px;font-weight:700;color:var(--red);margin:0}.pwd{position:relative;display:block}.pwd input{padding-right:84px}.pwd button{position:absolute;right:6px;top:50%;transform:translateY(-50%);min-height:36px;padding:4px 10px;border:0;background:none;color:var(--red);font-weight:700;cursor:pointer}
+.av{position:relative}.av .ok{position:absolute;right:0;bottom:0;width:11px;height:11px;border-radius:50%;background:#1f9d55;box-shadow:0 0 0 2px #fff}
 body.gate #nav,body.gate .top,body.gate #main,body.gate #cartbar{visibility:hidden}body.cli .top{padding-bottom:14px}
 .cliban{background:var(--yel);color:#1d1410;border-radius:12px;padding:10px 14px;margin-bottom:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;font-weight:600}
 .cliban a{color:inherit}
@@ -615,14 +616,16 @@ function gate(){const g=$('gate');if(!g)return;const on=gated();document.body.cl
  if(!on){if(!g.hidden){g.hidden=true;g.innerHTML=''}return}
  if($('dlg').open)$('dlg').close();if(tI>=0)tourEnd();
  const st=SB_CHK?'form':'load';if(!g.hidden&&g.dataset.st===st)return;g.hidden=false;g.dataset.st=st;
- if(!SB_CHK){g.innerHTML='<div class="gc"><p class="gl">Área da loja</p><h2>Carregando…</h2></div>';return}
- g.innerHTML=`<form class="gc" id="gF" novalidate><p class="gl">Área da loja</p><h2>Entrar no painel</h2><p class="note" style="margin:0">Só o dono da loja entra aqui. O login fica salvo neste aparelho.</p>
- <label>E-mail<input id="gE" type="email" autocomplete="username" required value="${esc((()=>{try{return localStorage.getItem('balcao-email')||''}catch(e){return ''}})())}"></label><label>Senha<input id="gS" type="password" autocomplete="current-password" required></label>
- <div class="note" id="gErr" style="color:var(--red)"></div><button type="submit" class="p" id="gOk">Entrar</button>
+ if(!SB_CHK){g.innerHTML='<div class="gc" aria-busy="true"><p class="gl">Balcão de pedidos</p><h1>Carregando…</h1></div>';return}
+ g.innerHTML=`<form class="gc" id="gF" novalidate><p class="gl">Balcão de pedidos</p><h1>Entrar no painel</h1><p class="note" style="margin:0">Só o dono da loja entra aqui. O login fica salvo neste aparelho.</p>
+ <label>E-mail<input id="gE" type="email" autocomplete="username" required value="${esc((()=>{try{return localStorage.getItem('balcao-email')||''}catch(e){return ''}})())}"></label><label>Senha<span class="pwd"><input id="gS" type="password" autocomplete="current-password" required><button type="button" id="gVer" aria-pressed="false">Mostrar</button></span></label>
+ <div class="note" id="gErr" role="alert" aria-live="assertive" style="color:var(--red)"></div><button type="submit" class="p" id="gOk">Entrar</button>
  <p class="note" style="margin:0">É cliente? <a href="#cliente">Abrir o cardápio</a></p></form>`;
- $('gF').onsubmit=async e=>{e.preventDefault();const sb=SBC;if(!sb){$('gErr').textContent='Sem conexão com o servidor. Confira a internet e recarregue a página.';return}const b=$('gOk');b.disabled=true;b.textContent='Entrando…';
+ $('gVer').onclick=()=>{const i=$('gS'),v=i.type==='password';i.type=v?'text':'password';$('gVer').textContent=v?'Esconder':'Mostrar';$('gVer').setAttribute('aria-pressed',String(v));i.focus()};
+ setTimeout(()=>($('gE').value?$('gS'):$('gE'))?.focus(),0);
+ $('gF').onsubmit=async e=>{e.preventDefault();$('gErr').textContent='';const em=$('gE').value.trim();if(!/^\S+@\S+\.\S+$/.test(em)){$('gErr').textContent='Digite o e-mail completo, como nome@gmail.com.';$('gE').focus();return}if(!$('gS').value){$('gErr').textContent='Digite a senha.';$('gS').focus();return}const sb=SBC;if(!sb){$('gErr').textContent='Sem conexão com o servidor. Confira a internet e recarregue a página.';return}const b=$('gOk');b.disabled=true;b.textContent='Entrando…';
   const {error}=await sb.auth.signInWithPassword({email:$('gE').value.trim(),password:$('gS').value});b.disabled=false;b.textContent='Entrar';
-  if(error){$('gErr').textContent='Não deu para entrar: confira o e-mail e a senha.';return}
+  if(error){$('gErr').textContent=/fetch|network/i.test(error.message||'')?'Sem conexão. Confira a internet e tente de novo.':'E-mail ou senha incorretos. Confira e tente de novo.';$('gS').select();return}
   try{localStorage.setItem('balcao-email',$('gE').value.trim())}catch(e){}
   await sbAdmin();if(S===ADM&&!gated()){if(!S.cadastro)abrirCadastro();else convidarTour()}}}
 function sbLogin(){const sb=SBC;if(!sb)return;
@@ -1392,7 +1395,7 @@ function render(){
  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===view||a.dataset.also===view||(view==='cardapio'&&a.dataset.v==='editar')));
  document.querySelectorAll('#nav a[data-v=mesas]').forEach(a=>a.hidden=!usaMesa());if(view==='mesas'&&S===ADM&&!usaMesa()){view='loja';$('main').innerHTML=VIEWS.loja()}
  const nn=S.orders.filter(o=>o.status==='novo').length;$('nNovos').hidden=!nn;$('nNovos').textContent=nn;
- $('nomeLoja').textContent=S.loja.nome;$('crumbV').textContent=TIT[view]||'';$('sideLoja').textContent=S.loja.nome||'Minha loja';$('avatar').textContent=(S.loja.nome||'B').trim().charAt(0).toUpperCase();$('abertoTxt').textContent=S.loja.aberto?'Loja aberta':'Loja fechada';$('abertoBtn').classList.toggle('fech',!S.loja.aberto);$('abertoDot').classList.toggle('off',!S.loja.aberto);
+ $('nomeLoja').textContent=S.loja.nome;$('crumbV').textContent=TIT[view]||'';$('sideLoja').textContent=S.loja.nome||'Minha loja';$('avatar').innerHTML=esc((ADM.loja.nome||'B').trim().charAt(0).toUpperCase())+(SB_USER?'<span class="ok" aria-hidden="true"></span>':'');$('avatar').setAttribute('aria-label',SB_USER?'Sua conta (conectado)':'Sua conta');$('abertoTxt').textContent=S.loja.aberto?'Loja aberta':'Loja fechada';$('abertoBtn').classList.toggle('fech',!S.loja.aberto);$('abertoDot').classList.toggle('off',!S.loja.aberto);
  if(view==='whatsapp'){const m=$('msgs');if(m)m.scrollTop=m.scrollHeight}
  renderCart();
  if(tI>=0)setTimeout(tourShow,30);
@@ -1524,7 +1527,8 @@ function contaAbre(){const m=$('acct'),av=$('avatar'),L=ADM.loja,ini=(L.nome||'B
 $('avatar').onclick=e=>{e.stopPropagation();$('acct').hidden?contaAbre():contaFecha()};
 $('acct').onclick=e=>{const b=e.target.closest('a,button');if(!b)return;if(b.id==='acCopia')copiaCli();else if(b.id==='acSair')sbSair();contaFecha()};
 document.addEventListener('click',e=>{if(!e.target.closest('#acct,#avatar'))contaFecha()});
-addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('acct').hidden){contaFecha();$('avatar').focus()}});
+addEventListener('keydown',e=>{const m=$('acct');if(m.hidden)return;if(e.key==='Escape'){contaFecha();$('avatar').focus();return}
+ if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const it=[...m.querySelectorAll('a,button')],k=it.indexOf(document.activeElement);it[(k+(e.key==='ArrowDown'?1:-1)+it.length)%it.length]?.focus()}});
 addEventListener('resize',contaFecha);addEventListener('hashchange',contaFecha);
 const tip=$('tip');
 const showTip=e=>{const el=e.target.closest?.('[data-tip]');if(!el){tip.hidden=true;return}tip.textContent=el.dataset.tip;tip.hidden=false;const r=el.getBoundingClientRect();
