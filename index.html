@@ -1355,7 +1355,7 @@ async function planilhaSemanal(arquivo){
  if(zip.file('xl/calcChain.xml')){zip.remove('xl/calcChain.xml');const ct=await zip.file('[Content_Types].xml').async('string');zip.file('[Content_Types].xml',ct.replace(/<Override[^>]*calcChain[^>]*\/>/,''));const r2=await zip.file('xl/_rels/workbook.xml.rels').async('string');zip.file('xl/_rels/workbook.xml.rels',r2.replace(/<Relationship[^>]*calcChain[^>]*\/>/,''))}
  const out=await zip.generateAsync({type:'uint8array',compression:'DEFLATE'});
  const nome=arquivo?arquivo.name.replace(/\.xlsx$/i,'')+'-atualizada.xlsx':`controle-semanal-${ADM.loja.nome.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-')}-${ddmmaa(Date.now()).replace(/\//g,'-')}.xlsx`;
- const msg=`${os.length} pedido${os.length===1?'':'s'} e ${gs.length} gasto${gs.length===1?'':'s'} na planilha`;
+ const msg=`${os.length} pedido${os.length===1?'':'s'} e ${gs.length} gasto${gs.length===1?'':'s'} na planilha`+(arquivo&&(alvo.Contas||alvo.Semanas)?'. Essa planilha é da versão antiga: baixe a planilha semanal nova para ter caixa e devolução do investimento.':'');
  if(DL){try{await DL.save({filename:nome,data:out});toast(msg)}catch(e){toast('Não deu para baixar aqui')}return}
  const u=URL.createObjectURL(new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})),a=document.createElement('a');a.href=u;a.download=nome;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast(msg)}
 function copiarExcel(){
