@@ -1296,7 +1296,7 @@ const carregaZip=()=>zipP||(zipP=new Promise((r,j)=>{if(window.JSZip)return r();
 const NSX='http://schemas.openxmlformats.org/spreadsheetml/2006/main';
 const serial=t=>{const d=new Date(t);return Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(1899,11,30))/864e5)};
 const colN=c=>String.fromCharCode(65+c);
-function folha(doc){const sd=doc.getElementsByTagNameNS(NSX,'sheetData')[0],rows=new Map();for(const r of sd.children)rows.set(+r.getAttribute('r'),r);
+function folha(doc,SS=[]){const sd=doc.getElementsByTagNameNS(NSX,'sheetData')[0],rows=new Map();for(const r of sd.children)rows.set(+r.getAttribute('r'),r);
  const linha=n=>{let r=rows.get(n);if(r)return r;r=doc.createElementNS(NSX,'row');r.setAttribute('r',n);let nx=null;for(const [k,el] of rows)if(k>n&&(!nx||k<+nx.getAttribute('r')))nx=el;sd.insertBefore(r,nx);rows.set(n,r);return r};
  const cel=(ref,n)=>{const r=linha(n);for(const c of r.children)if(c.getAttribute('r')===ref)return c;const c=doc.createElementNS(NSX,'c');c.setAttribute('r',ref);
   const col=ref.replace(/\d+/,'');let nx=null;for(const x of r.children){const cx=x.getAttribute('r').replace(/\d+/,'');if(cx.length>col.length||(cx.length===col.length&&cx>col)){nx=x;break}}r.insertBefore(c,nx);return c};
@@ -1304,8 +1304,10 @@ function folha(doc){const sd=doc.getElementsByTagNameNS(NSX,'sheetData')[0],rows
   if(v===''||v==null)return;if(typeof v==='number'){const x=doc.createElementNS(NSX,'v');x.textContent=String(v);el.appendChild(x);return}
   el.setAttribute('t','inlineStr');const is=doc.createElementNS(NSX,'is'),t=doc.createElementNS(NSX,'t');t.setAttribute('xml:space','preserve');t.textContent=String(v);is.appendChild(t);el.appendChild(is)};
  const ultima=(c0,c1)=>{let m=0;for(const [k,r] of rows)for(const c of r.children){const ref=c.getAttribute('r'),ci=ref.replace(/\d+/,'').charCodeAt(0)-65;if(ref.replace(/\d+/,'').length===1&&ci>=c0&&ci<c1&&c.firstChild&&!c.getElementsByTagNameNS(NSX,'f').length)m=Math.max(m,k)}return m};
- const val=(c,n)=>{const r=rows.get(n);if(!r)return '';for(const x of r.children)if(x.getAttribute('r')===colN(c)+n){const v=x.getElementsByTagNameNS(NSX,'v')[0]||x.getElementsByTagNameNS(NSX,'t')[0];return v?v.textContent:''}return ''};
- return{put,ultima,val}}
+ const achar=(c,n)=>{const r=rows.get(n);if(!r)return null;for(const x of r.children)if(x.getAttribute('r')===colN(c)+n)return x;return null};
+ const val=(c,n)=>{const x=achar(c,n);if(!x)return '';const v=x.getElementsByTagNameNS(NSX,'v')[0];if(x.getAttribute('t')==='s'&&v)return SS[+v.textContent]??'';if(v)return v.textContent;return [...x.getElementsByTagNameNS(NSX,'t')].map(t=>t.textContent).join('')};
+ const formula=(c,n)=>!!achar(c,n)?.getElementsByTagNameNS(NSX,'f').length;
+ return{put,ultima,val,formula}}
 async function planilhaSemanal(arquivo){
  try{await carregaZip()}catch(e){toast('Não deu para preparar a planilha. Confira a internet.');return}
  let buf;try{buf=arquivo?await arquivo.arrayBuffer():await (await fetch('vendor/planilha-semanal-modelo.xlsx')).arrayBuffer()}catch(e){toast('Não deu para abrir a planilha modelo.');return}
@@ -1320,17 +1322,22 @@ async function planilhaSemanal(arquivo){
  const {L0,FP,FG,gc}=LAY;
  if(gs.length>FG-L0+1){toast('Muitos gastos para a planilha: ela cabe 2.000.');return}
  const ser=new XMLSerializer(),docs={},fl={};
- for(const n of new Set([LAY.ped,LAY.gas,LAY.ini])){docs[n]=P.parseFromString(await zip.file(alvo[n]).async('string'),'application/xml');fl[n]=folha(docs[n])}
+ let SS=[];const ssf=zip.file('xl/sharedStrings.xml');if(ssf){const sd=P.parseFromString(await ssf.async('string'),'application/xml');SS=[...sd.getElementsByTagNameNS(NSX,'si')].map(si=>[...si.getElementsByTagNameNS(NSX,'t')].map(t=>t.textContent).join(''))}
+ for(const n of new Set([LAY.ped,LAY.gas,LAY.ini])){docs[n]=P.parseFromString(await zip.file(alvo[n]).async('string'),'application/xml');fl[n]=folha(docs[n],SS)}
  const fp=fl[LAY.ped],fg=fl[LAY.gas];
- const fimP=fp.ultima(0,8),fimG=fg.ultima(gc,gc+3),ini=arquivo?Math.max(L0,fimP+1):L0;
+ const NC=LAY.ped==='Pedidos'&&fp.formula(16,L0)?15:8,fimP=fp.ultima(0,NC),fimG=fg.ultima(gc,gc+3),ini=arquivo?Math.max(L0,fimP+1):L0;
  const hm=t=>{const d=new Date(t);return d.getHours()*60+d.getMinutes()},ja=new Map();
- if(arquivo)for(let n=L0;n<=fimP;n++){const a=fp.val(0,n);if(a!=='')ja.set(String(a).trim()+'|'+Math.floor(+fp.val(1,n))+'|'+Math.round(+fp.val(2,n)*1440),n)}
+ const dia=v=>{const m=String(v).trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);return m?serial(new Date(+m[3],m[2]-1,+m[1]).getTime()):Math.floor(+v)},
+  min=v=>{const m=String(v).trim().match(/^(\d{1,2}):(\d{2})/);return m?m[1]*60+ +m[2]:Math.round(+v*1440)};
+ if(arquivo)for(let n=L0;n<=fimP;n++){const a=String(fp.val(0,n)).trim();if(a!==''&&a!=='Nº')ja.set(a+'|'+dia(fp.val(1,n))+'|'+min(fp.val(2,n)),n)}
  const linhaDe=os.map(o=>ja.get(o.n+'|'+serial(o.t)+'|'+hm(o.t))),novos=linhaDe.filter(x=>!x).length;
  if(ini+novos-1>FP){toast('A planilha de pedidos está cheia (3.000 linhas). Baixe uma planilha semanal nova.');return}
  let prox=ini;
  os.forEach((o,k)=>{const n=linhaDe[k]||prox++;
-  [o.n,serial(o.t),+(hm(o.t)/1440).toFixed(6),o.cli||'',tipoTxt[o.tipo]||o.tipo,(o.pag||'').replace(/ \(.*\)$/,''),STATUS[o.status]||o.status,+total(o).toFixed(2)].forEach((v,c)=>fp.put(c,n,v))});
- if(!arquivo)for(let n=os.length+L0;n<=fimP;n++)for(let c=0;c<8;c++)fp.put(c,n,'');
+  (NC===15?[o.n,serial(o.t),+(hm(o.t)/1440).toFixed(6),o.cli||'',o.tel||'',tipoTxt[o.tipo]||o.tipo,STATUS[o.status]||o.status,o.pag||'',o.bairro||'',o.ref||'',
+   o.itens.map(i=>i.q+'x '+i.nome+(xt(i).length?' ('+xt(i).join(' · ')+')':'')).join('; '),+sub(o).toFixed(2),+(+o.taxa||0).toFixed(2),+(+o.desc||0).toFixed(2),+total(o).toFixed(2)]
+  :[o.n,serial(o.t),+(hm(o.t)/1440).toFixed(6),o.cli||'',tipoTxt[o.tipo]||o.tipo,(o.pag||'').replace(/ \(.*\)$/,''),STATUS[o.status]||o.status,+total(o).toFixed(2)]).forEach((v,c)=>fp.put(c,n,v))});
+ if(!arquivo)for(let n=os.length+L0;n<=fimP;n++)for(let c=0;c<NC;c++)fp.put(c,n,'');
  gs.forEach((g,k)=>[serial(g.t),g.item,+g.v.toFixed(2)].forEach((v,c)=>fg.put(gc+c,k+L0,v)));
  for(let n=gs.length+L0;n<=fimG;n++)for(let c=gc;c<gc+3;c++)fg.put(c,n,'');
  if(!arquivo){const ts=[...os.map(o=>o.t),...gs.map(g=>g.t)],t0=ts.length?Math.min(...ts):Date.now(),d=new Date(t0);d.setDate(d.getDate()-((d.getDay()+6)%7));fl[LAY.ini].put(LAY.ic[0],LAY.ic[1],serial(d.getTime()))}
