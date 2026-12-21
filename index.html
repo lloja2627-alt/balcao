@@ -1128,12 +1128,12 @@ const isoT=(iso,base)=>{const [y,m,d]=String(iso).split('-').map(Number);const b
 const gastos=()=>ADM.gastos||(ADM.gastos=[]);
 const MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 let gDraft={item:'',v:'',d:''};
-function vGastos(){
+function vGastos(){carregaX().catch(()=>{});
  const G=[...gastos()].sort((a,b)=>b.t-a.t),t0=d0(),mesIni=new Date(new Date().getFullYear(),new Date().getMonth(),1).getTime();
  const somaDe=(a,b)=>gastos().filter(g=>g.t>=a&&g.t<b).reduce((s,g)=>s+g.v,0);
  const vendMes=S.orders.filter(o=>o.t>=mesIni&&!o.naoConta&&o.status!=='cancelado').reduce((s,o)=>s+total(o),0),gMes=somaDe(mesIni,Infinity);
  const meses={};G.forEach(g=>{const d=new Date(g.t),k=d.getFullYear()+'-'+String(d.getMonth()).padStart(2,'0');(meses[k]=meses[k]||{l:MESES[d.getMonth()]+' de '+d.getFullYear(),it:[],s:0}).it.push(g);meses[k].s+=g.v});
- return `<div class="h2row"><div><h2>Gastos</h2><p class="note" style="margin:6px 0 0">Anote o que a loja comprou ou pagou. Os valores entram no relatório e mostram o lucro.</p></div></div>
+ return `<div class="h2row"><div><h2>Gastos</h2><p class="note" style="margin:6px 0 0">Anote o que a loja comprou ou pagou. Os valores entram no relatório e mostram o lucro.</p></div>${gastos().length?'<button type="button" class="g" id="gXls">Baixar gastos em Excel</button>':''}</div>
  <form class="card gform" id="gAdd" novalidate>
   <label>Item<input id="gItem" maxlength="80" placeholder="Ex.: Pão de hambúrguer" value="${esc(gDraft.item)}" autocomplete="off"></label>
   <label>Valor (R$)<input id="gVal" inputmode="decimal" placeholder="0,00" value="${esc(gDraft.v)}" autocomplete="off"></label>
@@ -1150,6 +1150,16 @@ function vGastos(){
  ${G.length?Object.values(meses).map(m=>`<div class="gmes"><h3>${esc(m.l[0].toUpperCase()+m.l.slice(1))}</h3><b>${brl(m.s)}</b></div><div class="glist">${m.it.map(g=>`<div><span class="gd">${ddmm(g.t)}</span><span>${esc(g.item)}</span><b>${brl(g.v)}</b><button type="button" class="g" data-gdel="${g.id}" aria-label="Apagar ${esc(g.item)}">Apagar</button></div>`).join('')}</div>`).join('')
  :'<div class="card empty">Nenhum gasto lançado ainda. Comece pelo que você comprou hoje.</div>'}`;
 }
+async function gExcel(){try{await carregaX()}catch(e){toast('Não deu para preparar o Excel agora. Confira a internet.');return}
+ const G=[...gastos()].sort((a,b)=>a.t-b.t);if(!G.length){toast('Nenhum gasto lançado ainda');return}
+ const rows=[['Data','Mês','Item','Valor']].concat(G.map(g=>{const d=new Date(g.t);return[ddmmaa(g.t),MESES[d.getMonth()]+'/'+d.getFullYear(),g.item,+g.v.toFixed(2)]}));rows.push(['','','Total',+G.reduce((s,g)=>s+g.v,0).toFixed(2)]);
+ const pm={};G.forEach(g=>{const d=new Date(g.t),k=d.getFullYear()*12+d.getMonth();pm[k]=(pm[k]||0)+g.v});
+ const mes=[['Mês','Gastos','Vendas','Lucro']].concat(Object.keys(pm).map(Number).sort((a,b)=>a-b).map(k=>{const a=new Date(Math.floor(k/12),k%12,1).getTime(),b=new Date(Math.floor(k/12),k%12+1,1).getTime(),v=ADM.orders.filter(o=>o.t>=a&&o.t<b&&!o.naoConta&&o.status!=='cancelado').reduce((s,o)=>s+total(o),0);return[MESES[k%12]+'/'+Math.floor(k/12),+pm[k].toFixed(2),+v.toFixed(2),+(v-pm[k]).toFixed(2)]}));
+ const wb=XLSX.utils.book_new();for(const [n,r,w] of [['Gastos',rows,[11,16,40,12]],['Por mês',mes,[16,13,13,13]]]){const ws=XLSX.utils.aoa_to_sheet(r);ws['!cols']=w.map(x=>({wch:x}));
+  const rg=XLSX.utils.decode_range(ws['!ref']);for(let i=1;i<=rg.e.r;i++)for(let c=0;c<=rg.e.c;c++){const cell=ws[XLSX.utils.encode_cell({r:i,c})];if(cell&&cell.t==='n')cell.z='"R$" #,##0.00'}XLSX.utils.book_append_sheet(wb,ws,n)}
+ const buf=XLSX.write(wb,{bookType:'xlsx',type:'array'}),nome='gastos-'+ADM.loja.nome.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-')+'-'+ddmmaa(Date.now()).replace(/\//g,'-')+'.xlsx';
+ if(DL){try{await DL.save({filename:nome,data:new Uint8Array(buf)});toast('Gastos salvos em Excel')}catch(e){toast('Não deu para baixar aqui')}return}
+ const u=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})),a=document.createElement('a');a.href=u;a.download=nome;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Gastos baixados em Excel')}
 function gLancar(){const item=$('gItem').value.trim(),v=numBR($('gVal').value),d=$('gData').value||hojeISO();
  if(!item){$('gErr').textContent='Escreva o nome do item.';$('gItem').focus();return}
  if(!(v>0)){$('gErr').textContent='Escreva o valor, como 25,90.';$('gVal').focus();return}
@@ -1158,7 +1168,7 @@ function gLancar(){const item=$('gItem').value.trim(),v=numBR($('gVal').value),d
  toast(`${g.item}: ${brl(g.v)} lançado em ${ddmm(g.t)}`,()=>{ADM.gastos=gastos().filter(x=>x.id!==g.id);save();render()});setTimeout(()=>$('gItem')?.focus(),0)}
 $('main').addEventListener('submit',e=>{if(e.target.id==='gAdd'){e.preventDefault();gLancar()}});
 $('main').addEventListener('input',e=>{const t=e.target;if(t.id==='gItem')gDraft.item=t.value;else if(t.id==='gVal')gDraft.v=t.value;else if(t.id==='gData')gDraft.d=t.value});
-$('main').addEventListener('click',e=>{const b=e.target.closest('[data-gdel]');if(!b)return;const g=gastos().find(x=>x.id===b.dataset.gdel);if(!g)return;
+$('main').addEventListener('click',e=>{if(e.target.closest('#gXls')){gExcel();return}const b=e.target.closest('[data-gdel]');if(!b)return;const g=gastos().find(x=>x.id===b.dataset.gdel);if(!g)return;
  ADM.gastos=gastos().filter(x=>x!==g);save();render();toast(`${g.item} apagado`,()=>{gastos().push(g);save();render()})});
 
 /* ---------- relatórios ---------- */
@@ -1268,11 +1278,12 @@ function planilhas(){
  const Re=[['Indicador','Valor'],['Loja',S.loja.nome],['Período',per+(F[0]?` (${ddmmaa(F[0])} a ${ddmmaa(Math.min(F[1],Date.now())-1)})`:'')],['Gerado em',ddmmaa(Date.now())+' '+hm(Date.now())],
   ['Faturamento (R$)',+R.fat.toFixed(2)],['Gastos (R$)',+R.gas.toFixed(2)],['Lucro (R$)',+R.lucro.toFixed(2)],['Margem de lucro (%)',R.marg!=null?+R.marg.toFixed(4):'sem vendas'],['Taxas de entrega (R$)',+R.taxas.toFixed(2)],['Descontos dados (R$)',+R.descs.toFixed(2)],['Pedidos',R.n],['Ticket médio (R$)',+R.tk.toFixed(2)],['Itens vendidos',R.itens],['Tempo médio de preparo (min)',R.prep!=null?Math.round(R.prep):'sem dados'],
   ['Vendas em combos (% do valor)',+R.pcmb.toFixed(4)],['Pedidos cancelados',R.canc],['Taxa de cancelamento',+R.pcanc.toFixed(4)],['Clientes identificados',R.clientes],['Clientes que voltaram',R.volta]];
- return [['Resumo',Re,[34,30]],['Pedidos',Pd,[6,11,6,22,15,10,18,14,12,50,10,10,10,10]],['Itens',It,[9,11,28,22,30,10,13,10]],['Produtos',Pr,[30,22,11,11]],['Por dia',Di,[10,9,13,13]],
+ const Ga=[['Data','Item','Valor']].concat([...R.gs].sort((a,b)=>a.t-b.t).map(g=>[ddmmaa(g.t),g.item,+g.v.toFixed(2)]));
+ if(R.gs.length)Ga.push(['','Total de gastos',+R.gas.toFixed(2)]);else Ga.push(['','Nenhum gasto lançado neste período. Lance na aba Gastos do painel.','']);
+ return [['Resumo',Re,[34,30]],['Gastos',Ga,[11,40,12]],['Pedidos',Pd,[6,11,6,22,15,10,18,14,12,50,10,10,10,10]],['Itens',It,[9,11,28,22,30,10,13,10]],['Produtos',Pr,[30,22,11,11]],['Por dia',Di,[10,9,13,13]],
   ['Por tipo de pedido',tab('Tipo',agr(R.ok,o=>tipoTxt[o.tipo]||o.tipo,total)),[20,12,11]],['Pagamento',tab('Forma',agr(R.ok,o=>(o.pag||'').replace(/ \(.*\)$/,'')||'Não informado',total)),[20,12,11]],
   ['Dia da semana',[['Dia','Pedidos','Faturamento','Ticket médio']].concat([1,2,3,4,5,6,0].map(d=>{const os=R.ok.filter(o=>new Date(o.t).getDay()===d),v=os.reduce((s,o)=>s+total(o),0);return[['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'][d],os.length,+v.toFixed(2),os.length?+(v/os.length).toFixed(2):0]})),[12,9,13,13]],
   ['Bairros',[['Bairro','Entregas','Faturamento','Taxas de entrega']].concat(agr(R.ok.filter(o=>o.tipo==='entrega'),o=>o.bairro||'Sem bairro',total).map(x=>{const os=R.ok.filter(o=>o.tipo==='entrega'&&(o.bairro||'Sem bairro')===x[0]);return[x[0],os.length,+x[1].toFixed(2),+os.reduce((s,o)=>s+(+o.taxa||0),0).toFixed(2)]})),[22,10,13,16]],
-  ['Gastos',[['Data','Item','Valor']].concat([...R.gs].sort((a,b)=>a.t-b.t).map(g=>[ddmmaa(g.t),g.item,+g.v.toFixed(2)])),[11,34,12]],
   ['Clientes',[['Cliente','Pedidos','Total gasto']].concat(agr(R.ok.filter(o=>o.tipo!=='mesa'),o=>o.cli,total).map(x=>[x[0],cn[x[0]],+x[1].toFixed(2)])),[26,9,12]]];
 }
 let xlsxP=null;
