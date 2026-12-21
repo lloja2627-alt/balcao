@@ -606,12 +606,13 @@ function gate(){const g=$('gate');if(!g)return;const on=gated();document.body.cl
  const st=SB_CHK?'form':'load';if(!g.hidden&&g.dataset.st===st)return;g.hidden=false;g.dataset.st=st;
  if(!SB_CHK){g.innerHTML='<div class="gc"><p class="gl">Área da loja</p><h2>Carregando…</h2></div>';return}
  g.innerHTML=`<form class="gc" id="gF" novalidate><p class="gl">Área da loja</p><h2>Entrar no painel</h2><p class="note" style="margin:0">Só o dono da loja entra aqui. O login fica salvo neste aparelho.</p>
- <label>E-mail<input id="gE" type="email" autocomplete="username" required></label><label>Senha<input id="gS" type="password" autocomplete="current-password" required></label>
+ <label>E-mail<input id="gE" type="email" autocomplete="username" required value="${esc((()=>{try{return localStorage.getItem('balcao-email')||''}catch(e){return ''}})())}"></label><label>Senha<input id="gS" type="password" autocomplete="current-password" required></label>
  <div class="note" id="gErr" style="color:var(--red)"></div><button type="submit" class="p" id="gOk">Entrar</button>
  <p class="note" style="margin:0">É cliente? <a href="#cliente">Abrir o cardápio</a></p></form>`;
  $('gF').onsubmit=async e=>{e.preventDefault();const sb=SBC;if(!sb){$('gErr').textContent='Sem conexão com o servidor. Confira a internet e recarregue a página.';return}const b=$('gOk');b.disabled=true;b.textContent='Entrando…';
   const {error}=await sb.auth.signInWithPassword({email:$('gE').value.trim(),password:$('gS').value});b.disabled=false;b.textContent='Entrar';
   if(error){$('gErr').textContent='Não deu para entrar: confira o e-mail e a senha.';return}
+  try{localStorage.setItem('balcao-email',$('gE').value.trim())}catch(e){}
   await sbAdmin();if(S===ADM&&!gated()){if(!S.cadastro)abrirCadastro();else convidarTour()}}}
 function sbLogin(){const sb=SBC;if(!sb)return;
  $('dlgBody').innerHTML=`<form class="mb" id="lgF" novalidate><h2>Entrar no painel</h2><p class="note" style="margin:0">Use o e-mail e a senha cadastrados no Supabase (Authentication → Users). Depois disso os pedidos do link entram aqui sozinhos.</p>
