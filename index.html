@@ -1334,12 +1334,16 @@ async function planilhaSemanal(arquivo){
  const wbx=await zip.file('xl/workbook.xml')?.async('string'),rel=await zip.file('xl/_rels/workbook.xml.rels')?.async('string');if(!wbx||!rel){toast('Esse arquivo não é uma planilha do Excel (.xlsx).');return}
  const P=new DOMParser(),wd=P.parseFromString(wbx,'application/xml'),rd=P.parseFromString(rel,'application/xml'),alvo={};
  for(const sh of wd.getElementsByTagNameNS(NSX,'sheet')){const id=sh.getAttribute('r:id')||sh.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id');for(const r of rd.getElementsByTagName('Relationship'))if(r.getAttribute('Id')===id){const t=r.getAttribute('Target');alvo[sh.getAttribute('name')]=t.startsWith('/')?t.slice(1):'xl/'+t}}
- if(!alvo.Controle){toast(arquivo?'Essa planilha é de uma versão antiga. Toque em "Baixar planilha semanal" para pegar a nova, de uma aba só.':'Não deu para abrir a planilha modelo.');return}
+ const LAY=alvo.Resumo&&alvo.Pedidos&&alvo.Gastos&&alvo['Sócios']&&!alvo.Painel?{ped:'Pedidos',gas:'Gastos',ini:'Sócios',L0:5,FP:3004,FG:2004,gc:0,ic:[1,15]}
+  :alvo.Controle?{ped:'Controle',gas:'Controle',ini:'Controle',L0:28,FP:3027,FG:2027,gc:10,ic:[8,5]}:null;
+ if(!LAY){toast(arquivo?'Essa planilha é de uma versão antiga. Toque em "Baixar planilha semanal" para pegar a nova.':'Não deu para abrir a planilha modelo.');return}
  const os=ADM.orders.filter(o=>!o.naoConta&&!o.demo).sort((a,b)=>a.t-b.t),gs=[...gastos()].sort((a,b)=>a.t-b.t);
- const L0=28,FP=3027,FG=2027;
+ const {L0,FP,FG,gc}=LAY;
  if(gs.length>FG-L0+1){toast('Muitos gastos para a planilha: ela cabe 2.000.');return}
- const ser=new XMLSerializer(),doc=P.parseFromString(await zip.file(alvo.Controle).async('string'),'application/xml'),fp=folha(doc);
- const fimP=fp.ultima(0,8),fimG=fp.ultima(10,13),ini=arquivo?Math.max(L0,fimP+1):L0;
+ const ser=new XMLSerializer(),docs={},fl={};
+ for(const n of new Set([LAY.ped,LAY.gas,LAY.ini])){docs[n]=P.parseFromString(await zip.file(alvo[n]).async('string'),'application/xml');fl[n]=folha(docs[n])}
+ const fp=fl[LAY.ped],fg=fl[LAY.gas];
+ const fimP=fp.ultima(0,8),fimG=fg.ultima(gc,gc+3),ini=arquivo?Math.max(L0,fimP+1):L0;
  const hm=t=>{const d=new Date(t);return d.getHours()*60+d.getMinutes()},ja=new Map();
  if(arquivo)for(let n=L0;n<=fimP;n++){const a=fp.val(0,n);if(a!=='')ja.set(String(a).trim()+'|'+Math.floor(+fp.val(1,n))+'|'+Math.round(+fp.val(2,n)*1440),n)}
  const linhaDe=os.map(o=>ja.get(o.n+'|'+serial(o.t)+'|'+hm(o.t))),novos=linhaDe.filter(x=>!x).length;
@@ -1348,10 +1352,10 @@ async function planilhaSemanal(arquivo){
  os.forEach((o,k)=>{const n=linhaDe[k]||prox++;
   [o.n,serial(o.t),+(hm(o.t)/1440).toFixed(6),o.cli||'',tipoTxt[o.tipo]||o.tipo,(o.pag||'').replace(/ \(.*\)$/,''),STATUS[o.status]||o.status,+total(o).toFixed(2)].forEach((v,c)=>fp.put(c,n,v))});
  if(!arquivo)for(let n=os.length+L0;n<=fimP;n++)for(let c=0;c<8;c++)fp.put(c,n,'');
- gs.forEach((g,k)=>[serial(g.t),g.item,+g.v.toFixed(2)].forEach((v,c)=>fp.put(10+c,k+L0,v)));
- for(let n=gs.length+L0;n<=fimG;n++)for(let c=10;c<13;c++)fp.put(c,n,'');
- if(!arquivo){const ts=[...os.map(o=>o.t),...gs.map(g=>g.t)],t0=ts.length?Math.min(...ts):Date.now(),d=new Date(t0);d.setDate(d.getDate()-((d.getDay()+6)%7));fp.put(8,5,serial(d.getTime()))}
- zip.file(alvo.Controle,ser.serializeToString(doc));
+ gs.forEach((g,k)=>[serial(g.t),g.item,+g.v.toFixed(2)].forEach((v,c)=>fg.put(gc+c,k+L0,v)));
+ for(let n=gs.length+L0;n<=fimG;n++)for(let c=gc;c<gc+3;c++)fg.put(c,n,'');
+ if(!arquivo){const ts=[...os.map(o=>o.t),...gs.map(g=>g.t)],t0=ts.length?Math.min(...ts):Date.now(),d=new Date(t0);d.setDate(d.getDate()-((d.getDay()+6)%7));fl[LAY.ini].put(LAY.ic[0],LAY.ic[1],serial(d.getTime()))}
+ for(const n in docs)zip.file(alvo[n],ser.serializeToString(docs[n]));
  for(const n of Object.keys(alvo)){const f=zip.file(alvo[n]);if(!f)continue;const x=await f.async('string'),y=x.replace(/(<f(?:\s[^>]*)?(?:\/>|>[^<]*<\/f>))<v>[^<]*<\/v>/g,'$1');if(y!==x)zip.file(alvo[n],y)}
  let w2=wbx;w2=/<calcPr[^>]*fullCalcOnLoad/.test(w2)?w2:/<calcPr/.test(w2)?w2.replace('<calcPr','<calcPr fullCalcOnLoad="1"'):w2.replace('</workbook>','<calcPr fullCalcOnLoad="1"/></workbook>');zip.file('xl/workbook.xml',w2);
  if(zip.file('xl/calcChain.xml')){zip.remove('xl/calcChain.xml');const ct=await zip.file('[Content_Types].xml').async('string');zip.file('[Content_Types].xml',ct.replace(/<Override[^>]*calcChain[^>]*\/>/,''));const r2=await zip.file('xl/_rels/workbook.xml.rels').async('string');zip.file('xl/_rels/workbook.xml.rels',r2.replace(/<Relationship[^>]*calcChain[^>]*\/>/,''))}
