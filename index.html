@@ -1287,8 +1287,9 @@ function planilhas(){
   ['Clientes',[['Cliente','Pedidos','Total gasto']].concat(agr(R.ok.filter(o=>o.tipo!=='mesa'),o=>o.cli,total).map(x=>[x[0],cn[x[0]],+x[1].toFixed(2)])),[26,9,12]]];
 }
 let xlsxP=null;
-const carregaX=()=>xlsxP||(xlsxP=new Promise((r,j)=>{if(window.XLSX)return r();const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';sc.onload=r;sc.onerror=()=>{xlsxP=null;j()};document.head.append(sc)}));
-async function baixarExcel(){
+const carregaX=()=>xlsxP||(xlsxP=new Promise((r,j)=>{if(window.XLSX)return r();const sc=document.createElement('script');const loc=/^https?:$/.test(location.protocol)&&!window.claude;sc.src=loc?'vendor/xlsx.full.min.js':'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';sc.onload=r;sc.onerror=()=>{if(loc&&!sc.dataset.cdn){sc.remove();const s2=document.createElement('script');s2.dataset.cdn=1;s2.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s2.onload=r;s2.onerror=()=>{xlsxP=null;j()};document.head.append(s2);return}xlsxP=null;j()};document.head.append(sc)}));
+async function baixarExcel(){const bt=$('xlsx');if(bt){bt.disabled=true;bt.textContent='Gerando Excel…'}try{await baixarExcel2()}finally{const b2=$('xlsx');if(b2){b2.disabled=false;b2.textContent='Baixar relatório em Excel'}}}
+async function baixarExcel2(){
  try{await carregaX()}catch(e){toast('Não deu para preparar o Excel. Use "Copiar pedidos".');return}
  const wb=XLSX.utils.book_new();
  for(const [nome,rows,w] of planilhas()){const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=w.map(x=>({wch:x}));
