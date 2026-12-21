@@ -759,9 +759,9 @@ const mudar=(o,st)=>{const ant=o.status;o.status=st;(o.ts=o.ts||{})[st]=Date.now
 
 /* ---------- cardápio do cliente ---------- */
 const ST_CLI={novo:'Recebido pela loja',preparo:'Em preparo',saiu:'Saiu para entrega',pronto:'Pronto para retirar',concluido:'Entregue',cancelado:'Cancelado'};
-const trkHtml=(st,tipo)=>{const fim=st==='pronto'||(st!=='saiu'&&tipo==='retirada')?'Pronto para retirar':'Saiu para entrega';const k={novo:0,preparo:1,saiu:2,pronto:2,concluido:3}[st]??0;
+const trkHtml=(st,tipo)=>{const fim=st==='pronto'||(st!=='saiu'&&tipo==='retirada')?'Pronto para retirar':'Saiu para entrega';const k={novo:0,preparo:1,saiu:2,pronto:2,concluido:2}[st]??0;
  if(st==='cancelado')return '<li class="x"><i>✕</i><span><b>Pedido cancelado</b><small>Fale com a loja pelo WhatsApp.</small></span></li>';
- return [['Recebido','A loja já tem o seu pedido.'],['Em preparo','Seu lanche está sendo feito.'],[fim,fim==='Saiu para entrega'?'Está a caminho da sua casa.':'Pode vir buscar.']].map(([t,d],i)=>`<li class="${i<k||k===3?'ok':i===k?'now':''}"><i>${i<k||k===3?'✓':i+1}</i><span><b>${t}</b><small>${d}</small></span></li>`).join('')};
+ return [['Recebido','A loja já tem o seu pedido.'],['Em preparo','Seu lanche está sendo feito.'],[fim,fim==='Saiu para entrega'?'Está a caminho da sua casa.':'Pode vir buscar.']].map(([t,d],i)=>`<li class="${i<=k?'ok':''}"${i===k?' aria-current="step"':''}><i>${i<=k?'✓':i+1}</i><span><b>${t}</b><small>${d}</small></span></li>`).join('')};
 function telaPedido(id,totP,wa,tipo){
  $('dlgBody').innerHTML=`<div class="mb"><h2>Pedido enviado!</h2><p style="margin:0">A loja já recebeu o seu pedido. Total: <b>${brl(totP)}</b>.</p>${wa?'<p class="note" style="margin:0">Abrimos o WhatsApp com o pedido já escrito para a loja. Lá, é só apertar enviar.</p>':''}<ol class="trk" id="trk">${trkHtml('novo',tipo)}</ol><p class="note" style="margin:0">Esta tela mostra quando o pedido mudar de etapa.</p></div><div class="mf">${wa?`<a class="btn wa" href="${esc(wa)}" target="_blank" rel="noopener">WhatsApp não abriu? Toque aqui</a>`:''}<button type="button" class="p" id="dlgX">Fazer outro pedido</button></div>`;
  $('dlgBody').onclick=ev=>{if(ev.target.id==='dlgX'){try{sessionStorage.removeItem('balcao-ped')}catch(e){}$('dlg').close();render()}};
