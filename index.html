@@ -1324,7 +1324,7 @@ function folha(doc){const sd=doc.getElementsByTagNameNS(NSX,'sheetData')[0],rows
  const put=(c,n,v)=>{const el=cel(colN(c)+n,n);while(el.firstChild)el.removeChild(el.firstChild);el.removeAttribute('t');
   if(v===''||v==null)return;if(typeof v==='number'){const x=doc.createElementNS(NSX,'v');x.textContent=String(v);el.appendChild(x);return}
   el.setAttribute('t','inlineStr');const is=doc.createElementNS(NSX,'is'),t=doc.createElementNS(NSX,'t');t.setAttribute('xml:space','preserve');t.textContent=String(v);is.appendChild(t);el.appendChild(is)};
- const ultima=nc=>{let m=0;for(const [k,r] of rows)for(const c of r.children){const ref=c.getAttribute('r'),ci=ref.replace(/\d+/,'').charCodeAt(0)-65;if(ref.replace(/\d+/,'').length===1&&ci<nc&&c.firstChild&&!c.getElementsByTagNameNS(NSX,'f').length)m=Math.max(m,k)}return m};
+ const ultima=(c0,c1)=>{let m=0;for(const [k,r] of rows)for(const c of r.children){const ref=c.getAttribute('r'),ci=ref.replace(/\d+/,'').charCodeAt(0)-65;if(ref.replace(/\d+/,'').length===1&&ci>=c0&&ci<c1&&c.firstChild&&!c.getElementsByTagNameNS(NSX,'f').length)m=Math.max(m,k)}return m};
  const val=(c,n)=>{const r=rows.get(n);if(!r)return '';for(const x of r.children)if(x.getAttribute('r')===colN(c)+n){const v=x.getElementsByTagNameNS(NSX,'v')[0]||x.getElementsByTagNameNS(NSX,'t')[0];return v?v.textContent:''}return ''};
  return{put,ultima,val}}
 async function planilhaSemanal(arquivo){
@@ -1334,34 +1334,30 @@ async function planilhaSemanal(arquivo){
  const wbx=await zip.file('xl/workbook.xml')?.async('string'),rel=await zip.file('xl/_rels/workbook.xml.rels')?.async('string');if(!wbx||!rel){toast('Esse arquivo não é uma planilha do Excel (.xlsx).');return}
  const P=new DOMParser(),wd=P.parseFromString(wbx,'application/xml'),rd=P.parseFromString(rel,'application/xml'),alvo={};
  for(const sh of wd.getElementsByTagNameNS(NSX,'sheet')){const id=sh.getAttribute('r:id')||sh.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id');for(const r of rd.getElementsByTagName('Relationship'))if(r.getAttribute('Id')===id){const t=r.getAttribute('Target');alvo[sh.getAttribute('name')]=t.startsWith('/')?t.slice(1):'xl/'+t}}
- if(!alvo.Pedidos||!alvo.Gastos||!alvo.Fechamento){toast('Essa planilha não tem as abas Pedidos, Gastos e Fechamento. Use a planilha semanal do Balcão.');return}
+ if(!alvo.Controle){toast(arquivo?'Essa planilha é de uma versão antiga. Toque em "Baixar planilha semanal" para pegar a nova, de uma aba só.':'Não deu para abrir a planilha modelo.');return}
  const os=ADM.orders.filter(o=>!o.naoConta&&!o.demo).sort((a,b)=>a.t-b.t),gs=[...gastos()].sort((a,b)=>a.t-b.t);
- if(os.length>3000||gs.length>2000){toast('Muitos lançamentos para a planilha: ela cabe 3.000 pedidos e 2.000 gastos.');return}
- const ser=new XMLSerializer(),abre=async n=>P.parseFromString(await zip.file(alvo[n]).async('string'),'application/xml'),grava=(n,d)=>zip.file(alvo[n],ser.serializeToString(d));
- const dp=await abre('Pedidos'),fp=folha(dp),fimP=fp.ultima(15),ini=arquivo?Math.max(5,fimP+1):5;
- const hm=t=>{const d=new Date(t);return d.getHours()*60+d.getMinutes()},
-  dia=v=>{const m=String(v).trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);return m?serial(new Date(+m[3],m[2]-1,+m[1]).getTime()):Math.floor(+v)},
-  min=v=>{const m=String(v).trim().match(/^(\d{1,2}):(\d{2})/);return m?m[1]*60+ +m[2]:Math.round(+v*1440)},
-  ja=new Map();
- if(arquivo)for(let n=5;n<=fimP;n++){const a=fp.val(0,n);if(a!=='')ja.set(String(a).trim()+'|'+dia(fp.val(1,n))+'|'+min(fp.val(2,n)),n)}
+ const L0=28,FP=3027,FG=2027;
+ if(gs.length>FG-L0+1){toast('Muitos gastos para a planilha: ela cabe 2.000.');return}
+ const ser=new XMLSerializer(),doc=P.parseFromString(await zip.file(alvo.Controle).async('string'),'application/xml'),fp=folha(doc);
+ const fimP=fp.ultima(0,8),fimG=fp.ultima(10,13),ini=arquivo?Math.max(L0,fimP+1):L0;
+ const hm=t=>{const d=new Date(t);return d.getHours()*60+d.getMinutes()},ja=new Map();
+ if(arquivo)for(let n=L0;n<=fimP;n++){const a=fp.val(0,n);if(a!=='')ja.set(String(a).trim()+'|'+Math.floor(+fp.val(1,n))+'|'+Math.round(+fp.val(2,n)*1440),n)}
  const linhaDe=os.map(o=>ja.get(o.n+'|'+serial(o.t)+'|'+hm(o.t))),novos=linhaDe.filter(x=>!x).length;
- if(ini+novos-1>3004){toast('A planilha de pedidos está cheia (3.000 linhas). Baixe uma planilha semanal nova.');return}
+ if(ini+novos-1>FP){toast('A planilha de pedidos está cheia (3.000 linhas). Baixe uma planilha semanal nova.');return}
  let prox=ini;
- os.forEach((o,k)=>{const n=linhaDe[k]||prox++,tel=String(o.tel||'').replace(/\D/g,'');
-  [o.n,serial(o.t),+(hm(o.t)/1440).toFixed(6),o.cli||'',tel&&tel.length<=15?+tel:(o.tel||''),tipoTxt[o.tipo]||o.tipo,STATUS[o.status]||o.status,o.pag||'',o.bairro||'',o.ref||'',
-   o.itens.map(i=>i.q+'x '+i.nome+(xt(i).length?' ('+xt(i).join(' · ')+')':'')).join('; '),+sub(o).toFixed(2),+(+o.taxa||0).toFixed(2),+(+o.desc||0).toFixed(2),+total(o).toFixed(2)].forEach((v,c)=>fp.put(c,n,v))});
- if(!arquivo)for(let n=os.length+5;n<=fimP;n++)for(let c=0;c<15;c++)fp.put(c,n,'');grava('Pedidos',dp);
- const dg=await abre('Gastos'),fg=folha(dg),fimG=fg.ultima(4);
- gs.forEach((g,k)=>{const d=new Date(g.t);[serial(g.t),MESES[d.getMonth()]+'/'+d.getFullYear(),g.item,+g.v.toFixed(2)].forEach((v,c)=>fg.put(c,k+5,v))});
- for(let n=gs.length+5;n<=fimG;n++)for(let c=0;c<4;c++)fg.put(c,n,'');grava('Gastos',dg);
- if(!arquivo){const ts=[...os.map(o=>o.t),...gs.map(g=>g.t)],t0=ts.length?Math.min(...ts):Date.now(),d=new Date(t0);d.setDate(d.getDate()-((d.getDay()+6)%7));
-  const df=await abre('Fechamento');folha(df).put(1,4,serial(d.getTime()));grava('Fechamento',df)}
+ os.forEach((o,k)=>{const n=linhaDe[k]||prox++;
+  [o.n,serial(o.t),+(hm(o.t)/1440).toFixed(6),o.cli||'',tipoTxt[o.tipo]||o.tipo,(o.pag||'').replace(/ \(.*\)$/,''),STATUS[o.status]||o.status,+total(o).toFixed(2)].forEach((v,c)=>fp.put(c,n,v))});
+ if(!arquivo)for(let n=os.length+L0;n<=fimP;n++)for(let c=0;c<8;c++)fp.put(c,n,'');
+ gs.forEach((g,k)=>[serial(g.t),g.item,+g.v.toFixed(2)].forEach((v,c)=>fp.put(10+c,k+L0,v)));
+ for(let n=gs.length+L0;n<=fimG;n++)for(let c=10;c<13;c++)fp.put(c,n,'');
+ if(!arquivo){const ts=[...os.map(o=>o.t),...gs.map(g=>g.t)],t0=ts.length?Math.min(...ts):Date.now(),d=new Date(t0);d.setDate(d.getDate()-((d.getDay()+6)%7));fp.put(8,5,serial(d.getTime()))}
+ zip.file(alvo.Controle,ser.serializeToString(doc));
  for(const n of Object.keys(alvo)){const f=zip.file(alvo[n]);if(!f)continue;const x=await f.async('string'),y=x.replace(/(<f(?:\s[^>]*)?(?:\/>|>[^<]*<\/f>))<v>[^<]*<\/v>/g,'$1');if(y!==x)zip.file(alvo[n],y)}
  let w2=wbx;w2=/<calcPr[^>]*fullCalcOnLoad/.test(w2)?w2:/<calcPr/.test(w2)?w2.replace('<calcPr','<calcPr fullCalcOnLoad="1"'):w2.replace('</workbook>','<calcPr fullCalcOnLoad="1"/></workbook>');zip.file('xl/workbook.xml',w2);
  if(zip.file('xl/calcChain.xml')){zip.remove('xl/calcChain.xml');const ct=await zip.file('[Content_Types].xml').async('string');zip.file('[Content_Types].xml',ct.replace(/<Override[^>]*calcChain[^>]*\/>/,''));const r2=await zip.file('xl/_rels/workbook.xml.rels').async('string');zip.file('xl/_rels/workbook.xml.rels',r2.replace(/<Relationship[^>]*calcChain[^>]*\/>/,''))}
  const out=await zip.generateAsync({type:'uint8array',compression:'DEFLATE'});
  const nome=arquivo?arquivo.name.replace(/\.xlsx$/i,'')+'-atualizada.xlsx':`controle-semanal-${ADM.loja.nome.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-')}-${ddmmaa(Date.now()).replace(/\//g,'-')}.xlsx`;
- const msg=`${os.length} pedido${os.length===1?'':'s'} e ${gs.length} gasto${gs.length===1?'':'s'} na planilha`+(arquivo&&(alvo.Contas||alvo.Semanas)?'. Essa planilha é da versão antiga: baixe a planilha semanal nova para ter caixa e devolução do investimento.':'');
+ const msg=`${os.length} pedido${os.length===1?'':'s'} e ${gs.length} gasto${gs.length===1?'':'s'} na planilha`;
  if(DL){try{await DL.save({filename:nome,data:out});toast(msg)}catch(e){toast('Não deu para baixar aqui')}return}
  const u=URL.createObjectURL(new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})),a=document.createElement('a');a.href=u;a.download=nome;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast(msg)}
 function copiarExcel(){
