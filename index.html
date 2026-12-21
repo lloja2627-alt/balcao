@@ -295,7 +295,17 @@ body:not(.cli) .crumb svg{width:16px;height:16px}
 body:not(.cli) .tacts{display:flex;align-items:center;gap:10px}
 .sq{background:#fff;border:1px solid var(--line);border-radius:12px;width:46px;height:46px;padding:0;display:grid;place-items:center}
 .sq:hover{border-color:var(--red);color:var(--red)}
-.av{width:42px;height:42px;border-radius:50%;background:var(--red2);color:var(--red);display:grid;place-items:center;font-weight:700}
+.av{width:42px;height:42px;border-radius:50%;background:var(--red2);color:var(--red);display:grid;place-items:center;font-weight:700;border:0;padding:0;font-size:17px;cursor:pointer}
+.av:hover,.av[aria-expanded=true]{box-shadow:0 0 0 3px #fff,0 0 0 5px var(--red)}body.cli #avatar{display:none}
+.acct{position:fixed;z-index:40;width:min(320px,calc(100vw - 24px));background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 40px rgba(40,20,10,.16);padding:6px;display:grid}
+.acct[hidden]{display:none}
+.acct .ahd{display:flex;gap:12px;align-items:center;padding:12px 12px 14px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.acct .ahd .av{flex:none;cursor:default;box-shadow:none}
+.acct .ahd b{display:block;font-size:16px;line-height:1.25}.acct .ahd small{display:block;color:var(--mut);font-size:13px;word-break:break-all}
+.acct .ast{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--mut);padding:0 12px 10px}.acct .ast i{width:8px;height:8px;border-radius:50%;background:#1f9d55;flex:none}.acct .ast i.off{background:#c9b8ad}
+.acct a,.acct button.ai{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:8px 12px;border:0;border-radius:10px;background:none;color:inherit;font:inherit;font-weight:600;text-align:left;text-decoration:none;cursor:pointer}
+.acct a:hover,.acct button.ai:hover,.acct a:focus-visible,.acct button.ai:focus-visible{background:var(--red2)}
+.acct hr{border:0;border-top:1px solid var(--line);margin:6px 0}.acct button.ai.sair{color:var(--red)}
 body:not(.cli) .pill{min-height:40px;border-radius:10px;padding:6px 14px}
 /* barra lateral */
 body:not(.cli) #side{display:flex;flex-direction:column;gap:14px;background:#fff;border-right:1px solid var(--line);padding:22px 18px}
@@ -335,7 +345,7 @@ button.lk svg{width:16px;height:16px}
  body:not(.cli) main{order:3;width:100%}
  body:not(.cli) .crumb>span,body:not(.cli) .crumb>svg{display:none}
  body:not(.cli) .crumb b{font:800 20px/1.1 Archivo,Inter,sans-serif}
- .av{display:none!important}
+ .av{width:38px;height:38px;font-size:15px}
 }
 @media(min-width:1000px){
  body:not(.cli) .shell{display:grid;grid-template-columns:280px minmax(0,1fr)}
@@ -413,7 +423,7 @@ a.btn.ghost:hover{border-color:var(--red);color:var(--red)}
   <div class="crumb"><span>Meu balcão</span><svg class="lic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg><b id="crumbV">Visão geral</b></div>
   <div><a class="marca" href="#inicio" id="marca" title="Ir para o início"><h1><span id="nomeLoja">Balcão</span><span class="adm" id="admTag">Área da loja</span></h1></a><small id="subT">Pedidos de delivery, retirada e mesa num lugar só</small></div>
   <button class="pill" id="abertoBtn" type="button"><span class="dot" id="abertoDot"></span><span id="abertoTxt">Aberto</span></button>
-  <div class="tacts"><button type="button" class="sq" data-share="1" aria-label="Compartilhar o link do cliente" title="Compartilhar o link do cliente"><svg class="lic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg></button><span class="av" id="avatar" aria-hidden="true">B</span></div>
+  <div class="tacts"><button type="button" class="sq" data-share="1" aria-label="Compartilhar o link do cliente" title="Compartilhar o link do cliente"><svg class="lic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg></button><button type="button" class="av" id="avatar" aria-label="Sua conta" aria-haspopup="menu" aria-expanded="false" title="Sua conta">B</button></div>
  </div>
 </header>
 <!-- Foto do hambúrguer: Renee Comet, National Cancer Institute (NIH), domínio público, via Wikimedia Commons. Ilustrações: Fluent Emoji 3D, Copyright (c) Microsoft Corporation, licença MIT (pacote @lobehub/fluent-emoji-3d, MIT). Permission is hereby granted, free of charge, to any person obtaining a copy of this software... THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND. -->
@@ -424,6 +434,7 @@ a.btn.ghost:hover{border-color:var(--red);color:var(--red)}
 <div id="gate" hidden></div>
 <dialog id="dlg"><div id="dlgBody"></div></dialog>
 <div class="tour-hole" id="tHole" hidden></div><div class="tour-card" id="tCard" role="dialog" aria-modal="true" aria-labelledby="tTit" hidden><div class="tdots" id="tDots"></div><h3 id="tTit"></h3><p id="tTxt"></p><div class="tools"><button type="button" class="g" id="tAnt">Voltar</button><button type="button" class="p" id="tProx">Próximo</button></div><button type="button" class="g" id="tSair">Sair do tour</button></div>
+<div class="acct" id="acct" role="menu" aria-label="Sua conta" hidden></div>
 <div class="tip" id="tip" hidden></div>
 <div class="toast" id="toast" hidden><span id="toastTxt"></span><button id="toastUndo" type="button">Desfazer</button></div>
 
@@ -1507,6 +1518,22 @@ function convidarTour(){if(gated())return;
  if(!visto&&!$('dlg').open){$('dlgBody').innerHTML=`<div class="mb"><h2>Primeira vez aqui?</h2><p>Faça um tour rápido: em 1 minuto você vê onde fica cada coisa. Ele fica sempre disponível na aba Como usar.</p></div><div class="mf"><button type="button" class="g" id="tNao">Agora não</button><button type="button" class="p" id="tSim">Fazer o tour</button></div>`;
   $('dlgBody').onclick=e=>{if(e.target.id==='tSim')tourStart();else if(e.target.id==='tNao'){$('dlg').close();try{localStorage.setItem('balcao-tour','1')}catch(e){}}};$('dlg').showModal()}
 }
+/* ---------- menu da conta ---------- */
+function contaFecha(){const m=$('acct');if(m.hidden)return;m.hidden=true;$('avatar').setAttribute('aria-expanded','false')}
+function contaAbre(){const m=$('acct'),av=$('avatar'),L=ADM.loja,ini=(L.nome||'B').trim().charAt(0).toUpperCase();
+ const mail=SB_USER?.email||'',on=!!SB_USER;
+ m.innerHTML=`<div class="ahd"><span class="av" aria-hidden="true">${esc(ini)}</span><span><b>${esc(L.nome||'Minha loja')}</b><small>${on?esc(mail):SB_ON?'Você não está conectado':'Dados salvos neste aparelho'}</small></span></div>
+ ${SB_ON?`<div class="ast"><i class="${on?'':'off'}"></i>${on?'Login salvo neste aparelho. Pedidos do link chegam sozinhos.':'Entre para receber os pedidos do link.'}</div>`:''}
+ <a href="#loja" role="menuitem">Dados da loja</a><button type="button" class="ai" role="menuitem" id="acCopia">Copiar link do cliente</button><a href="#como-usar" role="menuitem">Ajuda</a>
+ ${SB_ON&&on?'<hr><button type="button" class="ai sair" role="menuitem" id="acSair">Sair da conta</button>':''}`;
+ m.hidden=false;av.setAttribute('aria-expanded','true');const r=av.getBoundingClientRect();
+ m.style.top=Math.round(r.bottom+8)+'px';m.style.left=Math.max(12,Math.round(Math.min(r.right,innerWidth-12)-m.offsetWidth))+'px';
+ m.querySelector('a,button')?.focus()}
+$('avatar').onclick=e=>{e.stopPropagation();$('acct').hidden?contaAbre():contaFecha()};
+$('acct').onclick=e=>{const b=e.target.closest('a,button');if(!b)return;if(b.id==='acCopia')copiaCli();else if(b.id==='acSair')sbSair();contaFecha()};
+document.addEventListener('click',e=>{if(!e.target.closest('#acct,#avatar'))contaFecha()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('acct').hidden){contaFecha();$('avatar').focus()}});
+addEventListener('resize',contaFecha);addEventListener('hashchange',contaFecha);
 const tip=$('tip');
 const showTip=e=>{const el=e.target.closest?.('[data-tip]');if(!el){tip.hidden=true;return}tip.textContent=el.dataset.tip;tip.hidden=false;const r=el.getBoundingClientRect();
  const x=Math.min(innerWidth-tip.offsetWidth-8,Math.max(8,r.left+r.width/2-tip.offsetWidth/2)),y=r.top-tip.offsetHeight-8;tip.style.left=x+'px';tip.style.top=(y<8?r.bottom+8:y)+'px'};
