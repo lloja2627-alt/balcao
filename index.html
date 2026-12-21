@@ -250,6 +250,23 @@ img.ilu{object-fit:contain!important;padding:6%;background:var(--red2)}
 svg.lic{width:22px;height:22px;flex:none}
 .sbon{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:#e6f5eb;color:#11602c;border-radius:12px;padding:10px 14px;margin-bottom:14px;font-weight:600}.sbon i{width:10px;height:10px;border-radius:50%;background:#1f8f4e;display:inline-block;margin-right:8px}.sbon.off{background:#fff4d6;color:#5c3d00}.sbon button{min-height:40px}
 #nav a[hidden]{display:none!important}
+/* ===== painel da loja: versão enxuta ===== */
+body:not(.cli) .shareC,body:not(.cli) .sideFoot,body:not(.cli) main~.note,body:not(.cli) .credito{display:none}
+body:not(.cli) .kc .ks:empty{display:none}
+body:not(.cli) .kc{gap:6px}
+body:not(.cli) .vg-hd{margin:2px 0 18px}
+body:not(.cli) .vg-hd .eyeb{text-transform:none;letter-spacing:0;font-size:15px}
+body:not(.cli) .vg-hd .eyeb::first-letter{text-transform:uppercase}
+body:not(.cli) .vg-hd .tools a.btn{min-height:46px}
+.recH h3{margin:0}
+.lkbar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-bottom:18px;border:1px solid var(--line)}
+.lkbar .lkt{flex:1 1 260px;display:grid;gap:4px}.lkbar .url{margin:0}
+.lkbar .pubst{flex-basis:100%;font-size:13px;color:var(--mut);font-weight:500}
+.pbtn{gap:4px;padding:8px 10px 10px}
+.pbtn img{width:100%;height:auto;aspect-ratio:4/3;border-radius:10px;object-fit:cover;margin-bottom:4px;background:var(--red2)}
+.pbtn img.ilu{object-fit:contain}
+.pbtn b{z-index:1}
+@media(max-width:640px){.pgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.pbtn{font-size:13px;padding:6px 6px 8px;min-height:0}.pbtn img{aspect-ratio:1}}
 /* ===== cardápio do cliente: visual com fotos ===== */
 body.cli{--bg:#fff8ef;--card:#fff;--line:#f1e2cf;--red2:#fff1e0;--mut:#6f5a4f}
 body.cli .top{background:linear-gradient(100deg,#a81f15,#d93a22 60%,#e4542b);box-shadow:0 2px 14px rgba(120,20,0,.25)}
@@ -395,7 +412,7 @@ a.btn.ghost:hover{border-color:var(--red);color:var(--red)}
  <a class="lojac" href="#loja"><span class="lq"><svg class="lic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h10v3H7zM7 18v-4a4 4 0 1 1 2.5-7.4 4 4 0 0 1 5 0A4 4 0 1 1 17 14v4"/></svg></span><span><b id="sideLoja">Minha loja</b><small>Dados e configurações</small></span><svg class="lic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></a>
  <div class="sideLbl">Seu balcão</div>
  <nav id="nav">
-  <a href="#inicio" data-v="inicio"><svg class="lic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="8" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="15" width="7" height="6" rx="2"/></svg><span>Visão geral</span></a>
+  <a href="#inicio" data-v="inicio"><svg class="lic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="8" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="15" width="7" height="6" rx="2"/></svg><span>Início</span></a>
   <a href="#pedidos" data-v="pedidos"><svg class="lic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg><span>Pedidos</span><b id="nNovos" hidden>0</b></a>
   <a href="#balcao" data-v="balcao"><svg class="lic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h18v3H3zM5 13v8M19 13v8M7 10l1-6h8l1 6"/></svg><span>Balcão</span></a>
   <a href="#mesas" data-v="mesas"><svg class="lic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h18M5 9v11M19 9v11M8 9V5h8v4"/></svg><span>Mesas</span></a>
@@ -410,7 +427,7 @@ a.btn.ghost:hover{border-color:var(--red);color:var(--red)}
 <div class="content">
 <header class="top">
  <div class="row">
-  <div class="crumb"><span>Meu balcão</span><svg class="lic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg><b id="crumbV">Visão geral</b></div>
+  <div class="crumb"><span>Meu balcão</span><svg class="lic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg><b id="crumbV">Início</b></div>
   <div><a class="marca" href="#inicio" id="marca" title="Ir para o início"><h1><span id="nomeLoja">Balcão</span><span class="adm" id="admTag">Área da loja</span></h1></a><small id="subT">Pedidos de delivery, retirada e mesa num lugar só</small></div>
   <button class="pill" id="abertoBtn" type="button"><span class="dot" id="abertoDot"></span><span id="abertoTxt">Aberto</span></button>
   <div class="tacts"><button type="button" class="sq" data-share="1" aria-label="Compartilhar o link do cliente" title="Compartilhar o link do cliente"><svg class="lic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg></button><span class="av" id="avatar" aria-hidden="true">B</span></div>
@@ -908,14 +925,13 @@ function vPedidos(){
  const os=S.orders.filter(o=>filtro==='todos'||o.tipo===filtro);
  const cols=[['Novos',['novo']],['Em preparo',['preparo']],['A caminho / pronto',['saiu','pronto']],['Concluídos hoje',['concluido','cancelado']]];
  setTimeout(()=>S.orders.forEach(o=>delete o.novo),600);
- return `${sbBanner()}<div class="h2row"><h2>Pedidos de agora</h2><div class="tools">
+ return `${sbBanner()}<div class="h2row"><h2>Pedidos</h2><div class="tools">
   <select id="filtro" aria-label="Filtrar por tipo" style="width:auto">${[['todos','Todos os tipos'],['balcao','Balcão'],['entrega','Entrega'],['retirada','Retirada'],['mesa','Mesa']].map(f=>`<option value="${f[0]}" ${f[0]===filtro?'selected':''}>${f[1]}</option>`).join('')}</select>
   <label class="sw"><input type="checkbox" id="autoAc" ${S.loja.auto?'checked':''}> Aceitar sozinho</label>
-  <button type="button" class="p" id="colar">Colar pedido do WhatsApp</button><button type="button" class="y" id="simular">Simular pedido novo</button>${S.orders.length?'<button type="button" class="g" id="zerar">Zerar pedidos</button>':''}</div></div>
- ${S.orders.length?'':`<div class="card" style="margin-bottom:14px;display:grid;gap:10px"><h3>Nenhum pedido ainda</h3><p style="margin:0">Os pedidos aparecem aqui quando você:</p><div class="tools"><a class="btn p" href="#balcao">Anotar no balcão</a><a class="btn" href="#mesas">Lançar numa mesa</a><span class="note" style="align-self:center">ou toque em Colar pedido do WhatsApp, lá em cima</span></div></div>`}
+  <button type="button" class="p" id="colar">Colar pedido do WhatsApp</button>${S.orders.length?'<button type="button" class="g" id="zerar">Zerar pedidos</button>':''}</div></div>
  <div class="board">${cols.map(([t,sts])=>{const l=os.filter(o=>sts.includes(o.status)&&(t!=='Concluídos hoje'||dayKey(o.t)===hoje)).sort((a,b)=>t==='Concluídos hoje'?b.t-a.t:a.t-b.t);
   return `<section class="col"><h3><span>${t}</span><span>${l.length}</span></h3>${l.map(cardOrd).join('')||'<div class="empty">Nada aqui</div>'}</section>`}).join('')}</div>
- <p class="note">Pedido com mais de 45 minutos fica com borda vermelha. Para avisar o cliente da etapa, toque em Avisar no WhatsApp no pedido: a mensagem já vai escrita. Precisa mudar itens? Toque em Ajustar no pedido.</p>`;
+`;
 }
 const NOMES=['Carla','Diego','Fernanda','Gustavo','Helena','Igor','Luana','Mateus','Natália','Otávio'];
 function simular(){
@@ -940,11 +956,11 @@ function vBalcao(){
  const tot=P.itens.reduce((s,i)=>s+i.preco*i.q,0);
  const mesaAt=P.tipo==='mesa'&&+P.mesa?S.mesas.find(m=>m.n===+P.mesa):null;
  const hoje=S.orders.filter(o=>(o.tipo==='balcao'||o.tipo==='mesa'||o.pdv)&&dayKey(o.t)===dayKey(Date.now())&&!['concluido','cancelado'].includes(o.status)).sort((a,b)=>b.t-a.t);
- return `<div class="h2row"><h2>Anotar pedido no balcão</h2><span class="note">Para quem pede pessoalmente ou por telefone: retirada no balcão ou delivery.</span></div>
+ return `<div class="h2row"><h2>Anotar pedido</h2></div>
  <div class="pdv"><div>
   <input id="pdvBusca" type="search" placeholder="Buscar produto (ex.: x-tudo)" value="${esc(pdvBusca)}" aria-label="Buscar produto" style="margin-bottom:8px">
   <div class="chips" style="position:static">${['Todas',...cats()].map(c=>`<button type="button" data-pcat="${esc(c)}" class="${c===pdvCat?'on':''}">${esc(c)}</button>`).join('')}</div>
-  <div class="pgrid">${list.map(p=>`<button type="button" class="pbtn" data-padd="${p.id}">${qtd(p.id)?`<b>${qtd(p.id)}</b>`:''}${esc(p.nome)}<span>${brl(p.preco)}</span></button>`).join('')||'<div class="empty">Nenhum produto encontrado</div>'}</div>
+  <div class="pgrid">${list.map(p=>`<button type="button" class="pbtn" data-padd="${p.id}">${qtd(p.id)?`<b>${qtd(p.id)}</b>`:''}${thumb(p)}${esc(p.nome)}<span>${brl(p.preco)}</span></button>`).join('')||'<div class="empty">Nenhum produto encontrado</div>'}</div>
  </div>
  <aside class="card com" id="comanda"><h3 style="font-size:22px">Comanda</h3>
   <div class="seg">${[['balcao','Retirada no balcão'],['entrega','Delivery'],...(usaMesa()?[['mesa','Mesa']]:[])].map(([k,t])=>`<button type="button" data-ptp="${k}" class="${P.tipo===k?'on':''}">${t}</button>`).join('')}</div>
@@ -1162,17 +1178,14 @@ function simular30(){
 function vEditar(){
  const R=RAMOS[S.loja.ramo];
  const pend=ADM.pubHash!==pubSig();
- return `<div class="links" style="grid-template-columns:1fr"><div class="card cl"><h3>Link do cliente</h3><p class="note" style="margin:0">Mande para os clientes (WhatsApp, Instagram, QR Code). Eles veem só o cardápio e a sacola, e o pedido chega no WhatsApp da loja. Não dá para mexer em nada da loja por ele.</p><div class="url" id="urlCli">${ART}#cliente</div>
-  <div class="tools"><button type="button" class="p" id="cpCli">Copiar link do cliente</button><a class="btn" href="#cliente">Ver como o cliente vê</a></div>
-  <div class="pubst"><i class="${pend?'pend':''}"></i>${pend?(!(ADM.loja.tel||'').trim()?'Falta o WhatsApp da loja (em Minha loja) para atualizar o link do cliente':pubAutoOff?'Mudou o cardápio: toque em Atualizar link do cliente':'Atualizando o link do cliente em instantes…'):'Link do cliente atualizado em '+ddmm(ADM.pubEm)+' às '+hm(ADM.pubEm)}</div>
-  <button type="button" class="${pend?'p':'g'}" id="publicar">Atualizar link do cliente agora</button>
-  <p class="note" style="margin:0">O endereço do link nunca muda. Quando você muda produtos, preços, fotos ou abre e fecha a loja, o link do cliente se atualiza sozinho em alguns segundos ${SB_ON?'(entre na sua conta em Pedidos)':'(use este aparelho conectado na sua conta do Claude)'}.</p></div>
-</div>
- <div class="h2row"><h2>Cardápio</h2><div class="tools"><a class="btn" href="#cardapio">Fazer pedido de teste</a><button type="button" class="p" id="novoProd">Novo produto</button><button type="button" class="y" id="novoCombo">Novo combo</button></div></div>
+  return `<div class="card lkbar"><div class="lkt"><b>Link do cliente</b><div class="url" id="urlCli">${ART}#cliente</div></div>
+   <div class="tools"><button type="button" class="p" id="cpCli">Copiar</button><a class="btn" href="#cliente">Ver</a>${pend?'<button type="button" class="g" id="publicar">Atualizar agora</button>':''}</div>
+   <div class="pubst"><i class="${pend?'pend':''}"></i>${pend?(!(ADM.loja.tel||'').trim()?'Falta o WhatsApp da loja (em Minha loja)':pubAutoOff?'Mudou o cardápio: toque em Atualizar agora':'Atualizando…'):'Atualizado '+ddmm(ADM.pubEm)+' às '+hm(ADM.pubEm)}</div></div>
+ <div class="h2row"><h2>Cardápio</h2><div class="tools"><button type="button" class="p" id="novoProd">Novo produto</button><button type="button" class="y" id="novoCombo">Novo combo</button></div></div>
  <div class="card" style="margin-bottom:16px"><div class="h2row" style="margin-top:0"><h3>Seu cardápio</h3><span class="note">${S.prods.length} itens · ${S.prods.filter(p=>p.tipo==='combo').length} combos</span></div>
  ${cats().map((c,ci,arr)=>{const l=S.prods.filter(p=>p.cat===c);return `<div class="catbox"><div class="cathd"><input data-catren="${esc(c)}" value="${esc(c)}" aria-label="Nome da categoria"><button type="button" class="g" data-cmv="${ci}" data-dir="-1" aria-label="Subir categoria" ${ci?'':'disabled'}>↑</button><button type="button" class="g" data-cmv="${ci}" data-dir="1" aria-label="Descer categoria" ${ci<arr.length-1?'':'disabled'}>↓</button></div>
   ${l.map(p=>`<div class="pitem ${p.on?'':'off'}">${thumb(p)}<div><b>${esc(p.nome)}</b> ${p.tipo==='combo'?'<span class="tag y">Combo</span>':''}<div class="note">${brl(p.preco)}${p.desc?' · '+esc(p.desc):''}${p.inclui?.length?'<br>Vem com: '+esc(incStr(p.inclui)):''}</div></div>
-   <div class="pact"><label class="sw"><input type="checkbox" data-on="${p.id}" ${p.on?'checked':''}> ${p.on?'Vendendo':'Pausado'}</label><button type="button" class="g" data-foto="${p.id}">Foto</button><button type="button" class="g" data-ed="${p.id}">Editar</button><button type="button" class="g" data-dup="${p.id}">Duplicar</button><button type="button" class="g" data-del="${p.id}">Excluir</button></div></div>`).join('')||`<div class="note">Categoria vazia. <button type="button" class="g" data-catdel="${esc(c)}" style="min-height:36px;padding:4px 10px">Apagar categoria</button></div>`}
+   <div class="pact"><label class="sw"><input type="checkbox" data-on="${p.id}" ${p.on?'checked':''}> ${p.on?'Vendendo':'Pausado'}</label><button type="button" class="g" data-foto="${p.id}">Foto</button><button type="button" class="g" data-ed="${p.id}">Editar</button><button type="button" class="g" data-del="${p.id}">Excluir</button></div></div>`).join('')||`<div class="note">Categoria vazia. <button type="button" class="g" data-catdel="${esc(c)}" style="min-height:36px;padding:4px 10px">Apagar categoria</button></div>`}
   ${formCat(c,ci)}</div>`}).join('')||'<div class="empty">Nenhum produto ainda. Comece criando uma categoria ou um produto.</div>'}
  <div class="tools"><input id="novaCat" placeholder="Nova categoria (ex.: Porções)" style="flex:1 1 200px"><button type="button" class="g" id="addCat">Criar categoria</button></div>
  ${SUGC.filter(c=>!cats().includes(c)).length?`<div class="tools" style="margin-top:8px"><span class="note">Sugestões:</span>${SUGC.filter(c=>!cats().includes(c)).map(c=>`<button type="button" class="g" data-sugcat="${esc(c)}" style="min-height:36px;padding:4px 10px;font-size:14px">+ ${esc(c)}</button>`).join('')}</div>`:''}</div>
@@ -1180,8 +1193,7 @@ function vEditar(){
 }
 function vLoja(){
  const R=RAMOS[S.loja.ramo];
- return `<div class="h2row"><h2>Loja</h2></div><div class="links">  <div class="card"><h3>Link da loja (administrador)</h3><p class="note" style="margin:0">Este aqui. Tem o painel completo: pedidos, balcão, mesas, relatórios e o cardápio para incluir, excluir e ajustar itens. Não mande para clientes.</p><div class="url">${ART}</div>
-  <label>WhatsApp da loja (recebe os pedidos)<input id="lTel" inputmode="tel" value="${esc(S.loja.tel||'')}" placeholder="(22) 99999-9999"></label>${S.loja.tel?'':'<p class="note" style="margin:0;color:var(--red)">Sem o WhatsApp da loja, o cliente não consegue enviar o pedido.</p>'}</div></div>
+ return `<div class="h2row"><h2>Minha loja</h2></div><div class="links" style="grid-template-columns:1fr"><div class="card">  <label>WhatsApp da loja (recebe os pedidos)<input id="lTel" inputmode="tel" value="${esc(S.loja.tel||'')}" placeholder="(22) 99999-9999"></label>${S.loja.tel?'':'<p class="note" style="margin:0;color:var(--red)">Sem o WhatsApp da loja, o cliente não consegue enviar o pedido.</p>'}</div></div>
  <div class="two"><div class="grid">
  <div class="card grid"><h3>Dados da loja</h3>
   <p style="margin:0">${R?`Ramo: <strong>${R.nome}</strong> · ${VENDA[S.loja.venda]?.[0]||''}`:'Cadastro ainda não feito.'}</p>
@@ -1190,8 +1202,8 @@ function vLoja(){
   <label>Tempo de entrega<input id="lTempo" value="${esc(S.loja.tempo)}"></label>
   <label>Pedido mínimo (R$)<input id="lMin" type="number" step="0.5" value="${S.loja.minimo}"></label>
   <div><strong>Como atende</strong>${[['entrega','Entrega (delivery)'],['retirada','Retirada no balcão'],['mesa','Mesas no salão (liga a aba Mesas)']].map(([k,t])=>`<label class="opt"><input type="checkbox" data-lat="${k}" ${atende().includes(k)?'checked':''}> ${t}</label>`).join('')}</div>
-  <label>Mensagem de boas-vindas do robô<textarea id="lBV" rows="3">${esc(S.loja.boasVindas)}</textarea></label><span class="note">{loja} vira o nome da loja.</span></div>
- <div class="card grid"><h3>Pedidos de exemplo e testes</h3><p class="note">Pedidos, mesas e conversas ficam salvos só neste aparelho.</p><button type="button" class="g" data-ir="whatsapp">Treinar o robô do WhatsApp</button><button type="button" class="g" id="zerar">Zerar pedidos (volta para o #1)</button></div></div>
+</div>
+</div>
  <div class="grid">
  <div class="card grid"><h3>Taxa por bairro</h3>${S.bairros.map((b,i)=>`<div class="grid" style="grid-template-columns:minmax(0,1fr) 110px auto;align-items:center"><input data-bn="${i}" value="${esc(b[0])}" aria-label="Bairro"><input data-bv="${i}" type="number" step="0.5" value="${b[1]}" aria-label="Taxa"><button type="button" class="g" data-brm="${i}" aria-label="Tirar bairro">×</button></div>`).join('')}<button type="button" class="g" id="addBairro">Adicionar bairro</button></div>
  <div class="card grid"><h3>Cupons</h3>${S.cupons.map((c,i)=>`<div class="li"><span><b>${esc(c.cod)}</b> · ${c.tipo==='%'?c.v+'% off':c.tipo==='frete'?'frete grátis':brl(c.v)+' off'} · mínimo ${brl(c.min)}</span><button type="button" class="g" data-crm="${i}" style="min-height:36px;padding:4px 10px">×</button></div>`).join('')}
@@ -1216,34 +1228,15 @@ function vInicio(){
  const at=(h,ic,t,x,c)=>`<a class="at ${c||''}" href="#${h}">${ICO[ic]}<b>${t}</b><span>${x}</span></a>`;
  const bt=(id,ic,t,x)=>`<button type="button" class="at" id="${id}">${ICO[ic]}<b>${t}</b><span>${x}</span></button>`;
  const hj=S.orders.filter(o=>dayKey(o.t)===hoje),vend=hj.filter(o=>o.status!=='cancelado').reduce((a,o)=>a+total(o),0),conc=hj.filter(o=>o.status==='concluido').length,d2=n=>String(n).padStart(2,'0');
- const hr=new Date().getHours(),sauda=hr<5?'Boa madrugada':hr<12?'Bom dia! Tudo pronto':hr<18?'Boa tarde! Tudo pronto':'Boa noite! Tudo pronto';
- const STN={novo:'Novo',preparo:'Em preparo',saiu:'Saiu para entrega',pronto:'Pronto',concluido:'Concluído',cancelado:'Cancelado'};
- const rec=[...S.orders].sort((a,b)=>b.t-a.t).slice(0,5);
- const kc=(t,ik,v,sub,ok)=>`<div class="kc"><div class="kt"><span>${t}</span><span class="ki">${li(ik)}</span></div><div class="kv">${v}</div><div class="ks ${ok?'ok':''}">${sub}</div></div>`;
- return `${sbBanner()}<div class="vg-hd"><div><p class="eyeb">${sauda}</p><h2>Seu balcão, organizado.</h2><p>Acompanhe os pedidos e cuide da sua loja em um só lugar.</p></div><a class="btn ghost" href="#cliente">${li('ext')}Ver minha loja</a></div>
- <section class="promo"><div><p class="tag">✦ Menos trabalho. Mais pedidos.</p><h3>Comida boa merece um cardápio à altura.</h3><p>Seu cliente escolhe. O pedido chega no WhatsApp.<br>Você faz o que sabe de melhor.</p><a class="lk" href="#editar">Conhecer meu cardápio <span aria-hidden="true">→</span></a></div><div class="promoArt" aria-hidden="true"><img class="a1" src="${IMG.hamb}" alt=""><img class="a2" src="${IMG.batata}" alt=""></div></section>
- <div class="kpis4">${kc('Vendido hoje','cash',brl(vend),hj.length?'Sem contar cancelados':'Ainda sem vendas hoje',1)}${kc('Pedidos hoje','bag',d2(hj.length),'Cada pedido conta uma história')}${kc('Em andamento','fogo',d2(an+nv),nv?`${nv} novo${nv>1?'s':''} esperando você`:'Vamos preparar coisa boa!')}${kc('Concluídos','chk',d2(conc),'Clientes com a fome resolvida')}</div>
- <div class="recH"><div><h3>Pedidos recentes</h3><p>O que está saindo do seu balcão.</p></div><a href="#pedidos">Ver todos os pedidos ${li('arr')}</a></div>
+  const sauda=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
+  const STN={novo:'Novo',preparo:'Em preparo',saiu:'Saiu para entrega',pronto:'Pronto',concluido:'Concluído',cancelado:'Cancelado'};
+  const rec=[...S.orders].sort((a,b)=>b.t-a.t).slice(0,6);
+  const kc=(t,ik,v,sub,ok)=>`<div class="kc"><div class="kt"><span>${t}</span><span class="ki">${li(ik)}</span></div><div class="kv">${v}</div><div class="ks ${ok?'ok':''}">${sub}</div></div>`;
+  return `${sbBanner()}<div class="vg-hd"><div><p class="eyeb">${sauda}</p><h2>${esc(S.loja.nome)}</h2></div><div class="tools"><a class="btn ghost" href="#cliente">${li('ext')}Ver cardápio</a><a class="btn p" href="#balcao">+ Anotar pedido</a></div></div>
+  <div class="kpis4">${kc('Vendido hoje','cash',brl(vend),'',1)}${kc('Pedidos hoje','bag',d2(hj.length),'')}${kc('Em andamento','fogo',d2(an+nv),nv?`${nv} novo${nv>1?'s':''} esperando`:'')}${kc('Concluídos','chk',d2(conc),'')}</div>
+ <div class="recH"><h3>Pedidos recentes</h3><a href="#pedidos">Ver todos ${li('arr')}</a></div>
  <div class="rec">${rec.length?rec.map(o=>`<a href="#pedidos"><span class="rn">#${o.n}</span><span class="rc">${esc(o.cli||'Cliente')}${o.mesa?' · '+esc(o.mesa):''}</span><span class="rt">${brl(total(o))}</span><span class="rm">${tipoTxt[o.tipo]||'Balcão'} · ${hm(o.t)}</span><span class="stp ${o.status}">${STN[o.status]||o.status}</span></a>`).join(''):'<div class="recVz">Nenhum pedido ainda. Quando chegar, ele aparece aqui.</div>'}</div>
- <h3 style="font-size:22px;margin-bottom:12px">Atalhos</h3>
- <div class="blocos">
- <section class="bloco"><h3>Atender</h3><div class="atalhos">
-  ${at('pedidos','ped','Pedidos',nv?`${nv} novo${nv>1?'s':''} esperando · ${an} em andamento`:`${an} em andamento`,nv?'hot':'')}
-  ${at('balcao','bal','Anotar no balcão','Cliente que pede pessoalmente: nome ou mesa')}
-  ${usaMesa()?at('mesas','mes','Mesas',S.mesas.length?S.mesas.length+' mesas · comanda e conta':'Adicione as mesas da loja'):''}
-  ${bt('colar','wa','Colar pedido do WhatsApp','Pedido que chegou pelo link do cliente')}
- </div></section>
- <section class="bloco"><h3>Cardápio e clientes</h3><div class="atalhos">
-  ${at('editar','car','Editar cardápio','Incluir, excluir, mudar preço e pausar itens')}
-  ${bt('cpCli','lnk','Copiar link do cliente','Para mandar no WhatsApp ou Instagram')}
-  ${at('cliente','olh','Ver como o cliente vê','A tela que o cliente abre pelo link')}
-  ${pend?bt('publicar','car','Atualizar link do cliente','O link continua o mesmo, só muda o conteúdo'):''}
- </div></section>
- <section class="bloco"><h3>Gerenciar</h3><div class="atalhos">
-  ${at('relatorios','rel','Relatórios',fat?`Hoje: ${brl(fat)} em vendas`:'Vendas, indicadores e Excel')}
-  ${at('loja','loj','Dados da loja','WhatsApp, entrega, bairros e cupons')}
-  ${at('como-usar','aju','Como usar','Passo a passo e tour guiado')}
- </div></section></div>`;
+`;
 }
 const SUGB=[['Refrigerante lata','350 ml'],['Refrigerante','600 ml'],['Refrigerante','2 L'],['Guaraná natural','290 ml'],['Suco natural','500 ml'],['Água mineral','500 ml'],['Água com gás','500 ml'],['Cerveja lata','350 ml']];
 const SUGC=['Lanches','Porções','Bebidas','Sobremesas','Combos','Pastéis','Açaí','Pizzas'];
@@ -1330,14 +1323,13 @@ const GUIA=[
   dica:'Mudou de ramo ou quer começar de novo? Toque em Refazer cadastro da loja. O botão Aberto/Fechado no topo liga e desliga os pedidos na hora.'}
 ];
 const TOUR=[
- {v:'inicio',sel:'#nav',t:'O menu da loja',x:'Visão geral mostra o resumo do dia. Depois vêm Pedidos, Balcão, Mesas, Cardápio, Relatórios e Minha loja.'},
- {v:'inicio',sel:'.kpis4',t:'Visão geral',x:'Tudo o que você faz no dia a dia, num toque. O cliente não vê esta tela: ele usa o link do cliente.'},
+ {v:'inicio',sel:'#nav',t:'O menu da loja',x:'Início mostra o resumo do dia. Depois vêm Pedidos, Balcão, Mesas, Cardápio, Relatórios e Minha loja.'},
+ {v:'inicio',sel:'.kpis4',t:'Início',x:'Tudo o que você faz no dia a dia, num toque. O cliente não vê esta tela: ele usa o link do cliente.'},
  {v:'inicio',sel:'#abertoBtn',t:'Abrir e fechar a loja',x:'Toque aqui para parar ou voltar a receber pedidos.'},
  {v:'balcao',sel:'.pgrid',t:'Balcão',x:'O atendente anota aqui quem pede pessoalmente ou por telefone: retirada no balcão ou delivery.'},
  {v:'pedidos',sel:'.board',t:'O painel de pedidos',x:'Os pedidos andam pelas colunas: Novos, Em preparo, A caminho e Concluídos.'},
  {v:'pedidos',sel:'.ord .acts',t:'Um toque por etapa',x:'Aceitar, Saiu para entrega, Entregue. Cada toque avisa o cliente no WhatsApp.'},
  {v:'pedidos',sel:'#colar',t:'Pedido do link do cliente',x:'O cliente manda o pedido pelo WhatsApp. Copie a mensagem e cole aqui: o pedido entra no painel.'},
- {v:'pedidos',sel:'#simular',t:'Teste à vontade',x:'Crie pedidos de mentira para treinar a equipe sem medo.'},
   {v:'mesas',sel:'.mesas',t:'Mesas',x:'Toque numa mesa para abrir a comanda, lançar itens e fechar a conta.'},
  {v:'relatorios',sel:'.kpis',t:'Painel de resultados',x:'Os principais números da loja, comparados com o período anterior. Embaixo, os gráficos e o botão de Excel.'},
  {v:'editar',sel:'.links',t:'Link do cliente',x:'Copie e mande para os clientes. O endereço é sempre o mesmo: quando você muda o cardápio, ele se atualiza sozinho.'},
@@ -1380,7 +1372,7 @@ addEventListener('keydown',e=>{if(tI<0)return;if(e.key==='Escape')tourEnd();else
 addEventListener('resize',()=>{if(tI>=0)tourShow()});
 
 /* ---------- render e eventos ---------- */
-const TIT={inicio:'Visão geral',pedidos:'Pedidos',balcao:'Balcão',mesas:'Mesas',editar:'Cardápio',cardapio:'Cardápio',relatorios:'Relatórios',loja:'Minha loja',whatsapp:'WhatsApp','como-usar':'Ajuda'};
+const TIT={inicio:'Início',pedidos:'Pedidos',balcao:'Balcão',mesas:'Mesas',editar:'Cardápio',cardapio:'Cardápio',relatorios:'Relatórios',loja:'Minha loja',whatsapp:'WhatsApp','como-usar':'Ajuda'};
 const VIEWS={inicio:vInicio,loja:vLoja,cardapio:vCardapio,balcao:vBalcao,pedidos:vPedidos,whatsapp:vWhats,mesas:vMesas,relatorios:vRel,editar:vEditar,'como-usar':vComo};
 function render(){
  gate();
@@ -1519,7 +1511,7 @@ const start=d=>{if(d?.view&&!location.hash)location.hash=d.view;try{const c=JSON
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
-<p class="note" style="text-align:center;padding:0 16px 90px">Ilustrações: Fluent Emoji 3D, © Microsoft, licença MIT. Foto do hambúrguer: Renee Comet, National Cancer Institute (domínio público).</p>
+<p class="note credito" style="text-align:center;padding:0 16px 90px">Ilustrações: Fluent Emoji 3D, © Microsoft, licença MIT. Foto do hambúrguer: Renee Comet, National Cancer Institute (domínio público).</p>
 </body>
 <!-- BALCAO-FIM -->
 </html>
