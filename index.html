@@ -1235,7 +1235,7 @@ function vRel(){
  return `<div class="h2row"><div><h2>${R.n?`${brl(R.fat)} em vendas ${F[4]}`:`Nenhuma venda ${F[4]}`}</h2>${R.n&&P&&P.fat?`<p class="note" style="margin:6px 0 0">${dt.replace('período anterior',F[5])}</p>`:''}</div>
   <div style="display:grid;gap:8px;justify-items:end"><div class="seg">${PER.map(p=>`<button type="button" data-per="${p[0]}" class="${p[0]===periodo?'on':''}" aria-pressed="${p[0]===periodo}">${p[1]}</button>`).join('')}</div>
   ${periodo==='data'?`<div class="relDatas"><label>De<input type="date" id="relDe" max="${hojeISO()}" value="${esc(relDe||new Date(F[0]).toLocaleDateString('sv'))}"></label><label>Até<input type="date" id="relAte" max="${hojeISO()}" value="${esc(relAte||new Date(F[1]-D1).toLocaleDateString('sv'))}"></label></div>`:''}</div></div>
- <div class="exp" style="margin-bottom:14px"><button type="button" class="p" id="xlsx">Baixar relatório em Excel</button><button type="button" class="g" id="xcopy">Copiar pedidos para colar no Excel</button>
+ <div class="exp" style="margin-bottom:14px"><button type="button" class="p" id="xlsx">Baixar relatório em Excel</button><button type="button" class="g" id="psem">Baixar planilha semanal</button><button type="button" class="g" id="psemUp">Atualizar minha planilha</button><input type="file" id="psemArq" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden><button type="button" class="g" id="xcopy">Copiar pedidos para colar no Excel</button>
   ${S.orders.length<15&&!demo?'<button type="button" class="g" id="demo">Simular 30 dias de vendas (exemplo)</button>':''}${demo?'<button type="button" class="g" id="demoX">Apagar vendas simuladas</button>':''}</div>
  <div class="kpis">
   <div class="kpi top"><span>Faturamento</span><b>${brl(R.fat)}</b><small>${P?dt||'sem comparação':'todo o histórico'}</small></div>
@@ -1305,6 +1305,59 @@ async function baixarExcel2(){
  if(!DL){try{const u=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})),a=document.createElement('a');a.href=u;a.download=nome;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Relatório em Excel baixado')}catch(e){toast('Não deu para baixar aqui. Use "Copiar pedidos".')}return}
  try{await DL.save({filename:nome,data:new Uint8Array(buf)});toast('Relatório em Excel salvo')}catch(e){if(e?.code==='declined')toast('Download cancelado');else if(e?.code==='host_unavailable')toast('Este app não salva arquivos: abra no navegador ou no computador');else toast('Não deu para baixar aqui. Use "Copiar pedidos".')}
 }
+/* ---- planilha semanal (preenche o modelo sem mexer em fórmulas e formatos) ---- */
+let zipP=null;
+const carregaZip=()=>zipP||(zipP=new Promise((r,j)=>{if(window.JSZip)return r();const sc=document.createElement('script');sc.src=/^https?:$/.test(location.protocol)&&!window.claude?'vendor/jszip.min.js':'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';sc.onload=r;sc.onerror=()=>{zipP=null;j()};document.head.append(sc)}));
+const NSX='http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+const serial=t=>{const d=new Date(t);return Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(1899,11,30))/864e5)};
+const colN=c=>String.fromCharCode(65+c);
+function folha(doc){const sd=doc.getElementsByTagNameNS(NSX,'sheetData')[0],rows=new Map();for(const r of sd.children)rows.set(+r.getAttribute('r'),r);
+ const linha=n=>{let r=rows.get(n);if(r)return r;r=doc.createElementNS(NSX,'row');r.setAttribute('r',n);let nx=null;for(const [k,el] of rows)if(k>n&&(!nx||k<+nx.getAttribute('r')))nx=el;sd.insertBefore(r,nx);rows.set(n,r);return r};
+ const cel=(ref,n)=>{const r=linha(n);for(const c of r.children)if(c.getAttribute('r')===ref)return c;const c=doc.createElementNS(NSX,'c');c.setAttribute('r',ref);
+  const col=ref.replace(/\d+/,'');let nx=null;for(const x of r.children){const cx=x.getAttribute('r').replace(/\d+/,'');if(cx.length>col.length||(cx.length===col.length&&cx>col)){nx=x;break}}r.insertBefore(c,nx);return c};
+ const put=(c,n,v)=>{const el=cel(colN(c)+n,n);while(el.firstChild)el.removeChild(el.firstChild);el.removeAttribute('t');
+  if(v===''||v==null)return;if(typeof v==='number'){const x=doc.createElementNS(NSX,'v');x.textContent=String(v);el.appendChild(x);return}
+  el.setAttribute('t','inlineStr');const is=doc.createElementNS(NSX,'is'),t=doc.createElementNS(NSX,'t');t.setAttribute('xml:space','preserve');t.textContent=String(v);is.appendChild(t);el.appendChild(is)};
+ const ultima=nc=>{let m=0;for(const [k,r] of rows)for(const c of r.children){const ref=c.getAttribute('r'),ci=ref.replace(/\d+/,'').charCodeAt(0)-65;if(ref.replace(/\d+/,'').length===1&&ci<nc&&c.firstChild&&!c.getElementsByTagNameNS(NSX,'f').length)m=Math.max(m,k)}return m};
+ const val=(c,n)=>{const r=rows.get(n);if(!r)return '';for(const x of r.children)if(x.getAttribute('r')===colN(c)+n){const v=x.getElementsByTagNameNS(NSX,'v')[0]||x.getElementsByTagNameNS(NSX,'t')[0];return v?v.textContent:''}return ''};
+ return{put,ultima,val}}
+async function planilhaSemanal(arquivo){
+ try{await carregaZip()}catch(e){toast('Não deu para preparar a planilha. Confira a internet.');return}
+ let buf;try{buf=arquivo?await arquivo.arrayBuffer():await (await fetch('vendor/planilha-semanal-modelo.xlsx')).arrayBuffer()}catch(e){toast('Não deu para abrir a planilha modelo.');return}
+ let zip;try{zip=await JSZip.loadAsync(buf)}catch(e){toast('Esse arquivo não é uma planilha do Excel (.xlsx).');return}
+ const wbx=await zip.file('xl/workbook.xml')?.async('string'),rel=await zip.file('xl/_rels/workbook.xml.rels')?.async('string');if(!wbx||!rel){toast('Esse arquivo não é uma planilha do Excel (.xlsx).');return}
+ const P=new DOMParser(),wd=P.parseFromString(wbx,'application/xml'),rd=P.parseFromString(rel,'application/xml'),alvo={};
+ for(const sh of wd.getElementsByTagNameNS(NSX,'sheet')){const id=sh.getAttribute('r:id')||sh.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id');for(const r of rd.getElementsByTagName('Relationship'))if(r.getAttribute('Id')===id){const t=r.getAttribute('Target');alvo[sh.getAttribute('name')]=t.startsWith('/')?t.slice(1):'xl/'+t}}
+ if(!alvo.Pedidos||!alvo.Gastos||!alvo.Fechamento){toast('Essa planilha não tem as abas Pedidos, Gastos e Fechamento. Use a planilha semanal do Balcão.');return}
+ const os=ADM.orders.filter(o=>!o.naoConta&&!o.demo).sort((a,b)=>a.t-b.t),gs=[...gastos()].sort((a,b)=>a.t-b.t);
+ if(os.length>3000||gs.length>2000){toast('Muitos lançamentos para a planilha: ela cabe 3.000 pedidos e 2.000 gastos.');return}
+ const ser=new XMLSerializer(),abre=async n=>P.parseFromString(await zip.file(alvo[n]).async('string'),'application/xml'),grava=(n,d)=>zip.file(alvo[n],ser.serializeToString(d));
+ const dp=await abre('Pedidos'),fp=folha(dp),fimP=fp.ultima(15),ini=arquivo?Math.max(5,fimP+1):5;
+ const hm=t=>{const d=new Date(t);return d.getHours()*60+d.getMinutes()},
+  dia=v=>{const m=String(v).trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);return m?serial(new Date(+m[3],m[2]-1,+m[1]).getTime()):Math.floor(+v)},
+  min=v=>{const m=String(v).trim().match(/^(\d{1,2}):(\d{2})/);return m?m[1]*60+ +m[2]:Math.round(+v*1440)},
+  ja=new Map();
+ if(arquivo)for(let n=5;n<=fimP;n++){const a=fp.val(0,n);if(a!=='')ja.set(String(a).trim()+'|'+dia(fp.val(1,n))+'|'+min(fp.val(2,n)),n)}
+ const linhaDe=os.map(o=>ja.get(o.n+'|'+serial(o.t)+'|'+hm(o.t))),novos=linhaDe.filter(x=>!x).length;
+ if(ini+novos-1>3004){toast('A planilha de pedidos está cheia (3.000 linhas). Baixe uma planilha semanal nova.');return}
+ let prox=ini;
+ os.forEach((o,k)=>{const n=linhaDe[k]||prox++,tel=String(o.tel||'').replace(/\D/g,'');
+  [o.n,serial(o.t),+(hm(o.t)/1440).toFixed(6),o.cli||'',tel&&tel.length<=15?+tel:(o.tel||''),tipoTxt[o.tipo]||o.tipo,STATUS[o.status]||o.status,o.pag||'',o.bairro||'',o.ref||'',
+   o.itens.map(i=>i.q+'x '+i.nome+(xt(i).length?' ('+xt(i).join(' · ')+')':'')).join('; '),+sub(o).toFixed(2),+(+o.taxa||0).toFixed(2),+(+o.desc||0).toFixed(2),+total(o).toFixed(2)].forEach((v,c)=>fp.put(c,n,v))});
+ if(!arquivo)for(let n=os.length+5;n<=fimP;n++)for(let c=0;c<15;c++)fp.put(c,n,'');grava('Pedidos',dp);
+ const dg=await abre('Gastos'),fg=folha(dg),fimG=fg.ultima(4);
+ gs.forEach((g,k)=>{const d=new Date(g.t);[serial(g.t),MESES[d.getMonth()]+'/'+d.getFullYear(),g.item,+g.v.toFixed(2)].forEach((v,c)=>fg.put(c,k+5,v))});
+ for(let n=gs.length+5;n<=fimG;n++)for(let c=0;c<4;c++)fg.put(c,n,'');grava('Gastos',dg);
+ if(!arquivo){const ts=[...os.map(o=>o.t),...gs.map(g=>g.t)],t0=ts.length?Math.min(...ts):Date.now(),d=new Date(t0);d.setDate(d.getDate()-((d.getDay()+6)%7));
+  const df=await abre('Fechamento');folha(df).put(1,4,serial(d.getTime()));grava('Fechamento',df)}
+ for(const n of Object.keys(alvo)){const f=zip.file(alvo[n]);if(!f)continue;const x=await f.async('string'),y=x.replace(/(<f(?:\s[^>]*)?(?:\/>|>[^<]*<\/f>))<v>[^<]*<\/v>/g,'$1');if(y!==x)zip.file(alvo[n],y)}
+ let w2=wbx;w2=/<calcPr[^>]*fullCalcOnLoad/.test(w2)?w2:/<calcPr/.test(w2)?w2.replace('<calcPr','<calcPr fullCalcOnLoad="1"'):w2.replace('</workbook>','<calcPr fullCalcOnLoad="1"/></workbook>');zip.file('xl/workbook.xml',w2);
+ if(zip.file('xl/calcChain.xml')){zip.remove('xl/calcChain.xml');const ct=await zip.file('[Content_Types].xml').async('string');zip.file('[Content_Types].xml',ct.replace(/<Override[^>]*calcChain[^>]*\/>/,''));const r2=await zip.file('xl/_rels/workbook.xml.rels').async('string');zip.file('xl/_rels/workbook.xml.rels',r2.replace(/<Relationship[^>]*calcChain[^>]*\/>/,''))}
+ const out=await zip.generateAsync({type:'uint8array',compression:'DEFLATE'});
+ const nome=arquivo?arquivo.name.replace(/\.xlsx$/i,'')+'-atualizada.xlsx':`controle-semanal-${ADM.loja.nome.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-')}-${ddmmaa(Date.now()).replace(/\//g,'-')}.xlsx`;
+ const msg=`${os.length} pedido${os.length===1?'':'s'} e ${gs.length} gasto${gs.length===1?'':'s'} na planilha`;
+ if(DL){try{await DL.save({filename:nome,data:out});toast(msg)}catch(e){toast('Não deu para baixar aqui')}return}
+ const u=URL.createObjectURL(new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})),a=document.createElement('a');a.href=u;a.download=nome;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast(msg)}
 function copiarExcel(){
  const rows=planilhas()[1][1],t=rows.map(r=>r.map(v=>typeof v==='number'?String(v).replace('.',','):String(v).replace(/[\t\n]/g,' ')).join('\t')).join('\n');
  navigator.clipboard?.writeText(t).then(()=>toast(`${rows.length-1} pedidos copiados: abra o Excel e cole (Ctrl+V)`)).catch(()=>toast('Não deu para copiar'));
@@ -1582,6 +1635,8 @@ $('main').addEventListener('click',e=>{
   m.itens=[];m.pessoas=0;m.conta=false;save();render();toast(`Mesa ${m.n} fechada: ${brl(s*1.1)}`)}
  else if(d.per){periodo=d.per;render()}
  else if(b.id==='xlsx')baixarExcel();
+ else if(b.id==='psem'){b.disabled=true;b.textContent='Preparando…';planilhaSemanal().finally(()=>{const x=$('psem');if(x){x.disabled=false;x.textContent='Baixar planilha semanal'}})}
+ else if(b.id==='psemUp')$('psemArq').click();
  else if(b.id==='xcopy')copiarExcel();
  else if(b.id==='demo')simular30();
  else if(b.id==='demoX'){const bk=S.orders;S.orders=S.orders.filter(o=>!o.demo);save();render();toast('Vendas simuladas apagadas',()=>{S.orders=bk})}
@@ -1620,6 +1675,7 @@ $('main').addEventListener('change',e=>{
  else if(t.id==='pdvMesa'){pdv().mesa=t.value;save();render()}
  else if(t.id==='pdvObs'){pdv().obs=t.value;save()}
  else if(t.id==='pdvPag'){pdv().pag=t.value;save()}
+ else if(t.id==='psemArq'){const f=t.files?.[0];t.value='';if(f)planilhaSemanal(f)}
  else if(t.id==='relDe'||t.id==='relAte'){if(t.id==='relDe')relDe=t.value;else relAte=t.value;if(relDe&&relAte&&relDe>relAte){const x=relDe;relDe=relAte;relAte=x}render()}
  else if(t.id==='pdvData'){const v=t.value;pdv().data=v&&v<hojeISO()?v:'';save();render()}
  else if(t.id==='pdvBairro'){pdv().bairro=t.value;save();render()}
