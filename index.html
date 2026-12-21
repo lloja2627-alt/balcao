@@ -196,7 +196,11 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:8px;bord
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
 a.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:10px;padding:10px 14px;min-height:44px;font-weight:600;text-decoration:none;background:var(--red2);color:inherit}
 a.btn.p{background:var(--red);color:#fff}a.btn.wa{background:#1f8f4e;color:#fff}
-body.cli #nav,body.cli #abertoBtn,body.cli #admTag{display:none}body.cli .top{padding-bottom:14px}
+body.cli #nav,body.cli #abertoBtn,body.cli #admTag{display:none}body.cli #marca{pointer-events:none}
+#gate{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px;background:#f8f5f2;overflow:auto}#gate[hidden]{display:none}
+#gate .gc{width:min(100%,400px);background:#fff;border:1px solid var(--line);border-radius:20px;padding:26px 22px;display:grid;gap:14px;box-shadow:0 10px 30px rgba(0,0,0,.08)}
+#gate h2{margin:0;font-size:26px}#gate a{color:var(--red);font-weight:700}#gate .gl{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--red);margin:0}
+body.gate #nav,body.gate .top,body.gate #main,body.gate #cartbar{visibility:hidden}body.cli .top{padding-bottom:14px}
 .cliban{background:var(--yel);color:#1d1410;border-radius:12px;padding:10px 14px;margin-bottom:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;font-weight:600}
 .cliban a{color:inherit}
 .links{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));margin-bottom:16px}
@@ -417,6 +421,7 @@ a.btn.ghost:hover{border-color:var(--red);color:var(--red)}
 </div></div>
 <input type="file" id="fotoRapida" accept="image/*" hidden>
 <div class="cartbar" id="cartbar" hidden><button class="p" id="cartBtn" type="button"><span id="cartQtd">Ver sacola</span><span id="cartTot">R$ 0,00</span></button></div>
+<div id="gate" hidden></div>
 <dialog id="dlg"><div id="dlgBody"></div></dialog>
 <div class="tour-hole" id="tHole" hidden></div><div class="tour-card" id="tCard" role="dialog" aria-modal="true" aria-labelledby="tTit" hidden><div class="tdots" id="tDots"></div><h3 id="tTit"></h3><p id="tTxt"></p><div class="tools"><button type="button" class="g" id="tAnt">Voltar</button><button type="button" class="p" id="tProx">Próximo</button></div><button type="button" class="g" id="tSair">Sair do tour</button></div>
 <div class="tip" id="tip" hidden></div>
@@ -544,7 +549,7 @@ async function publicar(auto){
 }
 
 /* ---------- Supabase: pedidos automáticos ---------- */
-let SBC=null,SBP=null,LOJA_ID=null,SB_USER=null,sbCanal=null;
+let SBC=null,SBP=null,LOJA_ID=null,SB_USER=null,sbCanal=null,SB_CHK=false;
 const sbP=()=>SBP||(SBP=new Promise(res=>{if(!SB_ON)return res(null);const ok=()=>{try{SBC=window.supabase.createClient(SB_CFG.url,SB_CFG.key);res(SBC)}catch(e){res(null)}};if(window.supabase)return ok();const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';sc.onload=ok;sc.onerror=()=>res(null);document.head.appendChild(sc)}));
 const uuid=()=>crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
 async function sbCliente(){const sb=await sbP();if(!sb)return false;
@@ -566,7 +571,7 @@ function sbImport(row){const ids=ADM.sbIds||(ADM.sbIds=[]);if(ids.includes(row.i
  ADM.orders.push(o);if(st==='preparo'&&row.status==='novo')sbMudou(o);return o}
 async function sbMudou(o){if(!o?.sbId)return;const sb=await sbP();if(!sb||!SB_USER)return;try{await sb.from('pedidos').update({status:o.status}).eq('id',o.sbId)}catch(e){}}
 async function sbAdmin(){const sb=await sbP();if(!sb)return;
- const {data:{session}}=await sb.auth.getSession();SB_USER=session?.user||null;if(!SB_USER){render();return}
+ const {data:{session}}=await sb.auth.getSession();SB_USER=session?.user||null;SB_CHK=true;if(!SB_USER){render();return}render();
  let {data:lj}=await sb.from('lojas').select('id,slug').eq('dono',SB_USER.id).maybeSingle();
  if(!lj){const r=await sb.from('lojas').insert({slug:SB_CFG.slug,dados:pubEmb()}).select('id,slug').single();if(r.error){toast('Não deu para criar a loja online: '+r.error.message);return}lj=r.data;ADM.pubHash=pubSig();ADM.pubEm=Date.now();save()}
  LOJA_ID=lj.id;
@@ -577,6 +582,20 @@ async function sbAdmin(){const sb=await sbP();if(!sb)return;
  if(ADM.pubHash!==pubSig())pubAgenda()}
 async function sbPublicar(){const sb=await sbP();if(!sb||!SB_USER||!LOJA_ID)return false;
  try{const {error}=await sb.from('lojas').update({dados:pubEmb(),atualizado:new Date().toISOString()}).eq('id',LOJA_ID);if(error)return false;ADM.pubHash=pubSig();ADM.pubEm=Date.now();save();render();return true}catch(e){return false}}
+const gated=()=>SB_ON&&modo!=='cli'&&!SB_USER;
+function gate(){const g=$('gate');if(!g)return;const on=gated();document.body.classList.toggle('gate',on);
+ if(!on){if(!g.hidden){g.hidden=true;g.innerHTML=''}return}
+ if($('dlg').open)$('dlg').close();if(tI>=0)tourEnd();
+ const st=SB_CHK?'form':'load';if(!g.hidden&&g.dataset.st===st)return;g.hidden=false;g.dataset.st=st;
+ if(!SB_CHK){g.innerHTML='<div class="gc"><p class="gl">Área da loja</p><h2>Carregando…</h2></div>';return}
+ g.innerHTML=`<form class="gc" id="gF" novalidate><p class="gl">Área da loja</p><h2>Entrar no painel</h2><p class="note" style="margin:0">Só o dono da loja entra aqui. O login fica salvo neste aparelho.</p>
+ <label>E-mail<input id="gE" type="email" autocomplete="username" required></label><label>Senha<input id="gS" type="password" autocomplete="current-password" required></label>
+ <div class="note" id="gErr" style="color:var(--red)"></div><button type="submit" class="p" id="gOk">Entrar</button>
+ <p class="note" style="margin:0">É cliente? <a href="#cliente">Abrir o cardápio</a></p></form>`;
+ $('gF').onsubmit=async e=>{e.preventDefault();const sb=SBC;if(!sb){$('gErr').textContent='Sem conexão com o servidor. Confira a internet e recarregue a página.';return}const b=$('gOk');b.disabled=true;b.textContent='Entrando…';
+  const {error}=await sb.auth.signInWithPassword({email:$('gE').value.trim(),password:$('gS').value});b.disabled=false;b.textContent='Entrar';
+  if(error){$('gErr').textContent='Não deu para entrar: confira o e-mail e a senha.';return}
+  await sbAdmin();if(S===ADM&&!gated()){if(!S.cadastro)abrirCadastro();else convidarTour()}}}
 function sbLogin(){const sb=SBC;if(!sb)return;
  $('dlgBody').innerHTML=`<form class="mb" id="lgF" novalidate><h2>Entrar no painel</h2><p class="note" style="margin:0">Use o e-mail e a senha cadastrados no Supabase (Authentication → Users). Depois disso os pedidos do link entram aqui sozinhos.</p>
  <label>E-mail<input id="lgE" type="email" autocomplete="username" required></label><label>Senha<input id="lgS" type="password" autocomplete="current-password" required></label><div class="note" id="lgErr" style="color:var(--red)"></div></form>
@@ -585,7 +604,7 @@ function sbLogin(){const sb=SBC;if(!sb)return;
  $('lgF').onsubmit=async e=>{e.preventDefault();$('lgOk').disabled=true;const {error}=await sb.auth.signInWithPassword({email:$('lgE').value.trim(),password:$('lgS').value});$('lgOk').disabled=false;
   if(error){$('lgErr').textContent='Não deu para entrar: confira o e-mail e a senha.';return}$('dlg').close();toast('Pronto! Os pedidos do link vão chegar aqui.');sbAdmin()};
  $('dlg').showModal()}
-async function sbSair(){const sb=SBC;if(!sb)return;try{await sb.auth.signOut()}catch(e){}SB_USER=null;LOJA_ID=null;if(sbCanal){try{sb.removeChannel(sbCanal)}catch(e){}sbCanal=null}render();toast('Você saiu da conta')}
+async function sbSair(){const sb=SBC;if(!sb)return;try{await sb.auth.signOut()}catch(e){}SB_USER=null;LOJA_ID=null;SB_CHK=true;if(sbCanal){try{sb.removeChannel(sbCanal)}catch(e){}sbCanal=null}render();toast('Você saiu da conta')}
 const sbBanner=()=>SB_ON&&S===ADM?(SB_USER?`<div class="sbon"><span><i></i>Recebendo pedidos do link automaticamente</span><button type="button" class="g" id="sbSair">Sair da conta</button></div>`:`<div class="sbon off"><span>Entre na sua conta para os pedidos do link entrarem sozinhos aqui.</span><button type="button" class="p" id="sbEntrar">Entrar</button></div>`):'';
 let pubAutoOff=false,pubTimer=0,ARTP=null;
 const artP=()=>ARTP||(ARTP=Promise.race([Promise.resolve(window.claude?.use?.('artifact')).then(a=>a||null),new Promise(r=>setTimeout(()=>r(null),15000))]).catch(()=>null).then(a=>{if(!a)ARTP=null;return a}));
@@ -728,7 +747,7 @@ function montarCardapio(ramo,venda){
  if(venda!=='avulso'){ord.unshift('Combos');R.combos.forEach(x=>prods.push({id:'p'+uid(),cat:'Combos',nome:x[0],desc:x[1],preco:x[2],ic:R.ic==='pizza'?'pizza':ramo==='hamburgueria'?'combo':R.ic,on:true,ad:[],tipo:'combo',grupos:x[3].map(g=>({nome:g[0],ops:g[1].split(',').map(o=>o.trim())}))}))}
  return{prods,ord};
 }
-function abrirCadastro(){
+function abrirCadastro(){if(gated())return;
  const W={nome:S.loja.nome||'',tel:S.loja.tel||'',ramo:S.loja.ramo||'',venda:S.loja.venda||'',atende:[...atende()],inicio:S.prods.length?'manter':'exemplo',manter:true,step:0};
  const keep=()=>{if($('wNome'))W.nome=$('wNome').value;if($('wTel'))W.tel=$('wTel').value;if($('wManter'))W.manter=$('wManter').checked};
  const pode=()=>[W.nome.trim(),W.ramo,W.venda,W.atende.length][W.step];
@@ -1364,6 +1383,7 @@ addEventListener('resize',()=>{if(tI>=0)tourShow()});
 const TIT={inicio:'Visão geral',pedidos:'Pedidos',balcao:'Balcão',mesas:'Mesas',editar:'Cardápio',cardapio:'Cardápio',relatorios:'Relatórios',loja:'Minha loja',whatsapp:'WhatsApp','como-usar':'Ajuda'};
 const VIEWS={inicio:vInicio,loja:vLoja,cardapio:vCardapio,balcao:vBalcao,pedidos:vPedidos,whatsapp:vWhats,mesas:vMesas,relatorios:vRel,editar:vEditar,'como-usar':vComo};
 function render(){
+ gate();
  $('main').innerHTML=VIEWS[view]();
  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===view||a.dataset.also===view||(view==='cardapio'&&a.dataset.v==='editar')));
  document.querySelectorAll('#nav a[data-v=mesas]').forEach(a=>a.hidden=!usaMesa());if(view==='mesas'&&S===ADM&&!usaMesa()){view='loja';$('main').innerHTML=VIEWS.loja()}
@@ -1481,7 +1501,7 @@ $('main').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest('[
 $('main').addEventListener('submit',e=>{if(e.target.id==='waForm'){e.preventDefault();const i=$('waMsg');enviarMsg(i.value);setTimeout(()=>$('waMsg')?.focus(),0)}});
 setInterval(()=>{if(view==='pedidos'&&!$('dlg').open&&!document.activeElement?.matches('input,select,textarea'))render()},30000);
 
-function convidarTour(){
+function convidarTour(){if(gated())return;
  let visto=false;try{visto=!!localStorage.getItem('balcao-tour')}catch(e){}
  if(!visto&&!$('dlg').open){$('dlgBody').innerHTML=`<div class="mb"><h2>Primeira vez aqui?</h2><p>Faça um tour rápido: em 1 minuto você vê onde fica cada coisa. Ele fica sempre disponível na aba Como usar.</p></div><div class="mf"><button type="button" class="g" id="tNao">Agora não</button><button type="button" class="p" id="tSim">Fazer o tour</button></div>`;
   $('dlgBody').onclick=e=>{if(e.target.id==='tSim')tourStart();else if(e.target.id==='tNao'){$('dlg').close();try{localStorage.setItem('balcao-tour','1')}catch(e){}}};$('dlg').showModal()}
@@ -1491,7 +1511,7 @@ const showTip=e=>{const el=e.target.closest?.('[data-tip]');if(!el){tip.hidden=t
  const x=Math.min(innerWidth-tip.offsetWidth-8,Math.max(8,r.left+r.width/2-tip.offsetWidth/2)),y=r.top-tip.offsetHeight-8;tip.style.left=x+'px';tip.style.top=(y<8?r.bottom+8:y)+'px'};
 $('main').addEventListener('pointerover',showTip);$('main').addEventListener('focusin',showTip);$('main').addEventListener('pointerleave',()=>tip.hidden=true);addEventListener('scroll',()=>tip.hidden=true,{passive:true});
 window.claude?.use?.('downloads').then(d=>{if(d){DL=d;if(view==='relatorios')render()}}).catch(()=>{});
-if(SB_ON)sbP().then(sb=>{if(!sb)return;sb.auth.onAuthStateChange((ev,ses)=>{if(ev==='SIGNED_OUT')SB_USER=null});sbAdmin()});
+if(SB_ON)sbP().then(sb=>{if(!sb){SB_CHK=true;render();return}sb.auth.onAuthStateChange((ev,ses)=>{if(ev==='SIGNED_OUT'){SB_USER=null;SB_CHK=true;render()}});sbAdmin()});
 const start=d=>{if(d?.view&&!location.hash)location.hash=d.view;try{const c=JSON.parse(sessionStorage.getItem('balcao-cart')||'null');if(Array.isArray(c)&&location.hash==='#cliente')cart=c}catch(e){}route();
  try{if(sessionStorage.getItem('balcao-pubok')&&S===ADM){sessionStorage.removeItem('balcao-pubok');setTimeout(()=>toast('Link do cliente atualizado. O endereço continua o mesmo.'),600)}}catch(e){}
  if(S!==ADM)return;if(!S.cadastro)abrirCadastro();else convidarTour();
