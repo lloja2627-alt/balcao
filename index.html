@@ -246,6 +246,37 @@ img.ilu{object-fit:contain!important;padding:6%;background:var(--red2)}
 svg.lic{width:22px;height:22px;flex:none}
 .sbon{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:#e6f5eb;color:#11602c;border-radius:12px;padding:10px 14px;margin-bottom:14px;font-weight:600}.sbon i{width:10px;height:10px;border-radius:50%;background:#1f8f4e;display:inline-block;margin-right:8px}.sbon.off{background:#fff4d6;color:#5c3d00}.sbon button{min-height:40px}
 #nav a[hidden]{display:none!important}
+/* ===== cardápio do cliente: visual com fotos ===== */
+body.cli{--bg:#fff8ef;--card:#fff;--line:#f1e2cf;--red2:#fff1e0;--mut:#6f5a4f}
+body.cli .top{background:linear-gradient(100deg,#a81f15,#d93a22 60%,#e4542b);box-shadow:0 2px 14px rgba(120,20,0,.25)}
+.hero.h2x{position:relative;overflow:hidden;isolation:isolate;background:radial-gradient(120% 150% at 88% 35%,#6b2114 0%,#2c100a 55%,#170805 100%);color:#fff;border-radius:24px;padding:clamp(20px,4vw,40px);grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);margin-bottom:18px}
+.hero.h2x::before{content:"";position:absolute;z-index:-1;right:-8%;bottom:-45%;width:75%;height:90%;background:radial-gradient(closest-side,rgba(255,194,51,.38),transparent)}
+.hero.h2x h2{color:#ffc233;font-size:clamp(36px,6.4vw,64px);letter-spacing:-.02em;text-transform:uppercase;text-shadow:0 3px 0 #8a1c10}
+.hero.h2x p{color:#f7e7dd;max-width:34ch}
+.hero.h2x .facts span{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.22)}
+.hero.h2x img.heroimg{max-height:300px;filter:drop-shadow(0 20px 22px rgba(0,0,0,.55))}
+.hero .kick{display:inline-block;background:#ffc233;color:#1d1410;font-weight:800;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;border-radius:99px;padding:4px 12px;margin-bottom:12px}
+@media(max-width:640px){.hero.h2x{grid-template-columns:1fr;gap:6px}.hero.h2x img.heroimg{max-height:200px;order:-1}}
+.chips button{background:#fff;border:1.5px solid var(--line)}.chips button.on{background:#d93a22;border-color:#d93a22;color:#fff}
+.hero.h2x~.cat-t{display:flex;align-items:center;gap:12px;font-size:clamp(22px,3vw,28px);margin:26px 0 12px;text-transform:uppercase}
+.hero.h2x~.cat-t::after{content:"";flex:1;height:3px;border-radius:2px;background:linear-gradient(90deg,#ffc233,transparent)}
+img.pfoto{object-fit:contain!important;padding:5%;background:radial-gradient(circle at 50% 62%,#fffaf1 0%,#ffe6bd 58%,#ffd291 100%)!important}
+.hero.h2x~.prods .prod{grid-template-columns:minmax(0,1fr) 116px;align-items:center;border:1px solid var(--line);box-shadow:0 6px 18px rgba(120,50,10,.07);border-radius:20px;transition:transform .15s,box-shadow .15s}
+.hero.h2x~.prods .prod:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(120,50,10,.15)}
+.hero.h2x~.prods .prod>img,.hero.h2x~.prods .prod>svg{width:116px;height:116px;border-radius:16px}
+.hero.h2x~.prods .prod strong{display:inline-block;margin-top:6px;background:#d93a22;color:#fff;border-radius:10px;padding:2px 10px;font:800 17px/1.5 Archivo,Inter,sans-serif}
+.hero.h2x~.prods .prod.off strong{background:var(--mut)}
+.prods.big{grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr))}
+.hero.h2x~.prods.big .prod{grid-template-columns:1fr;padding:0;overflow:hidden;align-items:start;align-content:start}
+.hero.h2x~.prods.big .prod>img{order:-1;width:100%;height:auto;aspect-ratio:16/11;border-radius:0;padding:4% 6% 0}
+.hero.h2x~.prods.big .prod>div{padding:6px 16px 16px}
+.prods.big .prod h3{font-size:20px}
+.prods.big .tag.y{float:right;margin:2px 0 0 8px}
+@media(max-width:640px){.prods.big.rail{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin:0 calc(-1*max(16px,4vw));padding:4px max(16px,4vw) 16px;scrollbar-width:none}.prods.big.rail .prod{flex:0 0 80%;scroll-snap-align:center}}
+#dlg .mb>div:first-child:has(>img.pfoto){flex-direction:column;align-items:stretch!important;text-align:left}#dlg .mb>div>img.pfoto{width:calc(100% + 36px);height:auto;aspect-ratio:16/10;margin:-18px -18px 4px;border-radius:0}
+body.cli .cartbar{background:rgba(255,248,239,.94);backdrop-filter:blur(6px)}
+body.cli .cartbar button{box-shadow:0 8px 20px rgba(217,58,34,.35);border-radius:14px;min-height:52px}
+
 #side{display:none}
 body:not(.cli){--bg:#faf7f5;--line:#ece4df;--red2:#fdeeec;--mut:#6f625c}
 body:not(.cli) .shell{min-height:100vh}
@@ -664,7 +695,9 @@ function ilu(p){if(p.ilu&&IMG[p.ilu])return p.ilu;const n=norm((p.nome||'')+' '+
  const R=[[/hot ?dog|cachorro/,'hotdog'],[/batata|fritas/,'batata'],[/cebola/,'cebola'],[/nugget|frango|gorjao|asinha/,'frango'],[/calabresa|linguica|costela|picanha/,'carne'],[/suco/,'suco'],[/agua/,'agua'],[/cerveja|chopp/,'cerveja'],[/cafe/,'cafe'],[/refri|coca|guarana|lata|bebida/,'copo'],[/pizza/,'pizza'],[/pastel/,'pastel'],[/acai|sorvete|milk/,'sorvete'],[/bolo|torta/,'bolo'],[/pudim/,'pudim'],[/doce|sobremesa|brigadeiro|donut/,'doce'],[/salada/,'salada'],[/marmita|executivo|\bpf\b/,'marmita'],[/burg|x-|xis|lanche|sanduiche|bauru/,'fotohamb']];
  for(const [r,k] of R)if(r.test(n))return k;return ICMAP[p.ic]||'prato'}
 const fotoDe=p=>p.foto||(/^(\/_blob\/|https:\/\/)/.test(p.fotoUrl||'')?p.fotoUrl:'');
-const thumb=p=>{if(fotoDe(p))return `<img src="${esc(fotoDe(p))}" alt="">`;const k=ilu(p);return k.startsWith('foto')?`<img src="${IMG[k]}" alt="">`:`<img class="ilu" src="${IMG[k]}" alt="">`};
+const FOTOS=[[/galera/,'combo-galera'],[/famil.*xeg/,'combo-familia-xegburguer'],[/famil/,'combo-familia-x-burguer'],[/casal/,'combo-casal'],[/dupla/,'dupla-deliciosa'],[/kids.*(21|queijo)/,'combo-kids-21'],[/kids/,'combo-kids-17'],[/super combo/,'super-combo'],[/combo do dia/,'combo-do-dia'],[/trio.*duplo cheddar/,'trio-duplo-cheddar'],[/trio.*x-?tudo/,'trio-x-tudo'],[/trio.*xeg/,'trio-xegburguer'],[/trio.*x-?burg/,'trio-x-burguer'],[/turbinad/,'turbinada'],[/batata|fritas/,'batata'],[/cebola/,'cebola'],[/nugget/,'nuggets'],[/calabresa/,'calabresa'],[/gorjao|isca de frango|frango/,'frango'],[/linguica/,'linguica'],[/guarana/,'guarana'],[/hot ?dog|cachorro/,'hotdog'],[/duplo cheddar/,'duplocheddar'],[/duplo burg/,'duploburguer'],[/quero burg/,'queroburguer'],[/irresistivel/,'irresistivel'],[/x-?tudo/,'xtudo'],[/xeg/,'xegburguer'],[/x-?burg/,'xburguer']];
+const fotoPad=p=>{if(p.ilu)return '';const n=norm(p.nome);for(const [r,k] of FOTOS)if(r.test(n))return 'img/'+k+'.webp';return ''};
+const thumb=p=>{if(fotoDe(p))return `<img src="${esc(fotoDe(p))}" alt="">`;const fp=fotoPad(p);if(fp)return `<img class="pfoto" src="${fp}" alt="" loading="lazy">`;const k=ilu(p);return k.startsWith('foto')?`<img src="${IMG[k]}" alt="">`:`<img class="ilu" src="${IMG[k]}" alt="">`};
 let asP=null;const assetsP=()=>asP||(asP=Promise.race([Promise.resolve(window.claude?.use?.('assets')).then(a=>a||null),new Promise(r=>setTimeout(()=>r(null),15000))]).catch(()=>null).then(a=>{if(!a)asP=null;return a}));
 async function subirFoto(p){const u=p.foto;if(!u)return;try{const a=await assetsP();if(!a)return;const bin=atob(u.split(',')[1]),arr=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
  const r=await a.upload(new Blob([arr],{type:'image/jpeg'}));for(const o of [p,ADM.prods.find(x=>x.id===p.id)])if(o&&o.foto===u){o.fotoId=r.id;o.fotoUrl=r.url}save();if(view==='editar')render()}catch(e){}}
@@ -733,19 +766,20 @@ function abrirCadastro(){
  $('dlgBody').onchange=e=>{const d=e.target.dataset;if(d.at){W.atende=e.target.checked?[...new Set([...W.atende,d.at])]:W.atende.filter(x=>x!==d.at)}keep()};
  $('dlg').showModal();
 }
+const temFotos=()=>S.prods.filter(p=>fotoPad(p)).length>=3;
 function vCardapio(){
  const cs=cats(),list=S.prods.filter(p=>catSel==='Todas'||p.cat===catSel);
  const grupos=cs.filter(c=>list.some(p=>p.cat===c));
- return `${S!==ADM&&ADM.cadastro?'<div class="cliban"><span>Você está vendo a tela do cliente.</span><a href="#inicio">Voltar à área da loja</a></div>':S===ADM?'<div class="cliban"><span>Modo teste: pedidos feitos aqui caem direto no seu painel.</span><a href="#editar">Voltar ao cardápio</a></div>':''}<section class="hero"><div><h2>${esc(S.loja.nome)}</h2>
+ return `${S!==ADM&&ADM.cadastro?'<div class="cliban"><span>Você está vendo a tela do cliente.</span><a href="#inicio">Voltar à área da loja</a></div>':S===ADM?'<div class="cliban"><span>Modo teste: pedidos feitos aqui caem direto no seu painel.</span><a href="#editar">Voltar ao cardápio</a></div>':''}<section class="hero${temFotos()?' h2x':''}"><div>${temFotos()?'<span class="kick">Peça agora</span>':''}<h2>${esc(S.loja.nome)}</h2>
   <p>${S.loja.aberto?(S!==ADM?(SB_ON?'Escolha, monte sua sacola e envie: o pedido chega na hora para a loja.':'Escolha, monte sua sacola e envie o pedido direto no WhatsApp da loja.'):'Peça aqui e acompanhe tudo pelo WhatsApp.'):'<strong>Fechado agora.</strong> Você pode olhar o cardápio, mas os pedidos voltam quando a loja abrir.'}</p>
   <div class="facts">${atende().includes('entrega')?`<span>Entrega ${esc(S.loja.tempo)}</span>`:''}${S.loja.minimo>0?`<span>Pedido mínimo ${brl(S.loja.minimo)}</span>`:''}${S.loja.tel?`<span>${esc(S.loja.tel)}</span>`:''}${atende().includes('entrega')&&S.bairros.length&&Math.min(...S.bairros.map(b=>b[1]))>0?`<span>Taxa a partir de ${brl(Math.min(...S.bairros.map(b=>b[1])))}</span>`:''}${atende().includes('retirada')?'<span>Retirada no balcão</span>':''}</div></div>
-  ${S.loja.ramo&&S.loja.ramo!=='pizzaria'?`<img class="heroimg" src="${IMG[ICMAP[(RAMOS[S.loja.ramo]||RAMOS.outro).ic]==='hamb'||(RAMOS[S.loja.ramo]||{}).ic==='lanche'?'combo':ICMAP[(RAMOS[S.loja.ramo]||RAMOS.outro).ic]||'prato']}" alt="">`:`<svg viewBox="0 0 320 220" aria-hidden="true"><rect x="0" y="150" width="320" height="70" rx="16" fill="#8c4a26"/><rect x="0" y="150" width="320" height="10" fill="#6b351b"/>
+  ${temFotos()?'<img class="heroimg" src="img/hero.webp" alt="Hambúrguer, batata frita e guaraná">':S.loja.ramo&&S.loja.ramo!=='pizzaria'?`<img class="heroimg" src="${IMG[ICMAP[(RAMOS[S.loja.ramo]||RAMOS.outro).ic]==='hamb'||(RAMOS[S.loja.ramo]||{}).ic==='lanche'?'combo':ICMAP[(RAMOS[S.loja.ramo]||RAMOS.outro).ic]||'prato']}" alt="">`:`<svg viewBox="0 0 320 220" aria-hidden="true"><rect x="0" y="150" width="320" height="70" rx="16" fill="#8c4a26"/><rect x="0" y="150" width="320" height="10" fill="#6b351b"/>
   <ellipse cx="120" cy="150" rx="92" ry="22" fill="#000" opacity=".15"/><circle cx="120" cy="120" r="80" fill="#f2b34b"/><circle cx="120" cy="120" r="66" fill="#e8582f"/>
   <circle cx="95" cy="98" r="11" fill="#a8231a"/><circle cx="148" cy="132" r="11" fill="#a8231a"/><circle cx="110" cy="150" r="10" fill="#a8231a"/><circle cx="140" cy="92" r="9" fill="#fff3c4"/><circle cx="88" cy="134" r="9" fill="#fff3c4"/><path d="M103 116 q6 -8 12 0 q-6 6 -12 0Z" fill="#4c9a37"/><path d="M128 112 q6 -8 12 0 q-6 6 -12 0Z" fill="#4c9a37"/>
   <path d="M120 120 L200 120 A80 80 0 0 0 176 63Z" fill="#000" opacity=".08"/>
   <path d="M232 70 h44 l-6 80 h-32Z" fill="#d93a22"/><path d="M234 92 h40 l-2 22 h-36Z" fill="#fff"/><rect x="252" y="46" width="5" height="28" rx="2" fill="#1d1410"/><path d="M262 70 l-5 80 h8 l7-80Z" fill="#000" opacity=".12"/></svg>`}</section>
  <div class="chips" role="tablist">${['Todas',...cs].map(c=>`<button type="button" data-cat="${esc(c)}" class="${c===catSel?'on':''}">${esc(c)}</button>`).join('')}</div>
- ${grupos.map(c=>`<h3 class="cat-t">${esc(c)}</h3><div class="prods">${list.filter(p=>p.cat===c).map(p=>`<button type="button" class="prod ${p.on?'':'off'}" data-prod="${p.id}" ${p.on?'':'aria-disabled="true"'}><div><h3>${esc(p.nome)}</h3>${p.tipo==='combo'?'<span class="tag y">Combo</span>':''}<p>${esc(p.desc)}</p>${p.inclui?.length&&p.tipo==='combo'?`<p><b>Vem com:</b> ${esc(incStr(p.inclui))}</p>`:''}<strong>${p.on?brl(p.preco):'Esgotado hoje'}</strong></div>${thumb(p)}</button>`).join('')}</div>`).join('')||`<div class="card empty"><h3>Seu cardápio ainda está vazio</h3><p>Cadastre o que você vende e ele aparece aqui para o cliente.</p><button type="button" class="p" data-ir="editar">Cadastrar produtos</button></div>`}
+ ${grupos.map(c=>{const it=list.filter(p=>p.cat===c),big=temFotos()&&it.every(p=>p.tipo==='combo');return `<h3 class="cat-t">${esc(c)}</h3><div class="prods${big?' big':''}${big&&catSel==='Todas'?' rail':''}">${it.map(p=>`<button type="button" class="prod ${p.on?'':'off'}" data-prod="${p.id}" ${p.on?'':'aria-disabled="true"'}><div><h3>${esc(p.nome)}</h3>${p.tipo==='combo'?'<span class="tag y">Combo</span>':''}<p>${esc(p.desc)}</p>${p.inclui?.length&&p.tipo==='combo'?`<p><b>Vem com:</b> ${esc(incStr(p.inclui))}</p>`:''}<strong>${p.on?brl(p.preco):'Esgotado hoje'}</strong></div>${thumb(p)}</button>`).join('')}</div>`}).join('')||`<div class="card empty"><h3>Seu cardápio ainda está vazio</h3><p>Cadastre o que você vende e ele aparece aqui para o cliente.</p><button type="button" class="p" data-ir="editar">Cadastrar produtos</button></div>`}
  ${S!==ADM?'':S.loja.exemplo||!S.cadastro?(S.loja.exemplo?'<p class="note">Os produtos são exemplos do seu ramo. Troque em "Cardápio e ajustes".</p>':''):''}`;
 }
 function abrirProduto(id,alvo){
