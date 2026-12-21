@@ -1,5 +1,6 @@
 -- Banco do Balcão de pedidos (Supabase). Já aplicado no projeto "balcao".
 -- Guardado aqui como registro, caso precise recriar em outro projeto.
+-- Depois deste arquivo, rode também os de supabase/migrations/, em ordem (reforço de segurança).
 
 create table public.lojas (
   id uuid primary key default gen_random_uuid(),
