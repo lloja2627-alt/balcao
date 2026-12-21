@@ -593,7 +593,7 @@ QUERO.forEach((x,i)=>{const p=S.prods.find(p=>p.id==='q'+(i+1)&&p.nome===x[1]);i
 if(!(S.catOrd||[]).includes('Bebidas')&&!S.prods.some(p=>p.cat==='Bebidas'))S.catOrd=[...(S.catOrd||[...new Set(S.prods.map(p=>p.cat))]),'Bebidas'];
 if(!Array.isArray(S.adics))S.adics=!S.loja.ramo||S.loja.ramo==='hamburgueria'?ADPAD():[];
 let cart=[],view='cardapio',catSel='Todas',chatTel=Object.keys(S.chats)[0]||'11 95555-0105',mesaSel=null,filtro='todos';
-const save=()=>{if(S!==ADM)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(typeof pubAgenda==='function')pubAgenda()};
+const save=()=>{if(S!==ADM)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}syAgenda();pubAgenda()};
 const ADM=S;let CS=null;
 /* ===== Supabase (versão do GitHub Pages). Preencha url e key (chave anon/publishable). ===== */
 const SB_CFG={url:'https://hzxxdheumrhmwdnhpkhv.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh6eHhkaGV1bXJobXdkbmhwa2h2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3OTUwODksImV4cCI6MjExMzM3MTA4OX0.GNyTpaGpC1sSAwj_mPjwHhWkCDIgaf7jGIQrguRuVOE',slug:'quero-lanche'};
@@ -670,17 +670,118 @@ function sbImport(row){const ids=ADM.sbIds||(ADM.sbIds=[]);if(ids.includes(row.i
  const vc=valorCardapio(o);if(vc===null)o.conf='Tem item que não está no cardápio. Confira o valor antes de aceitar.';else if(total(o)<vc-.01)o.conf=`Confira o valor: pelo cardápio daria ${brl(vc)}.`;
  ADM.orders.push(o);if(st==='preparo'&&row.status==='novo')sbMudou(o);return o}
 async function sbMudou(o){if(!o?.sbId)return;const sb=await sbP();if(!sb||!SB_USER)return;try{await sb.from('pedidos').update({status:o.status}).eq('id',o.sbId)}catch(e){}}
+/* ---------- Sincronia: o que muda no painel vai para o banco e aparece nos outros aparelhos do mesmo login ----------
+   Cada informação é uma linha da tabela "painel": o:<pedido>, g:<gasto>, p:<produto>, c:<configuração>.
+   ADM.sync.base guarda a "impressão" do que já está igual ao banco; o que difere dela é o que falta enviar. */
+const SO_LOCAL=['orders','gastos','prods','seq','sync','sbIds','pubHash','pubEm','dbEm','chats','pdv','zerado','semMesa','sample'];
+const canon=v=>v===null||typeof v!=='object'?JSON.stringify(v)??'null':Array.isArray(v)?'['+v.map(canon).join()+']':'{'+Object.keys(v).filter(k=>v[k]!==undefined).sort().map(k=>JSON.stringify(k)+':'+canon(v[k])).join()+'}';
+const marca=v=>{const t=canon(v);let a=0,b=5381;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);a=(a*31+c)|0;b=(b*33^c)|0}return t.length.toString(36)+'.'+(a>>>0).toString(36)+(b>>>0).toString(36)};
+const chaveO=o=>'o:'+(o.sbId||o.id);
+function syTudo(){const m=new Map();
+ ADM.prods.forEach(p=>m.set('p:'+p.id,p));m.set('c:ordem',ADM.prods.map(p=>p.id));
+ for(const k in ADM)if(!SO_LOCAL.includes(k)&&ADM[k]!==undefined&&ADM[k]!==null)m.set('c:'+k,ADM[k]);
+ (ADM.gastos||[]).forEach(g=>m.set('g:'+g.id,g));
+ ADM.orders.forEach(o=>{if(!o.demo){const {novo,...x}=o;m.set(chaveO(o),x)}});return m}
+const syPronto=()=>!!ADM.sync&&ADM.sync.loja===LOJA_ID&&!!ADM.sync.ok;
+const ETAPA={novo:0,preparo:1,pronto:2,saiu:3,concluido:4,cancelado:4};
+const troca=(o,v)=>{for(const k in o)delete o[k];return Object.assign(o,v)};
+function syPoe(k,v){const id=k.slice(2),t=k[0];
+ if(t==='c'){if(id==='ordem'){const pos=new Map((v||[]).map((x,i)=>[x,i]));ADM.prods=ADM.prods.map((p,i)=>[pos.has(p.id)?pos.get(p.id):1e6+i,p]).sort((a,b)=>a[0]-b[0]).map(x=>x[1])}
+  else if(SO_LOCAL.includes(id))return;else if(v===null)delete ADM[id];else ADM[id]=v;return}
+ const L=t==='o'?ADM.orders:t==='g'?gastos():t==='p'?ADM.prods:null;if(!L)return;
+ const i=L.findIndex(x=>t==='o'?chaveO(x)===k:x.id===id);
+ if(v===null){if(i>=0)L.splice(i,1)}
+ else if(i>=0){const nv=L[i].novo;troca(L[i],v);if(nv)L[i].novo=nv}
+ else{if(t==='o'&&v.status==='novo')v={...v,novo:1};L.push(v)}}
+/* Recebe as linhas do banco. Mudança feita aqui e ainda não enviada vale mais; no primeiro encontro vale o banco. */
+function syRecebe(rows){const B=ADM.sync.base,m=syTudo();let n=0;
+ rows=[...rows].sort((a,b)=>(a.chave==='c:ordem')-(b.chave==='c:ordem'));
+ for(const r of rows){const k=r.chave,v=r.apagado?null:r.dados,rh=v===null?'-':marca(v);
+  if(k[0]==='o'&&k.length>30){const ids=ADM.sbIds||(ADM.sbIds=[]);if(!ids.includes(k.slice(2)))ids.push(k.slice(2))}
+  if(B[k]===rh)continue;
+  const loc=m.get(k),lh=loc!==undefined?marca(loc):B[k]!==undefined?'-':undefined;
+  if(lh===rh){B[k]=rh;continue}
+  if(B[k]!==undefined&&lh!==B[k])continue;
+  B[k]=rh;
+  if(B[k]&&lh!==undefined&&loc&&v&&!ADM.sync.ok){
+   if(k[0]==='o'&&(ETAPA[loc.status]||0)>(ETAPA[v.status]||0))continue;
+   if(k==='c:loja'){syPoe(k,{...loc,...v});n++;continue}}
+  if(v===null&&loc===undefined)continue;
+  syPoe(k,v);n++}
+ if(n)syNumeros();return n}
+/* Dois aparelhos anotando ao mesmo tempo podem usar o mesmo número: o pedido mais novo passa para o próximo. */
+function syNumeros(){if(!ADM.orders.length){ADM.seq=1;return}
+ ADM.orders.sort((a,b)=>a.t-b.t);let mx=ADM.orders.reduce((m,o)=>Math.max(m,+o.n||0),0);const lim=Date.now()-36e5,vis=new Set();
+ for(const o of [...ADM.orders].sort((a,b)=>a.t-b.t||(chaveO(a)<chaveO(b)?-1:1))){if(o.demo)continue;if(vis.has(o.n)&&o.t>lim)o.n=++mx;vis.add(o.n)}
+ ADM.seq=Math.max(ADM.seq||1,mx+1)}
+/* Primeira vez: o cardápio que vale é o que já está no link do cliente. */
+const syDoLink=d=>{const prods=[...(d.prods||[])].sort((a,b)=>(a.ord??0)-(b.ord??0)).map(({top,ord,...p})=>p);if(!prods.length)return [];
+ const R=[...prods.map(p=>['p:'+p.id,p]),['c:ordem',prods.map(p=>p.id)],['c:cadastro',ADM.cadastro||{em:Date.now()}]];
+ for(const k of ['loja','bairros','cupons','catOrd','adics'])if(d[k])R.push(['c:'+k,d[k]]);return R.map(([chave,dados])=>({chave,dados,apagado:false}))};
+let syP=null,syDeNovo=false,syT=0,syTecla=0,syEm=0,sySt='',syErroEm=0;
+['keydown','input','focusin','pointerdown'].forEach(e=>addEventListener(e,()=>{syTecla=Date.now()},{passive:true,capture:true}));
+/* não troca a tela no meio de uma janela aberta nem de um texto ainda não salvo */
+const syOcupado=()=>{if($('dlg').open)return true;const a=document.activeElement,ms=Date.now()-syTecla;if(S!==ADM||!a?.closest?.('#main')||!a.matches('input:not([type=checkbox]):not([type=radio]),textarea,select'))return false;
+ return ms<(a.matches('select')?5000:a.value!==a.defaultValue?20000:1000)};
+const syTxt=()=>sySt==='erro'?'Sem conexão com o banco. O que você mudar fica neste aparelho e é enviado quando voltar.':sySt==='recusa'?'Uma informação não foi aceita pelo banco e ficou só neste aparelho.':sySt==='envia'||!syEm?'Salvando no banco…':'Tudo salvo no banco às '+hm(syEm);
+const syMostra=st=>{sySt=st;document.querySelectorAll('.syTxt').forEach(e=>{e.textContent=syTxt()})};
+function syAgenda(ms){if(!SB_ON||!SB_USER||!LOJA_ID)return;clearTimeout(syT);syT=setTimeout(sync,ms??800)}
+function sync(){if(!SB_ON||!SB_USER||!LOJA_ID)return Promise.resolve(false);if(syP){syDeNovo=true;return syP}
+ clearTimeout(syT);syP=syRoda().catch(()=>false).then(ok=>{syP=null;if(!ok)syMostra('erro');if(syDeNovo){syDeNovo=false;syAgenda(ok?100:5000)}return ok});return syP}
+async function syRoda(){const sb=SBC,loja=LOJA_ID,T=()=>sb.from('painel');
+ if(!ADM.sync||ADM.sync.loja!==loja)ADM.sync={loja,cur:'',base:{},ok:0};
+ const Y=ADM.sync,prim=!Y.ok;let mudou=0;
+ if(!prim&&syOcupado())syAgenda(3000);
+ else{
+  const rows=[];let ult='',mx=Y.cur;
+  for(;;){let q=T().select('chave,dados,apagado,atualizado').eq('loja_id',loja).order('chave').limit(500);if(ult)q=q.gt('chave',ult);
+   /* volta 2 minutos para não perder o que foi gravado durante a leitura anterior */
+   if(Y.cur)q=q.gte('atualizado',new Date(Date.parse(Y.cur)-12e4).toISOString());
+   const {data,error}=await q;if(error)return false;rows.push(...data);if(data.length<500)break;ult=data[data.length-1].chave}
+  let link=[];
+  if(prim&&!rows.some(r=>r.chave==='c:cadastro')){const {data,error}=await sb.from('lojas').select('dados').eq('id',loja).maybeSingle();if(error)return false;link=syDoLink(data?.dados||{}).filter(l=>!rows.some(r=>r.chave===l.chave))}
+  if(LOJA_ID!==loja)return false;
+  if(!prim&&syOcupado())syAgenda(3000);
+  else{
+   if(prim){const doBanco=new Set([...rows,...link].map(r=>r.chave));if([...doBanco].some(k=>k[0]==='p')){
+     const sobra=ADM.prods.filter(p=>!doBanco.has('p:'+p.id));if(sobra.length)try{localStorage.setItem('balcao-antes-da-sincronia',JSON.stringify(sobra))}catch(e){}
+     ADM.prods=ADM.prods.filter(p=>doBanco.has('p:'+p.id))}}
+   mudou=syRecebe(rows);
+   if(link.length){mudou+=syRecebe(link);link.forEach(l=>delete Y.base[l.chave])}
+   rows.forEach(r=>{if(!mx||Date.parse(r.atualizado)>Date.parse(mx))mx=r.atualizado});Y.cur=mx;Y.ok=1}}
+ if(mudou){sySalva();if(S===ADM)syRender()}
+ /* envio */
+ const m=syTudo(),novos=[],muda=[];
+ for(const [k,v] of m){const h=marca(v);if(h!==Y.base[k])(Y.base[k]===undefined?novos:muda).push([{loja_id:loja,chave:k,dados:v,apagado:false},h])}
+ for(const k in Y.base)if(Y.base[k]!=='-'&&!m.has(k))muda.push([{loja_id:loja,chave:k,dados:null,apagado:true},'-']);
+ let recusa=0;
+ if(novos.length||muda.length)syMostra('envia');
+ const envia=async(L,novo)=>{const {data,error,status}=await T().upsert(L.map(x=>x[0]),{onConflict:'loja_id,chave',ignoreDuplicates:novo}).select('chave');
+  if(!error){const foi=new Set(data.map(d=>d.chave));L.forEach(([r,h])=>{if(foi.has(r.chave))Y.base[r.chave]=h;else{Y.cur='';syDeNovo=true}});sySalva();return true}
+  if(!(status>=400&&status<500)||status===401||status===403||status===429)return false;
+  if(L.length===1){recusa++;return true}
+  for(const x of L)if(!await envia([x],novo))return false;return true};
+ for(const [L,novo] of [[muda,false],[novos,true]])for(let i=0;i<L.length;i+=200)if(!await envia(L.slice(i,i+200),novo))return false;
+ syEm=Date.now();sySalva();syMostra(recusa?'recusa':'ok');
+ if(ADM.pubHash!==pubSig())pubAgenda();return true}
+const sySalva=()=>{try{localStorage.setItem(KEY,JSON.stringify(ADM))}catch(e){}};
+function syRender(){const a=document.activeElement,id=a?.closest?.('#main')&&a.id,v=a?.value,y=scrollY;render();const n=id&&$(id);if(n){if('value' in n&&n.type!=='checkbox'&&n.type!=='radio')n.value=v;n.focus({preventScroll:true})}if(scrollY!==y)scrollTo(0,y)}
+addEventListener('online',()=>syAgenda(300));addEventListener('focus',()=>syAgenda(300));
+document.addEventListener('visibilitychange',()=>{if(document.hidden)sync();else syAgenda(300)});
+setInterval(()=>{if(!document.hidden)sync()},30000);
 async function sbAdmin(){const sb=await sbP();if(!sb)return;
  const {data:{session}}=await sb.auth.getSession();SB_USER=session?.user||null;SB_CHK=true;if(!SB_USER){render();return}render();
  let {data:lj}=await sb.from('lojas').select('id,slug').eq('dono',SB_USER.id).maybeSingle();
  if(!lj){const r=await sb.from('lojas').insert({slug:SB_CFG.slug,dados:pubEmb()}).select('id,slug').single();if(r.error){toast('Não deu para criar a loja online: '+r.error.message);return}lj=r.data;ADM.pubHash=pubSig();ADM.pubEm=Date.now();save()}
- LOJA_ID=lj.id;
+ LOJA_ID=lj.id;await sync();if(!SB_USER)return;
  const desde=new Date(Date.now()-2*864e5).toISOString();
  const {data:rows}=await sb.from('pedidos').select('id,criado,status,dados').eq('loja_id',LOJA_ID).gte('criado',desde).order('criado',{ascending:true});
  let k=0;(rows||[]).forEach(rw=>{if(sbImport(rw))k++});if(k){save();if(S===ADM)render();toast(k===1?'1 pedido novo chegou pelo link':k+' pedidos novos chegaram pelo link')}else if(S===ADM)render();
- if(!sbCanal)sbCanal=sb.channel('pedidos-'+LOJA_ID).on('postgres_changes',{event:'INSERT',schema:'public',table:'pedidos',filter:'loja_id=eq.'+LOJA_ID},pl=>{const o=sbImport(pl.new);if(!o)return;save();if(S===ADM)render();toast(`Novo pedido #${o.n} de ${o.cli} pelo link`);try{navigator.vibrate?.(200)}catch(e){}}).subscribe();
+ if(!sbCanal)sbCanal=sb.channel('pedidos-'+LOJA_ID).on('postgres_changes',{event:'INSERT',schema:'public',table:'pedidos',filter:'loja_id=eq.'+LOJA_ID},pl=>{const o=sbImport(pl.new);if(!o)return;save();if(S===ADM)render();toast(`Novo pedido #${o.n} de ${o.cli} pelo link`);try{navigator.vibrate?.(200)}catch(e){}}).on('postgres_changes',{event:'*',schema:'public',table:'painel',filter:'loja_id=eq.'+LOJA_ID},()=>syAgenda(300)).subscribe(st=>{if(st==='SUBSCRIBED')syAgenda(300)});
  if(ADM.pubHash!==pubSig())pubAgenda()}
 async function sbPublicar(){const sb=await sbP();if(!sb||!SB_USER||!LOJA_ID)return false;
+ /* nunca publica um cardápio antigo deste aparelho: primeiro iguala com o banco */
+ if(!await sync()||!syPronto())return false;
  try{const {error}=await sb.from('lojas').update({dados:pubEmb(),atualizado:new Date().toISOString()}).eq('id',LOJA_ID);if(error)return false;ADM.pubHash=pubSig();ADM.pubEm=Date.now();save();render();return true}catch(e){return false}}
 const gated=()=>SB_ON&&modo!=='cli'&&!SB_USER;
 function gate(){const g=$('gate');if(!g)return;const on=gated();document.body.classList.toggle('gate',on);
@@ -707,8 +808,8 @@ function sbLogin(){const sb=SBC;if(!sb)return;
  $('lgF').onsubmit=async e=>{e.preventDefault();$('lgOk').disabled=true;const {error}=await sb.auth.signInWithPassword({email:$('lgE').value.trim(),password:$('lgS').value});$('lgOk').disabled=false;
   if(error){$('lgErr').textContent='Não deu para entrar: confira o e-mail e a senha.';return}$('dlg').close();toast('Pronto! Os pedidos do link vão chegar aqui.');sbAdmin()};
  $('dlg').showModal()}
-async function sbSair(){const sb=SBC;if(!sb)return;try{await sb.auth.signOut()}catch(e){}SB_USER=null;LOJA_ID=null;SB_CHK=true;if(sbCanal){try{sb.removeChannel(sbCanal)}catch(e){}sbCanal=null}render();toast('Você saiu da conta')}
-const sbBanner=()=>SB_ON&&S===ADM?(SB_USER?`<div class="sbon"><span><i></i>Recebendo pedidos do link automaticamente</span><button type="button" class="g" id="sbSair">Sair da conta</button></div>`:`<div class="sbon off"><span>Entre na sua conta para os pedidos do link entrarem sozinhos aqui.</span><button type="button" class="p" id="sbEntrar">Entrar</button></div>`):'';
+async function sbSair(){const sb=SBC;if(!sb)return;await sync();try{await sb.auth.signOut()}catch(e){}SB_USER=null;LOJA_ID=null;SB_CHK=true;if(sbCanal){try{sb.removeChannel(sbCanal)}catch(e){}sbCanal=null}render();toast('Você saiu da conta')}
+const sbBanner=()=>SB_ON&&S===ADM?(SB_USER?`<div class="sbon"><span><i></i>Recebendo pedidos do link automaticamente. <span class="syTxt">${syTxt()}</span></span><button type="button" class="g" id="sbSair">Sair da conta</button></div>`:`<div class="sbon off"><span>Entre na sua conta para os pedidos do link entrarem sozinhos aqui.</span><button type="button" class="p" id="sbEntrar">Entrar</button></div>`):'';
 let pubAutoOff=false,pubTimer=0,ARTP=null;
 const artP=()=>ARTP||(ARTP=Promise.race([Promise.resolve(window.claude?.use?.('artifact')).then(a=>a||null),new Promise(r=>setTimeout(()=>r(null),15000))]).catch(()=>null).then(a=>{if(!a)ARTP=null;return a}));
 const PUBT='<scr'+'ipt type="application/json" id="pub">';
@@ -1753,7 +1854,7 @@ function contaFecha(){const m=$('acct');if(m.hidden)return;m.hidden=true;$('avat
 function contaAbre(){const m=$('acct'),av=$('avatar'),L=ADM.loja,ini=(L.nome||'B').trim().charAt(0).toUpperCase();
  const mail=SB_USER?.email||'',on=!!SB_USER;
  m.innerHTML=`<div class="ahd"><span class="av" aria-hidden="true">${esc(ini)}</span><span><b>${esc(L.nome||'Minha loja')}</b><small>${on?esc(mail):SB_ON?'Você não está conectado':'Dados salvos neste aparelho'}</small></span></div>
- ${SB_ON?`<div class="ast"><i class="${on?'':'off'}"></i>${on?'Login salvo neste aparelho. Pedidos do link chegam sozinhos.':'Entre para receber os pedidos do link.'}</div>`:''}
+ ${SB_ON?`<div class="ast"><i class="${on?'':'off'}"></i>${on?`<span class="syTxt">${syTxt()}</span>`:'Entre para receber os pedidos do link.'}</div>`:''}
  <a href="#loja" role="menuitem">Dados da loja</a><button type="button" class="ai" role="menuitem" id="acCopia">Copiar link do cliente</button><a href="#como-usar" role="menuitem">Ajuda</a>
  ${SB_ON&&on?'<hr><button type="button" class="ai sair" role="menuitem" id="acSair">Sair da conta</button>':''}`;
  m.hidden=false;av.setAttribute('aria-expanded','true');const r=av.getBoundingClientRect();
