@@ -1166,7 +1166,8 @@ function calcRel(a,b){
  const quem=o=>o.tel||(o.tipo==='mesa'?'':o.cli.toLowerCase().trim());
  const cont={};ok.forEach(o=>{const k=quem(o);if(k)cont[k]=(cont[k]||0)+1});
  const gs=(S.gastos||[]).filter(g=>g.t>=a&&g.t<b),gas=gs.reduce((s,g)=>s+g.v,0);
- return{gs,gas,lucro:fat-gas,os,ok,fat,n:ok.length,tk:ok.length?fat/ok.length:0,itens:its.reduce((s,i)=>s+i.q,0),its,canc:os.length-ok.length,pcanc:os.length?(os.length-ok.length)/os.length:0,
+ const taxas=ok.reduce((s,o)=>s+(o.tipo==='entrega'?+o.taxa||0:0),0),descs=ok.reduce((s,o)=>s+(+o.desc||0),0);
+ return{taxas,descs,marg:fat?(fat-gas)/fat:null,gs,gas,lucro:fat-gas,os,ok,fat,n:ok.length,tk:ok.length?fat/ok.length:0,itens:its.reduce((s,i)=>s+i.q,0),its,canc:os.length-ok.length,pcanc:os.length?(os.length-ok.length)/os.length:0,
   prep:prep.length?prep.reduce((s,x)=>s+x,0)/prep.length:null,pcmb:sub?cmb/sub:0,clientes:Object.keys(cont).length,volta:Object.values(cont).filter(x=>x>1).length};
 }
 const agr=(arr,k,v)=>{const m={};arr.forEach(x=>{const key=k(x);m[key]=(m[key]||0)+v(x)});return Object.entries(m).sort((a,b)=>b[1]-a[1])};
@@ -1203,14 +1204,18 @@ function vRel(){
  const melhor=ser.length>1?[...ser].sort((a,b)=>b.v-a.v)[0]:null;
  const dt=P?delta(R.fat,P.fat):'';
  const demo=S.orders.some(o=>o.demo);
+ const DS=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+ const sem=[1,2,3,4,5,6,0].map(d=>{const os=R.ok.filter(o=>new Date(o.t).getDay()===d);return{l:DS[d].slice(0,3),n:DS[d],v:os.reduce((s,o)=>s+total(o),0),c:os.length}}),semMx=[...sem].sort((a,b)=>b.v-a.v)[0];
+ const ent=R.ok.filter(o=>o.tipo==='entrega'),bai=agr(ent,o=>o.bairro||'Sem bairro',total).slice(0,8),baiN=Object.fromEntries(agr(ent,o=>o.bairro||'Sem bairro',()=>1));
+ const gIt=agr(R.gs,g=>g.item.trim().toLowerCase().replace(/^./,c=>c.toUpperCase()),g=>g.v).slice(0,8);
  return `<div class="h2row"><div><h2>${R.n?`${brl(R.fat)} em vendas ${F[4]}`:`Nenhuma venda ${F[4]}`}</h2>${R.n&&P&&P.fat?`<p class="note" style="margin:6px 0 0">${dt.replace('período anterior',F[5])}</p>`:''}</div>
   <div class="seg">${PER.map(p=>`<button type="button" data-per="${p[0]}" class="${p[0]===periodo?'on':''}" aria-pressed="${p[0]===periodo}">${p[1]}</button>`).join('')}</div></div>
- <div class="exp" style="margin-bottom:14px">${DL?'<button type="button" class="p" id="xlsx">Baixar relatório em Excel</button>':''}<button type="button" class="${DL?'g':'p'}" id="xcopy">Copiar pedidos para colar no Excel</button>
+ <div class="exp" style="margin-bottom:14px"><button type="button" class="p" id="xlsx">Baixar relatório em Excel</button><button type="button" class="g" id="xcopy">Copiar pedidos para colar no Excel</button>
   ${S.orders.length<15&&!demo?'<button type="button" class="g" id="demo">Simular 30 dias de vendas (exemplo)</button>':''}${demo?'<button type="button" class="g" id="demoX">Apagar vendas simuladas</button>':''}</div>
  <div class="kpis">
   <div class="kpi top"><span>Faturamento</span><b>${brl(R.fat)}</b><small>${P?dt||'sem comparação':'todo o histórico'}</small></div>
   <div class="kpi"><span>Gastos</span><b>${brl(R.gas)}</b><small>${R.gs.length?R.gs.length+' lançamento'+(R.gs.length===1?'':'s'):'<a href="#gastos">Lançar gastos</a>'}</small></div>
-  <div class="kpi"><span>Lucro</span><b style="color:${R.lucro<0?'var(--red)':'#1f7a45'}">${brl(R.lucro)}</b><small>vendas menos gastos</small></div>
+  <div class="kpi"><span>Lucro</span><b style="color:${R.lucro<0?'var(--red)':'#1f7a45'}">${brl(R.lucro)}</b><small>${R.marg!=null?'margem de '+pct(R.marg)+' das vendas':'vendas menos gastos'}</small></div>
   <div class="kpi"><span>Pedidos</span><b>${R.n}</b><small>${P?delta(R.n,P.n):''}</small></div>
   <div class="kpi"><span>Ticket médio</span><b>${brl(R.tk)}</b><small>${P?delta(R.tk,P.tk):''}</small></div>
   <div class="kpi"><span>Itens vendidos</span><b>${R.itens}</b><small>${R.n?(R.itens/R.n).toFixed(1).replace('.',',')+' por pedido':''}</small></div>
@@ -1218,6 +1223,8 @@ function vRel(){
   <div class="kpi"><span>Vendas em combos</span><b>${pct(R.pcmb)}</b><small>do valor dos itens</small></div>
   <div class="kpi"><span>Cancelamentos</span><b>${R.canc}</b><small>${pct(R.pcanc)} dos pedidos</small></div>
   <div class="kpi"><span>Clientes que voltaram</span><b>${R.volta}</b><small>de ${R.clientes} clientes identificados</small></div>
+  <div class="kpi"><span>Taxas de entrega</span><b>${brl(R.taxas)}</b><small>${R.ok.filter(o=>o.tipo==='entrega').length} entregas</small></div>
+  <div class="kpi"><span>Descontos dados</span><b>${brl(R.descs)}</b><small>${R.ok.filter(o=>o.desc>0).length} pedidos com cupom</small></div>
  </div>
  <div class="card wide"><h3>${porHora?'Faturamento por hora':'Faturamento por dia'}</h3><p class="sub">${melhor&&melhor.v?`Melhor ${porHora?'hora':'dia'}: ${esc(melhor.l)}, com ${brl(melhor.v)}`:'Passe o dedo ou o mouse nas barras para ver os valores'}</p>
   ${vbars(ser,brl,x=>`${x.l}: ${brl(x.v)} · ${x.n} pedido${x.n===1?'':'s'}`)}</div>
@@ -1227,6 +1234,9 @@ function vRel(){
   <div class="card"><h3>Por tipo de pedido</h3><p class="sub">${canal[0]?`${esc(canal[0][0])} lidera com ${pct(canal[0][1]/R.fat)}`:''}</p>${hbars(canal,brl,x=>pct(x[1]/R.fat))}</div>
   <div class="card"><h3>Forma de pagamento</h3><p class="sub">${pag[0]?`${esc(pag[0][0])} é a mais usada`:''}</p>${hbars(pag,brl,x=>pct(x[1]/R.fat))}</div>
   <div class="card"><h3>Horários de pico</h3><p class="sub">${pico&&pico.v?`Mais pedidos às ${esc(pico.l)}: reforce a cozinha nesse horário`:''}</p>${vbars(horas,v=>Math.round(v)+' pedidos',x=>`${x.l}: ${x.v} pedido${x.v===1?'':'s'}`)}</div>
+  <div class="card"><h3>Vendas por dia da semana</h3><p class="sub">${semMx&&semMx.v?`${esc(semMx.n)} é o dia mais forte`:'Média de vendas em cada dia'}</p>${vbars(sem,brl,x=>`${x.n}: ${brl(x.v)} em ${x.c} pedido${x.c===1?'':'s'}`)}</div>
+  <div class="card"><h3>Entregas por bairro</h3><p class="sub">${bai[0]?`${esc(bai[0][0])} pede mais`:'Aparece quando houver entregas'}</p>${hbars(bai,brl,x=>baiN[x[0]]+' entrega'+(baiN[x[0]]===1?'':'s'))}</div>
+  <div class="card"><h3>Onde vai o dinheiro</h3><p class="sub">${gIt[0]?`${esc(gIt[0][0])} é o maior gasto`:'<a href="#gastos">Lance os gastos</a> para ver aqui'}</p>${gIt.length?hbars(gIt,brl,x=>pct(x[1]/R.gas)+' dos gastos'):''}</div>
   <div class="card"><h3>Melhores clientes</h3><p class="sub">Quem mais gastou no período</p>${hbars(cli,brl,x=>cliN[x[0]]+' pedido'+(cliN[x[0]]===1?'':'s'))}</div>
  </div>
  <details class="card"><summary><strong>Ver os ${R.os.length} pedidos do período em tabela</strong></summary><div class="scroll"><table class="stack"><thead><tr><th>Nº</th><th>Data</th><th>Cliente</th><th>Tipo</th><th>Status</th><th>Pagamento</th><th>Total</th></tr></thead><tbody>
@@ -1244,10 +1254,12 @@ function planilhas(){
  const tab=(t,l)=>[[t,'Valor','% do total']].concat(l.map(x=>[x[0],+x[1].toFixed(2),+(R.fat?x[1]/R.fat:0).toFixed(4)]));
  const cn=Object.fromEntries(agr(R.ok,o=>o.cli,()=>1));
  const Re=[['Indicador','Valor'],['Loja',S.loja.nome],['Período',per+(F[0]?` (${ddmmaa(F[0])} a ${ddmmaa(Math.min(F[1],Date.now())-1)})`:'')],['Gerado em',ddmmaa(Date.now())+' '+hm(Date.now())],
-  ['Faturamento (R$)',+R.fat.toFixed(2)],['Gastos (R$)',+R.gas.toFixed(2)],['Lucro (R$)',+R.lucro.toFixed(2)],['Pedidos',R.n],['Ticket médio (R$)',+R.tk.toFixed(2)],['Itens vendidos',R.itens],['Tempo médio de preparo (min)',R.prep!=null?Math.round(R.prep):'sem dados'],
+  ['Faturamento (R$)',+R.fat.toFixed(2)],['Gastos (R$)',+R.gas.toFixed(2)],['Lucro (R$)',+R.lucro.toFixed(2)],['Margem de lucro (%)',R.marg!=null?+R.marg.toFixed(4):'sem vendas'],['Taxas de entrega (R$)',+R.taxas.toFixed(2)],['Descontos dados (R$)',+R.descs.toFixed(2)],['Pedidos',R.n],['Ticket médio (R$)',+R.tk.toFixed(2)],['Itens vendidos',R.itens],['Tempo médio de preparo (min)',R.prep!=null?Math.round(R.prep):'sem dados'],
   ['Vendas em combos (% do valor)',+R.pcmb.toFixed(4)],['Pedidos cancelados',R.canc],['Taxa de cancelamento',+R.pcanc.toFixed(4)],['Clientes identificados',R.clientes],['Clientes que voltaram',R.volta]];
  return [['Resumo',Re,[34,30]],['Pedidos',Pd,[6,11,6,22,15,10,18,14,12,50,10,10,10,10]],['Itens',It,[9,11,28,22,30,10,13,10]],['Produtos',Pr,[30,22,11,11]],['Por dia',Di,[10,9,13,13]],
   ['Por tipo de pedido',tab('Tipo',agr(R.ok,o=>tipoTxt[o.tipo]||o.tipo,total)),[20,12,11]],['Pagamento',tab('Forma',agr(R.ok,o=>(o.pag||'').replace(/ \(.*\)$/,'')||'Não informado',total)),[20,12,11]],
+  ['Dia da semana',[['Dia','Pedidos','Faturamento','Ticket médio']].concat([1,2,3,4,5,6,0].map(d=>{const os=R.ok.filter(o=>new Date(o.t).getDay()===d),v=os.reduce((s,o)=>s+total(o),0);return[['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'][d],os.length,+v.toFixed(2),os.length?+(v/os.length).toFixed(2):0]})),[12,9,13,13]],
+  ['Bairros',[['Bairro','Entregas','Faturamento','Taxas de entrega']].concat(agr(R.ok.filter(o=>o.tipo==='entrega'),o=>o.bairro||'Sem bairro',total).map(x=>{const os=R.ok.filter(o=>o.tipo==='entrega'&&(o.bairro||'Sem bairro')===x[0]);return[x[0],os.length,+x[1].toFixed(2),+os.reduce((s,o)=>s+(+o.taxa||0),0).toFixed(2)]})),[22,10,13,16]],
   ['Gastos',[['Data','Item','Valor']].concat([...R.gs].sort((a,b)=>a.t-b.t).map(g=>[ddmmaa(g.t),g.item,+g.v.toFixed(2)])),[11,34,12]],
   ['Clientes',[['Cliente','Pedidos','Total gasto']].concat(agr(R.ok.filter(o=>o.tipo!=='mesa'),o=>o.cli,total).map(x=>[x[0],cn[x[0]],+x[1].toFixed(2)])),[26,9,12]]];
 }
@@ -1258,10 +1270,12 @@ async function baixarExcel(){
  const wb=XLSX.utils.book_new();
  for(const [nome,rows,w] of planilhas()){const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=w.map(x=>({wch:x}));
   const rg=XLSX.utils.decode_range(ws['!ref']);for(let r=1;r<=rg.e.r;r++)for(let c=0;c<=rg.e.c;c++){const cell=ws[XLSX.utils.encode_cell({r,c})];if(cell&&cell.t==='n'){const h=String(rows[0][c]);
-   if(/Valor|Subtotal|Taxa\/|Desconto|Total|Preço|Receita|Faturamento|Ticket/.test(h)||/\(R\$\)/.test(rows[r][0]))cell.z='"R$" #,##0.00';if(/^%|% do/.test(h)||/^Taxa de canc|^Vendas em combos/.test(rows[r][0]))cell.z='0.0%'}}
+   const lb=String(rows[r][0]);if(nome==='Resumo'){if(/\(R\$\)/.test(lb))cell.z='"R$" #,##0.00';else if(/\(%\)|^Taxa de canc|^Vendas em combos/.test(lb))cell.z='0.0%';continue}
+   if(/Valor|Subtotal|Taxa|Desconto|Total|Preço|Receita|Faturamento|Ticket|Gasto/.test(h))cell.z='"R$" #,##0.00';if(/^%|% do/.test(h))cell.z='0.0%'}}
   XLSX.utils.book_append_sheet(wb,ws,nome)}
  const buf=XLSX.write(wb,{bookType:'xlsx',type:'array'});
  const nome=`relatorio-${S.loja.nome.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-')}-${periodo}-${ddmmaa(Date.now()).replace(/\//g,'-')}.xlsx`;
+ if(!DL){try{const u=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})),a=document.createElement('a');a.href=u;a.download=nome;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Relatório em Excel baixado')}catch(e){toast('Não deu para baixar aqui. Use "Copiar pedidos".')}return}
  try{await DL.save({filename:nome,data:new Uint8Array(buf)});toast('Relatório em Excel salvo')}catch(e){if(e?.code==='declined')toast('Download cancelado');else if(e?.code==='host_unavailable')toast('Este app não salva arquivos: abra no navegador ou no computador');else toast('Não deu para baixar aqui. Use "Copiar pedidos".')}
 }
 function copiarExcel(){
@@ -1489,7 +1503,7 @@ function render(){
  if(view==='whatsapp'){const m=$('msgs');if(m)m.scrollTop=m.scrollHeight}
  renderCart();
  if(tI>=0)setTimeout(tourShow,30);
- if(view==='relatorios'&&DL)carregaX().catch(()=>{});
+ if(view==='relatorios')carregaX().catch(()=>{});
 }
 let modo='';
 const route=()=>{const h=location.hash.slice(1),m=h==='cliente'?'cli':'adm',prev=modo;if(m!==modo){if(modo)cart=[];modo=m}
