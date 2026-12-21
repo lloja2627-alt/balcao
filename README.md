@@ -12,6 +12,7 @@ Cardápio digital e painel de pedidos para lanchonete. Funciona no celular.
 - `index.html`: o aplicativo inteiro, num arquivo só (publicado pelo GitHub Pages).
 - Banco de dados: Supabase, projeto `balcao`. Estrutura e regras de segurança em `supabase/schema.sql`.
 - A chave que aparece no `index.html` é a chave pública (anon) do Supabase. Ela foi feita para ficar na página: quem não está logado só consegue ler o cardápio e criar pedido. Nunca coloque aqui a chave `service_role`.
+- Este repositório é público: nunca suba senha, planilha preenchida ou dados de clientes.
 - Quando o dono muda o cardápio (preço, foto, produto, loja aberta/fechada), o link do cliente se atualiza sozinho, sem mudar o endereço.
 
 ## Primeiro acesso do dono
