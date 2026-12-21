@@ -1277,27 +1277,6 @@ function vRel(){
 }
 /* ---- exportar ---- */
 function pedidosLinhas(){return [['Nº','Data','Hora','Cliente','Telefone','Tipo','Status','Pagamento','Bairro','Referência','Itens','Subtotal','Taxa/serviço','Desconto','Total']].concat([...rel.R.os].sort((a,b)=>a.t-b.t).map(o=>[o.n,ddmmaa(o.t),hm(o.t),o.cli,o.tel||'',tipoTxt[o.tipo]||o.tipo,STATUS[o.status]||o.status,o.pag||'',o.bairro||'',o.ref||'',o.itens.map(i=>i.q+'x '+i.nome+(xt(i).length?' ('+xt(i).join(' · ')+')':'')).join('; '),+sub(o).toFixed(2),+o.taxa.toFixed(2),+o.desc.toFixed(2),+total(o).toFixed(2)]))}
-/* Excel de uma aba só: blocos empilhados, só as colunas principais. fmt marca células: 'r' = R$, 'p' = % */
-function umaAba(){
- const {F,R}=rel,per=periodo==='data'?'Período escolhido':PER.find(p=>p[0]===periodo)[1],L=[],fmt={};
- const add=(row,f)=>{if(f)row.forEach((v,c)=>{if(f[c]&&typeof v==='number')fmt[L.length+','+c]=f[c]});L.push(row)};
- add([S.loja.nome+': relatório']);
- add([per+(F[0]?` (${ddmmaa(F[0])} a ${ddmmaa(Math.min(F[1],Date.now())-1)})`:'')+', gerado em '+ddmmaa(Date.now())+' '+hm(Date.now())]);add([]);
- add(['Resumo']);
- add(['Vendas','Gastos','Lucro','Margem','Pedidos','Ticket médio','Cancelados']);
- add([+R.fat.toFixed(2),+R.gas.toFixed(2),+R.lucro.toFixed(2),R.marg!=null?+R.marg.toFixed(4):'-',R.n,+R.tk.toFixed(2),R.canc],['r','r','r','p','','r','']);add([]);
- add(['Gastos']);add(['Data','Item','Valor']);
- const gs=[...R.gs].sort((a,b)=>a.t-b.t);gs.forEach(g=>add([ddmmaa(g.t),g.item,+g.v.toFixed(2)],{2:'r'}));
- if(gs.length)add(['','Total de gastos',+R.gas.toFixed(2)],{2:'r'});else add(['','Nenhum gasto lançado neste período.']);add([]);
- const pv=Object.fromEntries(agr(R.its,i=>i.nome,i=>i.preco*i.q)),top=agr(R.its,i=>i.nome,i=>i.q).slice(0,10);
- if(top.length){add(['Mais vendidos']);add(['Produto','Quantidade','Receita']);top.forEach(x=>add([x[0],x[1],+pv[x[0]].toFixed(2)],{2:'r'}));add([])}
- add(['Pedidos']);
- add(['Nº','Data','Hora','Cliente','Tipo','Pagamento','Status','Total','Itens']);
- const os=[...R.os].sort((a,b)=>a.t-b.t);
- os.forEach(o=>add([o.n,ddmmaa(o.t),hm(o.t),o.cli||'',tipoTxt[o.tipo]||o.tipo,(o.pag||'').replace(/ \(.*\)$/,''),STATUS[o.status]||o.status,+total(o).toFixed(2),o.itens.map(i=>i.q+'x '+i.nome).join(', ')],{7:'r'}));
- if(!os.length)add(['','Nenhum pedido neste período.']);else add(['','','','','','','Total (sem cancelados)',+R.fat.toFixed(2)],{7:'r'});
- return {L,fmt,w:[22,12,12,22,12,14,22,13,50]};
-}
 function folhaUma(XL,{L,fmt,w}){const ws=XL.utils.aoa_to_sheet(L);ws['!cols']=w.map(x=>({wch:x}));
  for(const k in fmt){const [r,c]=k.split(',').map(Number),cell=ws[XL.utils.encode_cell({r,c})];if(cell)cell.z=fmt[k]==='r'?'"R$" #,##0.00':'0.0%'}return ws}
 let xlsxP=null;
@@ -1305,7 +1284,7 @@ const carregaX=()=>xlsxP||(xlsxP=new Promise((r,j)=>{if(window.XLSX)return r();c
 async function baixarExcel(){const bt=$('xlsx');if(bt){bt.disabled=true;bt.textContent='Gerando Excel…'}try{await baixarExcel2()}finally{const b2=$('xlsx');if(b2){b2.disabled=false;b2.textContent='Baixar relatório em Excel'}}}
 async function baixarExcel2(){
  try{await carregaX()}catch(e){toast('Não deu para preparar o Excel. Use "Copiar pedidos".');return}
- const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,folhaUma(XLSX,umaAba()),'Relatório');
+ const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,folhaUma(XLSX,{L:pedidosLinhas(),fmt:{},w:[6,11,6,22,15,10,12,11,12,14,60,10,12,10,10]}),'Pedidos');
  const buf=XLSX.write(wb,{bookType:'xlsx',type:'array'});
  const nome=`relatorio-${S.loja.nome.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-')}-${periodo}-${ddmmaa(Date.now()).replace(/\//g,'-')}.xlsx`;
  if(!DL){try{const u=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})),a=document.createElement('a');a.href=u;a.download=nome;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Relatório em Excel baixado')}catch(e){toast('Não deu para baixar aqui. Use "Copiar pedidos".')}return}
