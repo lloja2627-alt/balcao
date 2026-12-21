@@ -140,6 +140,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:8px;bord
 .glist{display:grid;gap:0;margin-top:6px}.glist>div{display:grid;grid-template-columns:62px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
 .glist .gd{color:var(--mut);font-size:14px}.glist b{font-weight:700;text-align:right}.glist button{min-height:40px;padding:4px 10px}
 .gmes{display:flex;justify-content:space-between;align-items:baseline;margin:18px 0 2px}.gmes h3{margin:0;font-size:18px}
+.relDatas{display:flex;gap:8px;flex-wrap:wrap}.relDatas label{display:grid;gap:2px;font-size:13px;font-weight:600}.relDatas input{min-height:40px;padding:6px 10px}
 .pdvdt{background:#fff4d6;border:1.5px solid var(--yel);border-radius:12px;padding:10px 12px;font-weight:600;display:grid;gap:8px;justify-items:start}
 [hidden]{display:none!important}
 .inc{margin:2px 0 6px;padding-left:18px;font-size:14px}.inc li{margin:0}
@@ -1173,11 +1174,12 @@ $('main').addEventListener('click',e=>{if(e.target.closest('#gXls')){gExcel();re
 
 /* ---------- relatórios ---------- */
 let periodo='7',DL=null,rel=null;
-const PER=[['hoje','Hoje'],['ontem','Ontem'],['7','7 dias'],['30','30 dias'],['tudo','Tudo']];
+const PER=[['hoje','Hoje'],['ontem','Ontem'],['7','7 dias'],['30','30 dias'],['tudo','Tudo'],['data','Escolher datas']];
+let relDe='',relAte='';
 const D1=864e5,d0=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()};
 const ddmm=t=>{const d=new Date(t);return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')};
 const ddmmaa=t=>ddmm(t)+'/'+new Date(t).getFullYear();
-function faixa(per){const t=d0();return{hoje:[t,t+D1,t-D1,t,'hoje','ontem'],ontem:[t-D1,t,t-2*D1,t-D1,'ontem','anteontem'],'7':[t-6*D1,t+D1,t-13*D1,t-6*D1,'nos últimos 7 dias','os 7 dias anteriores'],'30':[t-29*D1,t+D1,t-59*D1,t-29*D1,'nos últimos 30 dias','os 30 dias anteriores'],tudo:[0,Infinity,null,null,'desde o início','']}[per]}
+function faixa(per){const t=d0();if(per==='data'){const a=relDe?isoT(relDe,new Date().setHours(0,0,0,0)):t-6*D1,b=(relAte?isoT(relAte,new Date().setHours(0,0,0,0)):t)+D1,n=Math.round((b-a)/D1);return[a,b,a-n*D1,a,n===1?'em '+ddmmaa(a):`de ${ddmmaa(a)} a ${ddmmaa(b-D1)}`,`os ${n} dia${n===1?'':'s'} anteriores`]}return{hoje:[t,t+D1,t-D1,t,'hoje','ontem'],ontem:[t-D1,t,t-2*D1,t-D1,'ontem','anteontem'],'7':[t-6*D1,t+D1,t-13*D1,t-6*D1,'nos últimos 7 dias','os 7 dias anteriores'],'30':[t-29*D1,t+D1,t-59*D1,t-29*D1,'nos últimos 30 dias','os 30 dias anteriores'],tudo:[0,Infinity,null,null,'desde o início','']}[per]}
 const catDe=i=>S.prods.find(p=>p.id===i.pid)?.cat||'Sem categoria';
 function calcRel(a,b){
  const os=S.orders.filter(o=>o.t>=a&&o.t<b&&!o.naoConta),ok=os.filter(o=>o.status!=='cancelado');
@@ -1196,10 +1198,10 @@ const agr=(arr,k,v)=>{const m={};arr.forEach(x=>{const key=k(x);m[key]=(m[key]||
 const pct=x=>Math.round(x*100)+'%';
 const delta=(a,b,inv)=>{if(b==null||!isFinite(b)||b===0)return'';const d=(a-b)/b;if(Math.abs(d)<.005)return'igual ao período anterior';return(d>0?'▲ ':'▼ ')+Math.abs(Math.round(d*100))+'% vs período anterior'};
 function serieTempo(F,R){
- if(periodo==='hoje'||periodo==='ontem'){const hs=R.ok.map(o=>new Date(o.t).getHours());const lo=Math.min(11,...hs),hi=Math.max(23,...hs);
+ if(periodo==='hoje'||periodo==='ontem'||F[1]-F[0]<=D1){const hs=R.ok.map(o=>new Date(o.t).getHours());const lo=Math.min(11,...hs),hi=Math.max(23,...hs);
   return Array.from({length:hi-lo+1},(_,k)=>{const h=lo+k,os=R.ok.filter(o=>new Date(o.t).getHours()===h);return{l:h+'h',v:os.reduce((s,o)=>s+total(o),0),n:os.length}})}
  let a=F[0];if(periodo==='tudo'){const ts=R.ok.map(o=>o.t);if(!ts.length)return[];a=new Date(Math.min(...ts)).setHours(0,0,0,0)}
- const dias=Math.round((d0()+D1-a)/D1);
+ const dias=Math.max(1,Math.round((Math.min(F[1],d0()+D1)-a)/D1));
  if(dias>62){const m={};R.ok.forEach(o=>{const d=new Date(o.t),k=d.getFullYear()*12+d.getMonth();(m[k]=m[k]||{v:0,n:0}).v+=total(o);m[k].n++});
   const ks=Object.keys(m).map(Number).sort((x,y)=>x-y),out=[];for(let k=ks[0];k<=ks.at(-1);k++)out.push({l:['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'][k%12]+'/'+String(Math.floor(k/12)).slice(2),v:m[k]?.v||0,n:m[k]?.n||0});return out}
  return Array.from({length:dias},(_,k)=>{const t=a+k*D1,os=R.ok.filter(o=>o.t>=t&&o.t<t+D1);return{l:ddmm(t),v:os.reduce((s,o)=>s+total(o),0),n:os.length,dia:t}});
@@ -1216,7 +1218,7 @@ function hbars(l,fmt,extra){if(!l.length)return'<div class="empty">Sem vendas no
  return `<div class="hb">${l.map(x=>`<div data-tip="${esc(x[0]+': '+fmt(x[1])+(extra?' · '+extra(x):''))}"><span>${esc(x[0])}</span><i style="width:${x[1]/mx*100}%"></i><b>${esc(fmt(x[1]))}</b></div>`).join('')}</div>`}
 function vRel(){
  const F=faixa(periodo),R=calcRel(F[0],F[1]),P=F[2]!=null?calcRel(F[2],F[3]):null;rel={F,R};
- const ser=serieTempo(F,R),porHora=periodo==='hoje'||periodo==='ontem';
+ const ser=serieTempo(F,R),porHora=periodo==='hoje'||periodo==='ontem'||F[1]-F[0]<=D1;
  const canal=agr(R.ok,o=>tipoTxt[o.tipo]||o.tipo,total),pag=agr(R.ok,o=>(o.pag||'').replace(/ \(.*\)$/,'')||'Não informado',total);
  const prodQ=agr(R.its,i=>i.nome,i=>i.q).slice(0,10),prodV=Object.fromEntries(agr(R.its,i=>i.nome,i=>i.preco*i.q));
  const cat=agr(R.its,catDe,i=>i.preco*i.q);
@@ -1231,7 +1233,8 @@ function vRel(){
  const ent=R.ok.filter(o=>o.tipo==='entrega'),bai=agr(ent,o=>o.bairro||'Sem bairro',total).slice(0,8),baiN=Object.fromEntries(agr(ent,o=>o.bairro||'Sem bairro',()=>1));
  const gIt=agr(R.gs,g=>g.item.trim().toLowerCase().replace(/^./,c=>c.toUpperCase()),g=>g.v).slice(0,8);
  return `<div class="h2row"><div><h2>${R.n?`${brl(R.fat)} em vendas ${F[4]}`:`Nenhuma venda ${F[4]}`}</h2>${R.n&&P&&P.fat?`<p class="note" style="margin:6px 0 0">${dt.replace('período anterior',F[5])}</p>`:''}</div>
-  <div class="seg">${PER.map(p=>`<button type="button" data-per="${p[0]}" class="${p[0]===periodo?'on':''}" aria-pressed="${p[0]===periodo}">${p[1]}</button>`).join('')}</div></div>
+  <div style="display:grid;gap:8px;justify-items:end"><div class="seg">${PER.map(p=>`<button type="button" data-per="${p[0]}" class="${p[0]===periodo?'on':''}" aria-pressed="${p[0]===periodo}">${p[1]}</button>`).join('')}</div>
+  ${periodo==='data'?`<div class="relDatas"><label>De<input type="date" id="relDe" max="${hojeISO()}" value="${esc(relDe||new Date(F[0]).toLocaleDateString('sv'))}"></label><label>Até<input type="date" id="relAte" max="${hojeISO()}" value="${esc(relAte||new Date(F[1]-D1).toLocaleDateString('sv'))}"></label></div>`:''}</div></div>
  <div class="exp" style="margin-bottom:14px"><button type="button" class="p" id="xlsx">Baixar relatório em Excel</button><button type="button" class="g" id="xcopy">Copiar pedidos para colar no Excel</button>
   ${S.orders.length<15&&!demo?'<button type="button" class="g" id="demo">Simular 30 dias de vendas (exemplo)</button>':''}${demo?'<button type="button" class="g" id="demoX">Apagar vendas simuladas</button>':''}</div>
  <div class="kpis">
@@ -1267,7 +1270,7 @@ function vRel(){
 }
 /* ---- exportar ---- */
 function planilhas(){
- const {F,R}=rel,per=PER.find(p=>p[0]===periodo)[1];
+ const {F,R}=rel,per=periodo==='data'?'Período escolhido':PER.find(p=>p[0]===periodo)[1];
  const Pd=[['Nº','Data','Hora','Cliente','Telefone','Tipo','Status','Pagamento','Bairro','Referência','Itens','Subtotal','Taxa/serviço','Desconto','Total']].concat([...R.os].sort((a,b)=>a.t-b.t).map(o=>[o.n,ddmmaa(o.t),hm(o.t),o.cli,o.tel||'',tipoTxt[o.tipo]||o.tipo,STATUS[o.status]||o.status,o.pag||'',o.bairro||'',o.ref||'',o.itens.map(i=>i.q+'x '+i.nome+(xt(i).length?' ('+xt(i).join(' · ')+')':'')).join('; '),+sub(o).toFixed(2),+o.taxa.toFixed(2),+o.desc.toFixed(2),+total(o).toFixed(2)]));
  const It=[['Nº pedido','Data','Produto','Categoria','Vem com / escolhas / adicionais','Quantidade','Preço unitário','Total']].concat(R.its.map(i=>[i.o.n,ddmmaa(i.o.t),i.nome,catDe(i),xt(i).join(' · '),i.q,+i.preco.toFixed(2),+(i.preco*i.q).toFixed(2)]));
  const pv=Object.fromEntries(agr(R.its,i=>i.nome,i=>i.preco*i.q));
@@ -1617,6 +1620,7 @@ $('main').addEventListener('change',e=>{
  else if(t.id==='pdvMesa'){pdv().mesa=t.value;save();render()}
  else if(t.id==='pdvObs'){pdv().obs=t.value;save()}
  else if(t.id==='pdvPag'){pdv().pag=t.value;save()}
+ else if(t.id==='relDe'||t.id==='relAte'){if(t.id==='relDe')relDe=t.value;else relAte=t.value;if(relDe&&relAte&&relDe>relAte){const x=relDe;relDe=relAte;relAte=x}render()}
  else if(t.id==='pdvData'){const v=t.value;pdv().data=v&&v<hojeISO()?v:'';save();render()}
  else if(t.id==='pdvBairro'){pdv().bairro=t.value;save();render()}
  else if(t.id==='pdvTel'){pdv().tel=t.value;save()}
