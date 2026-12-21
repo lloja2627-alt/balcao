@@ -83,7 +83,8 @@ dialog::backdrop{background:rgba(20,8,5,.55)}
 .opt{display:flex;align-items:center;gap:10px;font-weight:500;padding:8px 0;border-bottom:1px solid var(--line)}
 .opt input{width:22px;height:22px}
 .adl{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}.adl b,.adl small{display:block}.adl small{font-size:14px;color:var(--mut)}.adl.on small{color:var(--red);font-weight:600}.adl .qty button{font-size:20px}
-.li>.qty{flex:none}.adb{min-height:44px;margin-top:6px;font-size:14px}
+.li>.qty{flex:none}.acad{border:1.5px solid var(--line);border-radius:12px;background:var(--card);padding:0 12px}.acb{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:56px;padding:8px 0;background:none;border-radius:0;text-align:left;cursor:pointer;list-style:none}.acb::-webkit-details-marker{display:none}.acb b,.acb small{display:block}.acb small{font-size:14px;font-weight:400;color:var(--mut)}.acv{width:22px;height:22px;flex:none}details[open]>.acb .acv,.acb[aria-expanded=true] .acv{transform:rotate(180deg)}.acad .adl:last-child{border-bottom:0}
+@media(prefers-reduced-motion:no-preference){.acv{transition:transform .15s}}
 .adcard{margin-bottom:16px}.adcard[open]{display:grid;gap:12px}.adcard summary{cursor:pointer;min-height:44px}.adcard summary h3{display:inline;margin-right:10px}
 .adi{display:grid;gap:8px;padding:12px 0;border-top:1px solid var(--line)}.adi.off .adi1{opacity:.6}.adi1{display:grid;grid-template-columns:minmax(0,1fr) 96px auto;gap:8px;align-items:end}.adi1>button.g{width:44px;padding:0}.adnovo{border-top:1.5px solid var(--line);padding-top:12px}
 .adc{font-size:14px;padding:6px 12px;border-radius:99px;background:transparent;border:1.5px solid var(--line)}.adc.on{background:var(--red2);border-color:var(--red)}
@@ -564,16 +565,18 @@ const QUERO=[
  ['Combos','Combo Galera','4 Xegburguer + batata turbinada + 4 guaranás naturais',75,'combo','4 Xegburguer|1 Batata turbinada|4 Guaranás naturais']
 ];
 /* adicionais da loja: uma lista só, vale para todos os produtos das categorias marcadas.
-   Preços de exemplo pesquisados em lanchonetes (dez/2026). Começam à venda só os ingredientes que a loja já usa no cardápio. */
-const ADPAD=()=>[['bacon','Bacon',3,1],['cheddar','Queijo cheddar',3,1],['ovo','Ovo',2,1],['hamburguer','Hambúrguer extra',4,1],['calabresa','Calabresa',5,1],['salsicha','Salsicha',2,1],['cebola','Cebola',2,1],['maionese','Maionese temperada',2,1,1],['cheddarcr','Cheddar cremoso',4,1,2],
- ['mussarela','Queijo mussarela',3,0],['catupiry','Catupiry',3,0],['presunto','Presunto',2,0],['frango','Frango desfiado',5,0],['palha','Batata palha',2,0],['milho','Milho',2,0]]
- .map(([id,nome,v,on,c])=>({id:'ad-'+id,nome,v,on:!!on,cats:c===2?['Porções e batata frita']:['Lanches','Combos',...(c?['Porções e batata frita']:[])]}));
+   Preços de exemplo pesquisados em lanchonetes (dez/2026). Começam desligados: o dono confere o preço e liga. */
+const ADPAD=()=>[['bacon','Bacon',3],['cheddar','Queijo cheddar',3],['ovo','Ovo',2],['hamburguer','Hambúrguer extra',4],['calabresa','Calabresa',5],['salsicha','Salsicha',2],['cebola','Cebola',2],['maionese','Maionese temperada',2,1],['cheddarcr','Cheddar cremoso',4,2],
+ ['mussarela','Queijo mussarela',3],['catupiry','Catupiry',3],['presunto','Presunto',2],['frango','Frango desfiado',5],['palha','Batata palha',2],['milho','Milho',2]]
+ .map(([id,nome,v,c])=>({id:'ad-'+id,nome,v,on:false,cats:c===2?['Porções e batata frita']:['Lanches','Combos',...(c?['Porções e batata frita']:[])]}));
 /* adicionais de um produto: os só dele + os da lista da loja (repetido vale o do produto). tudo=1 inclui os desligados */
 const adDe=(p,tudo)=>{if(!p)return[];const own=p.ad||[],k=new Set([p.nome,...own.map(a=>a[0])].map(norm));
  return[...own,...(p.semAd&&!tudo?[]:((tudo?ADM:S).adics||[]).filter(a=>a.nome&&(tudo||a.on)&&(a.cats||[]).includes(p.cat)&&!k.has(norm(a.nome))).map(a=>[a.nome,+a.v||0]))]};
 const adJunta=l=>{const m=new Map();(l||[]).forEach(a=>m.set(a[0],(m.get(a[0])||0)+1));return[...m].map(([n,q])=>(q>1?q+'x ':'')+n)};
 const ADMAX=5,ADTOT=20;
 const adLinhas=(l,ct)=>l.map((a,i)=>{const n=ct[i]||0;return `<div class="adl${n?' on':''}" data-adl="${i}"><span><b>${esc(a[0])}</b><small>${a[1]?'+ '+brl(a[1]):'grátis'}</small></span><div class="qty"><button type="button" data-adm="${i}" aria-label="Tirar ${esc(a[0])}" ${n?'':'hidden'}>−</button><span aria-live="polite" ${n?'':'hidden'}>${n}</span><button type="button" data-adp="${i}" aria-label="Pôr ${esc(a[0])}">+</button></div></div>`}).join('');
+const ACH='<svg class="acv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+const adRes=ad=>ad?.length?adJunta(ad).join(', '):'Toque para escolher';
 const seedState=()=>{
  const prods=QUERO.map((x,i)=>({id:'q'+(i+1),cat:x[0],nome:x[1],desc:x[2],preco:x[3],ic:x[4],on:true,ad:[],tipo:x[0]==='Combos'?'combo':'produto',grupos:[],inclui:parseInc(x[5]||'')}));
  return{loja:{nome:'Quero Lanche',tel:'(22) 99950-7427',ramo:'hamburgueria',venda:'ambos',atende:['entrega','retirada'],aberto:true,tempo:'40–55 min',minimo:0,auto:false,boasVindas:'Olá! Sou o atendente automático do {loja}. Como posso ajudar?'},
@@ -758,7 +761,7 @@ function ajustar(id){
  const w=JSON.parse(JSON.stringify(o.itens));let tx=o.taxa||0,ds=o.desc||0,ab=-1;
  const laI=i=>adDe(S.prods.find(p=>p.id===i.pid)),ctI=(i,l)=>l.map(a=>(i.ad||[]).filter(x=>x[0]===a[0]).length);
  const html=()=>`<div class="mb"><h2>Ajustar pedido #${o.n}</h2><p class="note" style="margin:0">${esc(o.cli)} · ${tipoTxt[o.tipo]}${o.mesa?' '+o.mesa:''}</p>
-  ${w.map((i,k)=>`<div class="li"><div><b>${esc(i.nome)}</b>${xt(i).length?`<div class="note">${xt(i).map(esc).join(' · ')}</div>`:''}<div class="note">${brl(i.preco)} cada</div>${laI(i).length?`<button type="button" class="g adb" data-ajad="${k}" aria-expanded="${ab===k}">${ab===k?'Fechar adicionais':'Adicionais'}</button>`:''}</div><div class="qty"><button type="button" data-aj="${k}" data-d="-1" aria-label="Menos ${esc(i.nome)}">−</button><span>${i.q}</span><button type="button" data-aj="${k}" data-d="1" aria-label="Mais ${esc(i.nome)}">+</button></div></div>${ab===k?`<div>${i.q>1?`<div class="note">Os adicionais vão em cada uma das ${i.q} unidades.</div>`:''}${(l=>adLinhas(l,ctI(i,l)))(laI(i))}</div>`:''}`).join('')||'<div class="empty">Pedido sem itens</div>'}
+  ${w.map((i,k)=>`<div class="li"><div><b>${esc(i.nome)}</b>${xt(i).length?`<div class="note">${xt(i).map(esc).join(' · ')}</div>`:''}<div class="note">${brl(i.preco)} cada</div></div><div class="qty"><button type="button" data-aj="${k}" data-d="-1" aria-label="Menos ${esc(i.nome)}">−</button><span>${i.q}</span><button type="button" data-aj="${k}" data-d="1" aria-label="Mais ${esc(i.nome)}">+</button></div></div>${laI(i).length?`<div class="acad"><button type="button" class="acb" data-ajad="${k}" aria-expanded="${ab===k}" aria-label="Adicionais de ${esc(i.nome)}: ${esc(adRes(i.ad))}"><span><b>Adicionais</b><small>${esc(adRes(i.ad))}</small></span>${ACH}</button>${ab===k?`${i.q>1?`<div class="note">Os adicionais vão em cada uma das ${i.q} unidades.</div>`:''}${(l=>adLinhas(l,ctI(i,l)))(laI(i))}`:''}</div>`:''}`).join('')||'<div class="empty">Pedido sem itens</div>'}
   <div class="grid" style="grid-template-columns:minmax(0,1fr) 76px;align-items:end"><label>Pôr mais um item<select id="ajP">${cats().map(c=>`<optgroup label="${esc(c)}">${S.prods.filter(p=>p.cat===c).map(p=>`<option value="${p.id}">${esc(p.nome)} – ${brl(p.preco)}</option>`).join('')}</optgroup>`).join('')}</select></label><label>Qtd.<input id="ajQ" type="number" min="1" value="1" inputmode="numeric"></label></div>
   <button type="button" class="g" id="ajAdd">Adicionar ao pedido</button>
   <div class="grid" style="grid-template-columns:1fr 1fr"><label>Taxa de entrega (R$)<input id="ajT" type="number" step="0.5" min="0" value="${tx}"></label><label>Desconto (R$)<input id="ajD" type="number" step="0.5" min="0" value="${ds}"></label></div>
@@ -915,12 +918,12 @@ function abrirProduto(id,alvo,q0){
  const calc=()=>{const ad=la.flatMap((a,i)=>Array(ct[i]).fill([a[0],a[1]]));return{ad,v:(p.preco+ad.reduce((s,a)=>s+a[1],0))*q}};
  $('dlgBody').innerHTML=`<div class="mb"><div style="display:flex;gap:12px;align-items:center">${thumb(p)}<div><h2>${esc(p.nome)}</h2><p class="note">${esc(p.desc)}</p>${p.inclui?.length?`<p style="margin:4px 0 0"><b>Vem com:</b> ${esc(incStr(p.inclui))}</p>`:''}</div></div>
   ${(p.grupos||[]).map((g,gi)=>`<fieldset class="grp"><legend>${esc(g.nome)}</legend>${g.ops.map((o,oi)=>`<label class="opt"><input type="radio" name="g${gi}" value="${oi}" ${oi?'':'checked'}> ${esc(o)}</label>`).join('')}</fieldset>`).join('')}
-  ${la.length?`<div role="group" aria-labelledby="adT"><strong id="adT">Quer pôr algo a mais?</strong><div class="note" id="adN"></div>${adLinhas(la,ct)}</div>`:''}
+  ${la.length?`<details class="acad"><summary class="acb"><span><b>Adicionais</b><small id="adS">${adRes()}</small></span>${ACH}</summary><div class="note" id="adN"></div>${adLinhas(la,ct)}</details>`:''}
   <label>Alguma observação?<input id="obsItem" placeholder="Ex.: sem cebola"></label>
   <div class="qty"><button type="button" id="qm" aria-label="Menos">−</button><span id="qv">${q}</span><button type="button" id="qp" aria-label="Mais">+</button></div></div>
   <div class="mf"><button type="button" class="g" id="dlgX">Voltar</button><button type="button" class="p" id="addBtn">Adicionar ${brl(p.preco)}</button></div>`;
  const upd=()=>{$('qv').textContent=q;$('addBtn').textContent='Adicionar '+brl(calc().v);
-  if($('adN')){const n=ct.reduce((a,b)=>a+b,0);$('adN').textContent=n&&q>1?`Os adicionais vão em cada uma das ${q} unidades.`:'Toque no + para adicionar. É opcional.'}};
+  if($('adN')){$('adS').textContent=adRes(calc().ad);const n=ct.reduce((a,b)=>a+b,0);$('adN').textContent=n&&q>1?`Os adicionais vão em cada uma das ${q} unidades.`:'Toque no + para adicionar. É opcional.'}};
  $('dlgBody').onchange=upd;upd();
  $('dlgBody').onclick=e=>{const b=e.target.closest('[data-adp],[data-adm]');if(!b)return;const mais=b.dataset.adp!==undefined,i=+(mais?b.dataset.adp:b.dataset.adm);
   if(mais&&(ct[i]>=ADMAX||ct.reduce((a,x)=>a+x,0)>=ADTOT)){$('adN').textContent=`O máximo é ${ADMAX} de cada adicional.`;return}
@@ -1414,7 +1417,7 @@ function vEditar(){
 let adAberto=false;
 function cardAdics(){const l=S.adics||[],on=l.filter(a=>a.on).length,cs=cats().filter(c=>c!=='Bebidas');
  return `<details class="card adcard" id="adCard" ${adAberto?'open':''}><summary><h3>Adicionais</h3><span class="note">${l.length?`${on} à venda${l.length>on?` · ${l.length-on} desligado${l.length-on>1?'s':''}`:''}`:'Nenhum cadastrado'}</span></summary>
- <p class="note" style="margin:0">O cliente escolhe na hora do pedido, e você também ao anotar no balcão. Os preços são exemplos: troque pelos seus.</p>
+ <p class="note" style="margin:0">O cliente escolhe na hora do pedido, e você também ao anotar no balcão. Os preços são exemplos: confira cada um e marque À venda para o cliente ver.</p>
  ${l.map((a,i)=>`<div class="adi${a.on?'':' off'}"><div class="adi1"><label>Ingrediente<input data-adn="${i}" maxlength="50" value="${esc(a.nome)}"></label><label>Preço (R$)<input data-adv="${i}" inputmode="decimal" value="${esc((+a.v||0).toFixed(2).replace('.',','))}"></label><button type="button" class="g" data-adx="${i}" aria-label="Apagar ${esc(a.nome)}">×</button></div>
   <div class="tools"><label class="sw"><input type="checkbox" data-adon="${i}" ${a.on?'checked':''}> ${a.on?'À venda':'Desligado'}</label><span class="note">Aparece em:</span>${cs.map(c=>{const m=(a.cats||[]).includes(c);return `<button type="button" class="adc${m?' on':''}" data-adcat="${i}" data-c="${esc(c)}" aria-pressed="${m}">${m?'✓ ':''}${esc(c)}</button>`}).join('')}</div></div>`).join('')}
  <div class="adi1 adnovo"><label>Novo ingrediente<input id="adNome" maxlength="50" placeholder="Ex.: Cebola caramelizada"></label><label>Preço (R$)<input id="adPreco" inputmode="decimal" placeholder="0,00"></label><button type="button" class="p" id="adNovo">Adicionar</button></div><div class="note" id="adErr" role="alert" style="color:var(--red)"></div></details>`}
