@@ -145,9 +145,14 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:8px;bord
 .empty{padding:28px;text-align:center;color:var(--mut)}
 .gform{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:end}.gnova{grid-column:1/-1;background:var(--sec);border-radius:14px;padding:12px;display:grid;gap:8px}.gnova[hidden]{display:none}.gcL{display:flex;gap:8px;flex-wrap:wrap}.gcL input{flex:1 1 200px;width:auto}.gcs{display:flex;gap:8px;flex-wrap:wrap}.gcs span{display:inline-flex;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:22px;padding-left:14px;font-size:14px}.gcs button{min-width:44px;min-height:44px;padding:0;background:none;border:0;box-shadow:none;color:var(--mut);font-size:20px}
 .gsoc summary{cursor:pointer;font-size:14px;color:var(--mut);padding:6px 0}.gsocs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}.gmeta{display:block;color:var(--mut,#6b6460);font-size:.82em}
-@media(max-width:700px){.gform{grid-template-columns:1fr 1fr}.gform label:first-child,.gform button{grid-column:1/-1}}
+@media(max-width:700px){.gform{grid-template-columns:1fr 1fr}.gform label:first-child,.gform button,.gform .gmed{grid-column:1/-1}}
+.gconta{grid-column:1/-1;background:var(--sec);border-radius:14px;padding:10px 14px;font-size:15px}.gconta b{color:var(--red);white-space:nowrap}.gconta:empty{display:none}
+.gtopo{display:flex;gap:8px;flex-wrap:wrap}.gact{display:flex;gap:6px}
+.gimp{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:start;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:4px 12px 4px 4px}.gimp.off>details{opacity:.6}.gimp>label{display:grid;place-items:center;width:44px;height:52px;cursor:pointer}.gimp>label input{accent-color:var(--red);width:22px;height:22px;min-height:0;margin:0}
+.gimp summary{cursor:pointer;min-height:52px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:center;list-style:none;padding:6px 0}.gimp summary::-webkit-details-marker{display:none}.gimp summary small{display:block;color:var(--mut);font-size:14px;font-weight:400;overflow-wrap:anywhere}.gimp summary .gav{color:var(--red)}.gimp summary>span:last-child{text-align:right;font-weight:700}.gimp summary u{display:block;font-size:14px;font-weight:600;color:var(--red);text-decoration:none;white-space:nowrap}.gimp .gcampos{padding:4px 0 10px}
+.gcampos{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end}.gcampos .gw{grid-column:1/-1}
 .glist{display:grid;gap:0;margin-top:6px}.glist>div{display:grid;grid-template-columns:62px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
-.glist .gd{color:var(--mut);font-size:14px}.glist b{font-weight:700;text-align:right}.glist button{min-height:40px;padding:4px 10px}
+.glist .gd{color:var(--mut);font-size:14px}.glist b{font-weight:700;text-align:right}.glist button{min-height:44px;padding:4px 10px}@media(max-width:640px){.glist .gact{grid-column:2/-1;justify-content:flex-end}}
 .gacc{margin-top:14px}.gacc>summary{cursor:pointer;min-height:44px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;list-style:none}.gacc>summary::-webkit-details-marker{display:none}.gacc>summary::before{content:'▸';color:var(--mut)}.gacc[open]>summary::before{transform:rotate(90deg)}.gacc>summary h3{margin:0;font-size:18px}.gacc>summary b{margin-left:auto}.gaccB{display:grid;gap:12px;margin-top:10px}
 @media(prefers-reduced-motion:no-preference){.gacc>summary::before{transition:transform .15s}}
 .relDatas{display:flex;gap:8px;flex-wrap:wrap}.relDatas label{display:grid;gap:2px;font-size:13px;font-weight:600}.relDatas input{min-height:40px;padding:6px 10px}
@@ -1642,14 +1647,38 @@ function vMesas(){
 }
 
 /* ---------- gastos ---------- */
-const hojeISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const hojeISO=()=>isoDe(Date.now());
 const isoT=(iso,base)=>{const [y,m,d]=String(iso).split('-').map(Number);const b=new Date(base||Date.now());return new Date(y,m-1,d,b.getHours(),b.getMinutes()).getTime()};
 const gastos=()=>ADM.gastos||(ADM.gastos=[]);
 const MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 const GCATS=['Ingrediente','Embalagens','Transporte','Motoboy','Gás','Luz','Água','Aluguel'],gCats=()=>[...GCATS,...(ADM.gcats||[])],gPags=()=>['Caixa',...(ADM.socios||[]).filter(Boolean).map(n=>'Capital '+n)];
 /* partes do painel que ficam fechadas e abrem ao clicar; lembra o que está aberto enquanto a página está em uso */
 const acAb=new Set(),acAt=k=>`data-ac="${esc(k)}"${acAb.has(k)?' open':''}`;
-let gDraft={item:'',v:'',d:'',cat:'',pag:'Caixa'},gNova=false;
+const gVazio=()=>({item:'',v:'',d:'',cat:'',pag:'Caixa',cx:'',uc:'',um:'un'});
+let gDraft=gVazio(),gNova=false;
+/* Quantidade do gasto: g.cx caixas (opcional) com g.uc em cada uma, na medida g.um. O valor do gasto é sempre o total pago. */
+const GMED={un:['Unidades','unidade','unidades','cada'],kg:['Quilos (kg)','kg','kg','o kg'],L:['Litros','litro','litros','o litro']};
+const gQt=g=>g.uc>0?Math.round((g.cx||1)*g.uc*1e6)/1e6:0,gMed=g=>GMED[g.um]||GMED.un;
+const nTx=n=>(+n).toLocaleString('pt-BR',{maximumFractionDigits:3}),nIn=n=>n?String(n).replace('.',','):'';
+/* custo pequeno aparece com mais casas: uma embalagem pode custar R$ 0,047 */
+const brlU=v=>v>=1?brl(v):'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:v<.1?4:3});
+const gQtTx=g=>{const q=gQt(g);if(!q)return '';const M=gMed(g),t=nTx(q)+' '+M[q===1?1:2];return g.cx?`${nTx(g.cx)} ${g.cx===1?'caixa':'caixas'} × ${nTx(g.uc)} = ${t}`:t};
+const gCuTx=g=>{const q=gQt(g);return q&&g.v>0?brlU(g.v/q)+' '+gMed(g)[3]:''};
+/* os três campos de quantidade, iguais no lançamento, na edição e na importação */
+const gUcRot=cx=>numBR(cx)>0?'Vem em cada caixa':'Quantidade';
+const gQtHtml=(p,d)=>`<label>Caixas ou cartelas<input id="${p}Cx" inputmode="decimal" placeholder="Se tiver" value="${esc(d.cx)}" autocomplete="off"></label>
+  <label><span id="${p}UcR">${gUcRot(d.cx)}</span><input id="${p}Uc" inputmode="decimal" placeholder="Ex.: 30" value="${esc(d.uc)}" autocomplete="off"></label>
+  <label class="gmed gw">Medida<select id="${p}Um">${Object.entries(GMED).map(([k,m])=>`<option value="${k}"${d.um===k?' selected':''}>${m[0]}</option>`).join('')}</select></label>
+  <div class="gconta" id="${p}Conta" aria-live="polite">${gConta({v:numBR(d.v),cx:numBR(d.cx),uc:numBR(d.uc),um:d.um})}</div>`;
+const gConta=g=>g.cx>0&&!(g.uc>0)?'Escreva quanto vem em cada caixa para ver o custo.':!(g.uc>0)?'':gCuTx(g)?`${esc(gQtTx(g))}. Custo: <b>${esc(gCuTx(g))}</b>`:esc(gQtTx(g))+'. Escreva o valor total para ver o custo.';
+const gLeQt=p=>({cx:numBR($(p+'Cx').value),uc:numBR($(p+'Uc').value),um:$(p+'Um').value});
+const gQtRe=p=>{const g={...gLeQt(p),v:numBR($(p+'Val').value)};$(p+'UcR').textContent=gUcRot($(p+'Cx').value);$(p+'Conta').innerHTML=gConta(g);return g};
+/* devolve [mensagem, campo] do primeiro problema, ou null */
+const gProblema=(g,d)=>!g.item?['Escreva o nome do item.','Item']:!(g.v>0)?['Escreva o valor total, como 25,90.','Val']:d>hojeISO()?['A data não pode ser no futuro.','Data']:g.cx<0||g.uc<0?['A quantidade não pode ser negativa.','Uc']:g.cx>0&&!(g.uc>0)?['Escreva quanto vem em cada caixa.','Uc']:!g.cat||g.cat==='+'?['Escolha a categoria do gasto.','Cat']:null;
+const gLe=p=>({item:$(p+'Item').value.trim().slice(0,80),v:Math.round(numBR($(p+'Val').value)*100)/100,...gLeQt(p),cat:$(p+'Cat').value});
+/* só guarda os campos de quantidade quando foram preenchidos */
+const gSoQt=g=>g.uc>0?{...(g.cx>0?{cx:g.cx}:{}),uc:g.uc,um:g.um}:{};
+const gOps=(l,sel)=>[...new Set([...l,sel].filter(Boolean))].map(c=>`<option${sel===c?' selected':''}>${esc(c)}</option>`).join('');
 /* categorias criadas pela loja: ADM.gcats, sincroniza com os outros aparelhos */
 const gCatOps=()=>`<option value="">Escolha</option>${[...new Set([...gCats(),gDraft.cat].filter(Boolean))].map(c=>`<option${gDraft.cat===c?' selected':''}>${esc(c)}</option>`).join('')}${dono()?'<option value="+">+ Nova categoria</option>':''}`;
 const gNovaHtml=()=>`<label for="gcN">Nome da nova categoria</label><div class="gcL"><input id="gcN" maxlength="30" placeholder="Ex.: Manutenção" autocomplete="off"><button type="button" class="y" id="gcOk">Adicionar</button><button type="button" class="g" id="gcX">Fechar</button></div><div class="note" id="gcErr" role="alert" style="color:var(--red)"></div>${(ADM.gcats||[]).length?`<div class="note">Categorias que você criou</div><div class="gcs">${ADM.gcats.map((c,i)=>`<span>${esc(c)}<button type="button" data-gcrm="${i}" aria-label="Tirar a categoria ${esc(c)}">×</button></span>`).join('')}</div>`:''}`;
@@ -1664,11 +1693,12 @@ function vGastos(){carregaX().catch(()=>{});
  const vendMes=S.orders.filter(o=>o.t>=mesIni&&!o.naoConta&&o.status!=='cancelado').reduce((s,o)=>s+total(o),0),gMes=somaDe(mesIni,Infinity);
  const meses={};G.forEach(g=>{const d=new Date(g.t),k=d.getFullYear()+'-'+String(d.getMonth()).padStart(2,'0');(meses[k]=meses[k]||{l:MESES[d.getMonth()]+' de '+d.getFullYear(),it:[],s:0}).it.push(g);meses[k].s+=g.v});
  const lanca=pode('gastos_lancar'),todos=pode('gastos'),apaga=g=>dono()||lanca&&g.por===PAPEL?.uid;
- return `<div class="h2row"><div><h2>Gastos</h2><p class="note" style="margin:6px 0 0">${dono()?'Anote o que a loja comprou ou pagou. Os valores entram no relatório e mostram o lucro.':!todos?'Anote o que a loja comprou ou pagou. Aqui aparecem só os gastos que você lançou.':lanca?'Anote o que a loja comprou ou pagou. Você pode apagar os gastos que você lançou.':'Os gastos lançados pela loja.'}</p></div>${gastos().length?'<button type="button" class="g" id="gXls">Baixar gastos em Excel</button>':''}</div>
+ return `<div class="h2row"><div><h2>Gastos</h2><p class="note" style="margin:6px 0 0">${dono()?'Anote o que a loja comprou ou pagou. Os valores entram no relatório e mostram o lucro.':!todos?'Anote o que a loja comprou ou pagou. Aqui aparecem só os gastos que você lançou.':lanca?'Anote o que a loja comprou ou pagou. Você pode editar e apagar os gastos que você lançou.':'Os gastos lançados pela loja.'}</p></div><div class="gtopo">${lanca?'<button type="button" class="y" id="gImp">Importar nota (Excel)</button><input type="file" id="gImpArq" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>':''}${gastos().length?'<button type="button" class="g" id="gXls">Baixar gastos em Excel</button>':''}</div></div>
  ${lanca?`<form class="card gform" id="gAdd" novalidate>
   <label>Item<input id="gItem" maxlength="80" placeholder="Ex.: Pão de hambúrguer" value="${esc(gDraft.item)}" autocomplete="off"></label>
-  <label>Valor (R$)<input id="gVal" inputmode="decimal" placeholder="0,00" value="${esc(gDraft.v)}" autocomplete="off"></label>
+  <label>Valor total (R$)<input id="gVal" inputmode="decimal" placeholder="0,00" value="${esc(gDraft.v)}" autocomplete="off"></label>
   <label>Data<input id="gData" type="date" max="${hojeISO()}" value="${esc(gDraft.d||hojeISO())}"></label>
+  ${gQtHtml('g',gDraft)}
   <label>Categoria<select id="gCat">${gCatOps()}</select></label>
   <label>Pago com<select id="gPag">${gPags().map(c=>`<option${gDraft.pag===c?' selected':''}>${esc(c)}</option>`).join('')}</select></label>
   <button type="submit" class="p">Lançar gasto</button>
@@ -1683,29 +1713,106 @@ function vGastos(){carregaX().catch(()=>{});
   ${pode('relatorios')?`<div class="kpi"><span>Vendas este mês</span><b>${brl(vendMes)}</b></div>
   <div class="kpi"><span>Lucro este mês</span><b style="color:${vendMes-gMes<0?'var(--red)':'#1f7a45'}">${brl(vendMes-gMes)}</b><small>vendas menos gastos</small></div>`:''}
  </div>
- ${G.length?Object.values(meses).map(m=>`<details class="card gacc" ${acAt('mes:'+m.l)}><summary><h3>${esc(m.l[0].toUpperCase()+m.l.slice(1))}</h3><span class="note">${m.it.length} gasto${m.it.length>1?'s':''}</span><b>${brl(m.s)}</b></summary><div class="glist">${m.it.map(g=>`<div><span class="gd">${ddmm(g.t)}</span><span>${esc(g.item)}${g.cat||g.pag||g.quem?`<small class="gmeta">${esc([g.cat,g.pag,g.quem&&'por '+g.quem].filter(Boolean).join(', '))}</small>`:''}</span><b>${brl(g.v)}</b>${apaga(g)?`<button type="button" class="g" data-gdel="${g.id}" aria-label="Apagar ${esc(g.item)}">Apagar</button>`:''}</div>`).join('')}</div></details>`).join('')
+ ${G.length?Object.values(meses).map(m=>`<details class="card gacc" ${acAt('mes:'+m.l)}><summary><h3>${esc(m.l[0].toUpperCase()+m.l.slice(1))}</h3><span class="note">${m.it.length} gasto${m.it.length>1?'s':''}</span><b>${brl(m.s)}</b></summary><div class="glist">${m.it.map(g=>`<div><span class="gd">${ddmm(g.t)}</span><span>${esc(g.item)}${gQt(g)&&!(gQt(g)===1&&!g.cx)?`<small class="gmeta">${esc(gQtTx(g))}, <strong>${esc(gCuTx(g))}</strong></small>`:''}${g.cat||g.pag||g.loja||g.quem?`<small class="gmeta">${esc([g.cat,g.pag,g.loja,g.quem&&'por '+g.quem].filter(Boolean).join(', '))}</small>`:''}</span><b>${brl(g.v)}</b>${apaga(g)?`<span class="gact"><button type="button" class="g" data-ged="${g.id}" aria-label="Editar ${esc(g.item)}">Editar</button><button type="button" class="g" data-gdel="${g.id}" aria-label="Apagar ${esc(g.item)}">Apagar</button></span>`:''}</div>`).join('')}</div></details>`).join('')
  :`<div class="card empty">Nenhum gasto lançado ainda.${lanca?' Comece pelo que você comprou hoje.':''}</div>`}`;
 }
 async function gExcel(){try{await carregaX()}catch(e){toast('Não deu para preparar o Excel agora. Confira a internet.');return}
  const G=[...gastos()].sort((a,b)=>a.t-b.t);if(!G.length){toast('Nenhum gasto lançado ainda');return}
- const L=[[ADM.loja.nome+': gastos lançados'],['Gerado em '+ddmmaa(Date.now())+' '+hm(Date.now())],[],['Data','Item','Valor','Categoria','Pagamento']],fmt={};
- G.forEach(g=>{fmt[L.length+',2']='r';L.push([ddmmaa(g.t),g.item,+g.v.toFixed(2),g.cat||'',g.pag||''])});fmt[L.length+',2']='r';L.push(['','Total',+G.reduce((s,g)=>s+g.v,0).toFixed(2)]);
- const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,folhaUma(XLSX,{L,fmt,w:[12,40,13,16,24]}),'Gastos');
+ const L=[[ADM.loja.nome+': gastos lançados'],['Gerado em '+ddmmaa(Date.now())+' '+hm(Date.now())],[],['Data','Item','Valor','Categoria','Pagamento','Caixas','Quantidade em cada','Quantidade total','Medida','Custo por medida','Loja']],fmt={};
+ G.forEach(g=>{const q=gQt(g);fmt[L.length+',2']='r';if(q)fmt[L.length+',9']='u';L.push([ddmmaa(g.t),g.item,+g.v.toFixed(2),g.cat||'',g.pag||'',g.cx||'',g.uc||'',q||'',q?gMed(g)[0]:'',q?+(g.v/q).toFixed(4):'',g.loja||''])});fmt[L.length+',2']='r';L.push(['','Total',+G.reduce((s,g)=>s+g.v,0).toFixed(2)]);
+ const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,folhaUma(XLSX,{L,fmt,w:[12,40,13,16,24,9,19,16,13,17,24]}),'Gastos');
  const buf=XLSX.write(wb,{bookType:'xlsx',type:'array'}),nome='gastos-'+ADM.loja.nome.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-')+'-'+ddmmaa(Date.now()).replace(/\//g,'-')+'.xlsx';
  if(DL){try{await DL.save({filename:nome,data:new Uint8Array(buf)});toast('Gastos salvos em Excel')}catch(e){toast('Não deu para baixar aqui')}return}
  const u=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})),a=document.createElement('a');a.href=u;a.download=nome;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Gastos baixados em Excel')}
-function gLancar(){const item=$('gItem').value.trim(),v=numBR($('gVal').value),d=$('gData').value||hojeISO();
- if(!item){$('gErr').textContent='Escreva o nome do item.';$('gItem').focus();return}
- if(!(v>0)){$('gErr').textContent='Escreva o valor, como 25,90.';$('gVal').focus();return}
- if(d>hojeISO()){$('gErr').textContent='A data não pode ser no futuro.';$('gData').focus();return}
- const cat=$('gCat').value,pag=$('gPag').value;if(!cat||cat==='+'){$('gErr').textContent='Escolha a categoria do gasto.';$('gCat').focus();return}
- const g={id:uid(),t:isoT(d,new Date().setHours(12,0,0,0)),item:item.slice(0,80),v:Math.round(v*100)/100,cat,pag,...(dono()?{}:{por:PAPEL.uid,quem:PAPEL.nome})};gastos().push(g);gDraft={item:'',v:'',d:d===hojeISO()?'':d,cat:'',pag};save();render();
+function gLancar(){const o=gLe('g'),d=$('gData').value||hojeISO(),pag=$('gPag').value,er=gProblema(o,d);
+ if(er){$('gErr').textContent=er[0];$('g'+er[1]).focus();return}
+ const g={id:uid(),t:isoT(d,new Date().setHours(12,0,0,0)),item:o.item,v:o.v,cat:o.cat,pag,...gSoQt(o),...gAutor()};gastos().push(g);gDraft={...gVazio(),d:d===hojeISO()?'':d,pag};save();render();
  toast(`${g.item}: ${brl(g.v)} lançado em ${ddmm(g.t)}`,()=>{ADM.gastos=gastos().filter(x=>x.id!==g.id);save();render()});setTimeout(()=>$('gItem')?.focus(),0)}
+const gAutor=()=>dono()?{}:{por:PAPEL.uid,quem:PAPEL.nome};
+/* tira os ouvintes da janela anterior: cada tela da janela liga os seus no próprio formulário */
+const gJanela=h=>{const B=$('dlgBody');B.onclick=B.onchange=B.oninput=B.onsubmit=null;B.innerHTML=h;if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0;return B.firstElementChild};
+function gEditar(id){const g=gastos().find(x=>x.id===id);if(!g)return;
+ const F=gJanela(`<form id="geF" novalidate><div class="mb"><h2>Editar gasto</h2><div class="gcampos">
+  <label class="gw">Item<input id="geItem" maxlength="80" value="${esc(g.item)}" autocomplete="off"></label>
+  <label>Valor total (R$)<input id="geVal" inputmode="decimal" value="${esc(g.v.toFixed(2).replace('.',','))}" autocomplete="off"></label>
+  <label>Data<input id="geData" type="date" max="${hojeISO()}" value="${isoDe(g.t)}"></label>
+  ${gQtHtml('ge',{v:String(g.v).replace('.',','),cx:nIn(g.cx),uc:nIn(g.uc),um:g.um||'un'})}
+  <label>Categoria<select id="geCat"><option value="">Escolha</option>${gOps(gCats(),g.cat)}</select></label>
+  <label>Pago com<select id="gePag">${g.pag?'':'<option value="">Não informado</option>'}${gOps(gPags(),g.pag)}</select></label></div>
+  <div class="note" id="geErr" role="alert" style="color:var(--red)"></div></div>
+  <div class="mf"><button type="button" class="g" id="dlgX">Cancelar</button><button type="submit" class="p">Salvar</button></div></form>`);
+ F.oninput=()=>gQtRe('ge');F.onclick=e=>{if(e.target.id==='dlgX')$('dlg').close()};
+ F.onsubmit=e=>{e.preventDefault();const o=gLe('ge'),d=$('geData').value||isoDe(g.t),pag=$('gePag').value,er=gProblema(o,d);
+  if(er){$('geErr').textContent=er[0];$('ge'+er[1]).focus();return}
+  const at=gastos().find(x=>x.id===id);$('dlg').close();if(!at){render();toast('Esse gasto foi apagado em outro aparelho');return}
+  const antes={...at},nv={...at,item:o.item,v:o.v,cat:o.cat,pag,t:d===isoDe(at.t)?at.t:isoT(d,at.t)};delete nv.cx;delete nv.uc;delete nv.um;Object.assign(nv,gSoQt(o));troca(at,nv);save();render();
+  toast(`${at.item} atualizado`,()=>{const x=gastos().find(x=>x.id===id);if(x){troca(x,antes);save();render()}})}}
+
+/* ---------- importar o Excel do app "Custo da nota" ----------
+   Lê a aba Compras (Data, Produto, Loja, Quantidade, Unidade, Valor pago). O arquivo traz todas as compras já salvas lá,
+   então cada linha ganha uma marca (g.imp) para não entrar duas vezes. Nada é lançado antes da conferência. */
+const gLeData=v=>{v=String(v).trim();let m;if(m=v.match(/^(\d{4})-(\d{2})-(\d{2})/))return m[0];if(m=v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/))return `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
+ return +v>20000&&+v<80000?new Date(Date.UTC(1899,11,30)+Math.floor(+v)*864e5).toISOString().slice(0,10):''};
+const gLeNum=v=>/^-?\d+(\.\d+)?(e[+-]?\d+)?$/i.test(String(v).trim())?+v:numBR(v);
+async function gLeNota(arq){await carregaZip();const zip=await JSZip.loadAsync(await arq.arrayBuffer()),P=new DOMParser(),xml=async n=>P.parseFromString(await zip.file(n).async('string'),'application/xml');
+ const wd=await xml('xl/workbook.xml'),rd=await xml('xl/_rels/workbook.xml.rels'),SS=zip.file('xl/sharedStrings.xml')?[...(await xml('xl/sharedStrings.xml')).getElementsByTagNameNS(NSX,'si')].map(si=>[...si.getElementsByTagNameNS(NSX,'t')].map(t=>t.textContent).join('')):[];
+ const alvo={};for(const r of rd.getElementsByTagName('Relationship')){const t=r.getAttribute('Target');alvo[r.getAttribute('Id')]=t.startsWith('/')?t.slice(1):'xl/'+t}
+ const abas=[...wd.getElementsByTagNameNS(NSX,'sheet')].map(x=>[x.getAttribute('name'),alvo[x.getAttribute('r:id')]]).filter(x=>zip.file(x[1]||'')).sort((a,b)=>(norm(b[0])==='compras')-(norm(a[0])==='compras'));
+ const NOMES={d:['data'],item:['produto','item','descricao'],loja:['loja','fornecedor'],q:['quantidade','qtd'],um:['unidade','medida'],v:['valor pago','valor total','valor']};
+ for(const [,cam] of abas){const f=folha(await xml(cam),SS),fim=Math.min(f.ultima(0,26),5000);
+  for(let n=1;n<=Math.min(fim,15);n++){const cab=Array.from({length:26},(_,c)=>norm(f.val(c,n))),C={};for(const k in NOMES)C[k]=cab.findIndex(x=>NOMES[k].includes(x));
+   if(C.item<0||C.v<0)continue;const L=[];let fora=0;const vez={};
+   for(let i=n+1;i<=fim;i++){const c=k=>C[k]<0?'':f.val(C[k],i),item=String(c('item')).replace(/\s+/g,' ').trim(),v=Math.round(gLeNum(c('v'))*100)/100;if(!item&&!v)continue;if(!item||!(v>0)){fora++;continue}
+    const d=gLeData(c('d'))||hojeISO(),loja=txtL(String(c('loja')).trim(),60),u=norm(c('um')),q0=gLeNum(c('q')),k=marca([d,norm(item),norm(loja),q0,u,v]);vez[k]=(vez[k]||0)+1;
+    const um=['g','kg'].includes(u)?'kg':['ml','l'].includes(u)?'L':'un',q=u==='g'||u==='ml'?q0/1000:q0;
+    L.push({imp:k+'#'+vez[k],d,item:item.slice(0,80),loja,v,q:q>0?Math.round(q*1e6)/1e6:0,um})}
+   return{L,fora}}}
+ return{L:[],fora:0}}
+/* categoria: a última usada para o mesmo item; se não houver, pelo nome */
+const gCatDe=item=>[...gastos()].sort((a,b)=>b.t-a.t).find(g=>g.cat&&norm(g.item)===norm(item))?.cat||(/\b(sac[oa]s?|sacolas?|papel|papeis|embalage(m|ns)|copos?|guardanapos?|canudos?|marmit\w*|potes?|bobinas?|aluminio|descartave(l|is))\b/.test(norm(item))?'Embalagens':'Ingrediente');
+async function gImporta(arq){if(!arq)return;let R;
+ if(!/\.xlsx$/i.test(arq.name)){toast('Escolha a planilha do Excel (.xlsx) baixada no Custo da nota.');return}
+ try{await carregaZip()}catch(e){toast('Não deu para abrir a planilha agora. Confira a internet.');return}
+ try{R=await gLeNota(arq)}catch(e){toast('Não deu para ler esse arquivo. Baixe a planilha de novo no Custo da nota.');return}
+ if(!R.L.length){toast('Não achei compras nessa planilha. No Custo da nota, use "Baixar planilha do Excel".');return}
+ const feitos=new Set(gastos().map(g=>g.imp).filter(Boolean)),livres=gastos().filter(g=>!g.imp);
+ const I=R.L.map(x=>{let ja=feitos.has(x.imp);if(!ja){const k=livres.findIndex(g=>isoDe(g.t)===x.d&&norm(g.item)===norm(x.item)&&Math.abs(g.v-x.v)<.005);if(k>=0){livres.splice(k,1);ja=true}}
+  /* "c/100" no nome diz quanto vem em cada caixa, quando a nota contou só as caixas */
+  const m=x.um==='un'&&norm(x.item).match(/\bc\/ ?(\d{1,4})\b/),n=m?+m[1]:0,cx=n>1&&x.q>0&&x.q<n;
+  return{...x,ja,on:!ja,sug:cx,cx:cx?nIn(x.q):'',uc:cx?String(n):nIn(x.q),v:x.v.toFixed(2).replace('.',','),cat:gCatDe(x.item)}}).sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0);
+ gConfere(I,R.fora)}
+function gConfere(I,fora){const ler=x=>({item:x.item.trim(),v:Math.round(numBR(x.v)*100)/100,cx:numBR(x.cx),uc:numBR(x.uc),um:x.um,cat:x.cat});
+ const res=x=>{const g=ler(x),cu=gCuTx(g);return `<span><b>${esc(g.item||'Sem nome')}</b><small>${esc([x.cat,g.cx||gQt(g)>1||x.um!=='un'?gQtTx(g):'',x.loja,ddmm(isoT(x.d))].filter(Boolean).join(', '))}</small>${x.sug?'<small class="gav">Confira a quantidade em cada caixa</small>':''}</span><span>${brl(g.v)}${cu&&gQt(g)!==1?`<u>${esc(cu)}</u>`:''}</span>`};
+ const bloco=(x,i)=>{const p='gi'+i+'_';return `<div class="gimp${x.on?'':' off'}" data-gi="${i}"><label><input type="checkbox" data-gon ${x.on?'checked':''} aria-label="Lançar ${esc(x.item)}"></label><details><summary>${res(x)}</summary><div class="gcampos">
+  <label class="gw">Item<input id="${p}Item" maxlength="80" value="${esc(x.item)}" autocomplete="off"></label>
+  <label>Valor total (R$)<input id="${p}Val" inputmode="decimal" value="${esc(x.v)}" autocomplete="off"></label>
+  <label>Data<input id="${p}Data" type="date" max="${hojeISO()}" value="${esc(x.d)}"></label>
+  ${gQtHtml(p,x)}
+  <label class="gw">Categoria<select id="${p}Cat">${gOps(gCats(),x.cat)}</select></label></div></details></div>`};
+ const nov=I.map((x,i)=>x.ja?'':bloco(x,i)).join(''),ja=I.map((x,i)=>x.ja?bloco(x,i):'').join(''),nJa=I.filter(x=>x.ja).length;
+ const F=gJanela(`<form id="giF" novalidate><div class="mb"><h2>Conferir a nota</h2>
+  <p class="note" style="margin:0">${nov?'Toque em um item para mudar o nome, o valor, as caixas ou a categoria. Desmarque o que não é gasto da loja.':'Tudo o que está nessa planilha já foi lançado.'}${fora?` ${fora===1?'1 linha sem nome ou valor ficou':fora+' linhas sem nome ou valor ficaram'} de fora.`:''}</p>
+  <label>Pago com<select id="giPag">${gOps(gPags(),gDraft.pag)}</select></label>
+  ${nov}${ja?`<details class="gacc" style="margin:0"><summary><b style="margin:0">${nJa===1?'1 item já lançado':nJa+' itens já lançados'}</b></summary><div class="gaccB">${ja}</div></details>`:''}
+  <div class="note" id="giErr" role="alert" style="color:var(--red)"></div></div>
+  <div class="mf"><button type="button" class="g" id="dlgX">Cancelar</button><button type="submit" class="p" id="giOk"></button></div></form>`);
+ const soma=()=>{const l=I.filter(x=>x.on),n=l.length;$('giOk').disabled=!n;$('giOk').textContent=n?`Lançar ${n} ${n===1?'gasto':'gastos'}: ${brl(l.reduce((s,x)=>s+ler(x).v,0))}`:'Nenhum item marcado'};soma();
+ F.oninput=e=>{const B=e.target.closest('[data-gi]');if(!B)return;const i=+B.dataset.gi,x=I[i],p='gi'+i+'_';$('giErr').textContent='';
+  if(e.target.matches('[data-gon]')){x.on=e.target.checked;B.classList.toggle('off',!x.on)}
+  else{const g=k=>$(p+k).value;x.item=g('Item');x.v=g('Val');x.d=g('Data')||x.d;x.cx=g('Cx');x.uc=g('Uc');x.um=g('Um');x.cat=g('Cat');if([p+'Cx',p+'Uc'].includes(e.target.id))x.sug=false;gQtRe(p);B.querySelector('summary').innerHTML=res(x)}
+  soma()};
+ F.onclick=e=>{if(e.target.id==='dlgX')$('dlg').close()};
+ F.onsubmit=e=>{e.preventDefault();const l=I.filter(x=>x.on);if(!l.length)return;
+  for(const x of l){const er=gProblema(ler(x),x.d);if(er){const i=I.indexOf(x),c=$('gi'+i+'_'+er[1]);for(let d=c.closest('details');d;d=d.parentElement.closest('details'))d.open=true;$('giErr').textContent=`${x.item.trim()||'Item sem nome'}: ${er[0]}`;c.focus();return}}
+  const pag=$('giPag').value,ids=new Set(),agora=new Date().setHours(12,0,0,0);
+  l.forEach(x=>{const o=ler(x),g={id:uid(),t:isoT(x.d,agora),item:o.item.slice(0,80),v:o.v,cat:o.cat,pag,...gSoQt(o),...(x.loja?{loja:x.loja}:{}),imp:x.imp,...gAutor()};gastos().push(g);ids.add(g.id);const d=new Date(g.t);acAb.add('mes:'+MESES[d.getMonth()]+' de '+d.getFullYear())});
+  $('dlg').close();save();render();toast(`${l.length} ${l.length===1?'gasto lançado':'gastos lançados'}`,()=>{ADM.gastos=gastos().filter(x=>!ids.has(x.id));save();render()})}}
 $('main').addEventListener('keydown',e=>{if(e.target.id!=='gcN')return;if(e.key==='Enter'){e.preventDefault();gCatAdd()}else if(e.key==='Escape'){gNova=false;gCatRe();$('gCat').focus()}});
 $('main').addEventListener('submit',e=>{if(e.target.id==='gAdd'){e.preventDefault();gLancar()}});
-$('main').addEventListener('input',e=>{const t=e.target;if(t.id==='gItem')gDraft.item=t.value;else if(t.id==='gVal')gDraft.v=t.value;else if(t.id==='gData')gDraft.d=t.value;else if(t.id==='gCat'){if(t.value==='+'){gNova=true;gCatRe();$('gcN').focus()}else gDraft.cat=t.value}else if(t.id==='gPag')gDraft.pag=t.value});
+$('main').addEventListener('input',e=>{const t=e.target;if(t.id==='gItem')gDraft.item=t.value;else if(t.id==='gVal'){gDraft.v=t.value;gQtRe('g')}else if(['gCx','gUc','gUm'].includes(t.id)){gDraft[t.id.slice(1).toLowerCase()]=t.value;gQtRe('g')}else if(t.id==='gData')gDraft.d=t.value;else if(t.id==='gCat'){if(t.value==='+'){gNova=true;gCatRe();$('gcN').focus()}else gDraft.cat=t.value}else if(t.id==='gPag')gDraft.pag=t.value});
 $('main').addEventListener('change',e=>{const t=e.target;if(t.id!=='gS1'&&t.id!=='gS2')return;ADM.socios=[$('gS1').value.trim(),$('gS2').value.trim()];save();const sel=$('gPag');if(sel)sel.innerHTML=gPags().map(c=>`<option${gDraft.pag===c?' selected':''}>${esc(c)}</option>`).join('');toast('Nomes dos sócios salvos')});
-$('main').addEventListener('click',e=>{if(e.target.closest('#gXls')){gExcel();return}if(e.target.id==='gcOk'){gCatAdd();return}if(e.target.id==='gcX'){gNova=false;gCatRe();$('gCat').focus();return}const rc=e.target.closest('[data-gcrm]');if(rc){gCatTira(+rc.dataset.gcrm);return}const b=e.target.closest('[data-gdel]');if(!b)return;const g=gastos().find(x=>x.id===b.dataset.gdel);if(!g)return;
+$('main').addEventListener('change',e=>{if(e.target.id!=='gImpArq')return;const f=e.target.files[0];e.target.value='';gImporta(f)});
+$('main').addEventListener('click',e=>{if(e.target.closest('#gXls')){gExcel();return}if(e.target.id==='gImp'){$('gImpArq').click();return}const ed=e.target.closest('[data-ged]');if(ed){gEditar(ed.dataset.ged);return}if(e.target.id==='gcOk'){gCatAdd();return}if(e.target.id==='gcX'){gNova=false;gCatRe();$('gCat').focus();return}const rc=e.target.closest('[data-gcrm]');if(rc){gCatTira(+rc.dataset.gcrm);return}const b=e.target.closest('[data-gdel]');if(!b)return;const g=gastos().find(x=>x.id===b.dataset.gdel);if(!g)return;
  ADM.gastos=gastos().filter(x=>x!==g);save();render();toast(`${g.item} apagado`,()=>{gastos().push(g);save();render()})});
 
 /* ---------- relatórios ---------- */
@@ -1807,7 +1914,7 @@ function vRel(){
 /* ---- exportar ---- */
 function pedidosLinhas(){return [['Nº','Data','Hora','Cliente','Telefone','Tipo','Status','Pagamento','Bairro','Referência','Itens','Subtotal','Taxa/serviço','Desconto','Total']].concat([...rel.R.os].sort((a,b)=>a.t-b.t).map(o=>[o.n,ddmmaa(o.t),hm(o.t),o.cli,o.tel||'',tipoTxt[o.tipo]||o.tipo,STATUS[o.status]||o.status,o.pag||'',o.bairro||'',o.ref||'',o.itens.map(i=>i.q+'x '+i.nome+(xt(i).length?' ('+xt(i).join(' · ')+')':'')).join('; '),+sub(o).toFixed(2),+o.taxa.toFixed(2),+o.desc.toFixed(2),+total(o).toFixed(2)]))}
 function folhaUma(XL,{L,fmt,w}){const ws=XL.utils.aoa_to_sheet(L);ws['!cols']=w.map(x=>({wch:x}));
- for(const k in fmt){const [r,c]=k.split(',').map(Number),cell=ws[XL.utils.encode_cell({r,c})];if(cell)cell.z=fmt[k]==='r'?'"R$" #,##0.00':'0.0%'}return ws}
+ for(const k in fmt){const [r,c]=k.split(',').map(Number),cell=ws[XL.utils.encode_cell({r,c})];if(cell)cell.z=fmt[k]==='r'?'"R$" #,##0.00':fmt[k]==='u'?'"R$" #,##0.00##':'0.0%'}return ws}
 let xlsxP=null;
 const carregaX=()=>xlsxP||(xlsxP=new Promise((r,j)=>{if(window.XLSX)return r();const sc=document.createElement('script');const loc=/^https?:$/.test(location.protocol)&&!window.claude;sc.src=loc?'vendor/xlsx.full.min.js':'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';sc.onload=r;sc.onerror=()=>{if(loc&&!sc.dataset.cdn){sc.remove();const s2=document.createElement('script');s2.dataset.cdn=1;s2.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s2.onload=r;s2.onerror=()=>{xlsxP=null;j()};document.head.append(s2);return}xlsxP=null;j()};document.head.append(sc)}));
 async function baixarExcel(){const bt=$('xlsx');if(bt){bt.disabled=true;bt.textContent='Gerando Excel…'}try{await baixarExcel2()}finally{const b2=$('xlsx');if(b2){b2.disabled=false;b2.textContent='Baixar relatório em Excel'}}}
