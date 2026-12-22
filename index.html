@@ -330,6 +330,12 @@ body:not(.cli) .crumb svg{width:16px;height:16px}
 body:not(.cli) .tacts{display:flex;align-items:center;gap:10px}
 .sq{background:#fff;border:1px solid var(--line);border-radius:12px;width:46px;height:46px;padding:0;display:grid;place-items:center}
 .sq:hover{border-color:var(--red);color:var(--red)}
+.nuv{color:#1f8f4e}.nuv[hidden]{display:none}.sq.nuv svg{width:26px;height:26px}.sq.nuv:hover{color:#1f8f4e;border-color:#1f8f4e}.sq.nuv.erro:hover{color:#8a5a00;border-color:#8a5a00}
+@media(max-width:480px){.tacts .sq[data-share]{display:none}}.nuv.erro{color:#8a5a00;background:#fff4d6;border-color:#e8cf8a}.nuv[aria-busy=true]{color:var(--mut)}
+.nuvPop{position:fixed;right:16px;bottom:16px;z-index:60;max-width:min(360px,calc(100vw - 32px));pointer-events:none}
+.nuvPop>div{display:flex;gap:12px;align-items:center;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 40px rgba(40,20,10,.18);padding:12px 16px;font-size:15px;line-height:1.35}
+.nuvPop svg{width:26px;height:26px;flex:none;color:#1f8f4e}.nuvPop .erro svg{color:#8a5a00}.nuvPop b{display:block}
+@media(prefers-reduced-motion:no-preference){.nuv[aria-busy=true] svg{animation:nuvP 1s ease-in-out infinite alternate}@keyframes nuvP{to{opacity:.35}}.nuvPop>div{animation:nuvS .2s ease-out}@keyframes nuvS{from{transform:translateY(12px);opacity:0}}}
 .av{width:42px;height:42px;border-radius:50%;background:var(--red2);color:var(--red);display:grid;place-items:center;font-weight:700;border:0;padding:0;font-size:17px;cursor:pointer}
 .av:hover,.av[aria-expanded=true]{box-shadow:0 0 0 3px #fff,0 0 0 5px var(--red)}body.cli #avatar{display:none}
 .acct{position:fixed;z-index:40;width:min(320px,calc(100vw - 24px));background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 40px rgba(40,20,10,.16);padding:6px;display:grid}
@@ -488,7 +494,7 @@ a.btn.wa{display:inline-flex;align-items:center;justify-content:center;gap:6px;h
   <div class="crumb"><span>Meu balcão</span><svg class="lic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg><b id="crumbV">Início</b></div>
   <div><a class="marca" href="#inicio" id="marca" title="Ir para o início"><h1><span id="nomeLoja">Balcão</span><span class="adm" id="admTag">Área da loja</span></h1></a><small id="subT">Pedidos de delivery, retirada e mesa num lugar só</small></div>
   <button class="pill" id="abertoBtn" type="button"><span class="dot" id="abertoDot"></span><span id="abertoTxt">Aberto</span></button>
-  <div class="tacts"><button type="button" class="sq" data-share="1" aria-label="Compartilhar o link do cliente" title="Compartilhar o link do cliente"><svg class="lic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg></button><button type="button" class="av" id="avatar" aria-label="Sua conta" aria-haspopup="menu" aria-expanded="false" title="Sua conta">B</button></div>
+  <div class="tacts"><button type="button" class="sq nuv" id="nuvem" hidden></button><button type="button" class="sq" data-share="1" aria-label="Compartilhar o link do cliente" title="Compartilhar o link do cliente"><svg class="lic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg></button><button type="button" class="av" id="avatar" aria-label="Sua conta" aria-haspopup="menu" aria-expanded="false" title="Sua conta">B</button></div>
  </div>
 </header>
 <!-- Foto do hambúrguer: Renee Comet, National Cancer Institute (NIH), domínio público, via Wikimedia Commons. Ilustrações: Fluent Emoji 3D, Copyright (c) Microsoft Corporation, licença MIT (pacote @lobehub/fluent-emoji-3d, MIT). Permission is hereby granted, free of charge, to any person obtaining a copy of this software... THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND. -->
@@ -501,6 +507,7 @@ a.btn.wa{display:inline-flex;align-items:center;justify-content:center;gap:6px;h
 <div class="tour-hole" id="tHole" hidden></div><div class="tour-card" id="tCard" role="dialog" aria-modal="true" aria-labelledby="tTit" hidden><div class="tdots" id="tDots"></div><h3 id="tTit"></h3><p id="tTxt"></p><div class="tools"><button type="button" class="g" id="tAnt">Voltar</button><button type="button" class="p" id="tProx">Próximo</button></div><button type="button" class="g" id="tSair">Sair do tour</button></div>
 <div class="acct" id="acct" role="menu" aria-label="Sua conta" hidden></div>
 <div class="tip" id="tip" hidden></div>
+<div class="nuvPop" id="nuvPop" role="status" aria-live="polite"></div>
 <div class="toast" id="toast" hidden><span id="toastTxt"></span><button id="toastUndo" type="button">Desfazer</button></div>
 
 <script>
@@ -694,7 +701,7 @@ function syPoe(k,v){const id=k.slice(2),t=k[0];
  else if(i>=0){const nv=L[i].novo;troca(L[i],v);if(nv)L[i].novo=nv}
  else{if(t==='o'&&v.status==='novo')v={...v,novo:1};L.push(v)}}
 /* Recebe as linhas do banco. Mudança feita aqui e ainda não enviada vale mais; no primeiro encontro vale o banco. */
-function syRecebe(rows){const B=ADM.sync.base,m=syTudo();let n=0;
+function syRecebe(rows){const B=ADM.sync.base,m=syTudo();let n=[];
  rows=[...rows].sort((a,b)=>(a.chave==='c:ordem')-(b.chave==='c:ordem'));
  for(const r of rows){const k=r.chave,v=r.apagado?null:r.dados,rh=v===null?'-':marca(v);
   if(k[0]==='o'&&k.length>30){const ids=ADM.sbIds||(ADM.sbIds=[]);if(!ids.includes(k.slice(2)))ids.push(k.slice(2))}
@@ -703,12 +710,13 @@ function syRecebe(rows){const B=ADM.sync.base,m=syTudo();let n=0;
   if(lh===rh){B[k]=rh;continue}
   if(B[k]!==undefined&&lh!==B[k])continue;
   B[k]=rh;
-  if(B[k]&&lh!==undefined&&loc&&v&&!ADM.sync.ok){
+  if(v===null&&loc!==undefined&&!ADM.sync.ok)continue; /* primeiro encontro: não perde registro deste aparelho */
+  if(lh!==undefined&&loc&&v&&!ADM.sync.ok){
    if(k[0]==='o'&&(ETAPA[loc.status]||0)>(ETAPA[v.status]||0))continue;
-   if(k==='c:loja'){syPoe(k,{...loc,...v});n++;continue}}
+   if(k==='c:loja'){syPoe(k,{...loc,...v});n.push(k);continue}}
   if(v===null&&loc===undefined)continue;
-  syPoe(k,v);n++}
- if(n)syNumeros();return n}
+  syPoe(k,v);n.push(k)}
+ if(n.length)syNumeros();return n}
 /* Dois aparelhos anotando ao mesmo tempo podem usar o mesmo número: o pedido mais novo passa para o próximo. */
 function syNumeros(){if(!ADM.orders.length){ADM.seq=1;return}
  ADM.orders.sort((a,b)=>a.t-b.t);let mx=ADM.orders.reduce((m,o)=>Math.max(m,+o.n||0),0);const lim=Date.now()-36e5,vis=new Set();
@@ -718,19 +726,34 @@ function syNumeros(){if(!ADM.orders.length){ADM.seq=1;return}
 const syDoLink=d=>{const prods=[...(d.prods||[])].sort((a,b)=>(a.ord??0)-(b.ord??0)).map(({top,ord,...p})=>p);if(!prods.length)return [];
  const R=[...prods.map(p=>['p:'+p.id,p]),['c:ordem',prods.map(p=>p.id)],['c:cadastro',ADM.cadastro||{em:Date.now()}]];
  for(const k of ['loja','bairros','cupons','catOrd','adics'])if(d[k])R.push(['c:'+k,d[k]]);return R.map(([chave,dados])=>({chave,dados,apagado:false}))};
-let syP=null,syDeNovo=false,syT=0,syTecla=0,syEm=0,sySt='',syErroEm=0;
+let syP=null,syDeNovo=false,syT=0,syTecla=0,syEm=0,sySt='',syInteira=false;
 ['keydown','input','focusin','pointerdown'].forEach(e=>addEventListener(e,()=>{syTecla=Date.now()},{passive:true,capture:true}));
 /* não troca a tela no meio de uma janela aberta nem de um texto ainda não salvo */
 const syOcupado=()=>{if($('dlg').open)return true;const a=document.activeElement,ms=Date.now()-syTecla;if(S!==ADM||!a?.closest?.('#main')||!a.matches('input:not([type=checkbox]):not([type=radio]),textarea,select'))return false;
  return ms<(a.matches('select')?5000:a.value!==a.defaultValue?20000:1000)};
 const syTxt=()=>sySt==='erro'?'Sem conexão com o banco. O que você mudar fica neste aparelho e é enviado quando voltar.':sySt==='recusa'?'Uma informação não foi aceita pelo banco e ficou só neste aparelho.':sySt==='envia'||!syEm?'Salvando no banco…':'Tudo salvo no banco às '+hm(syEm);
-const syMostra=st=>{sySt=st;document.querySelectorAll('.syTxt').forEach(e=>{e.textContent=syTxt()})};
+const nuvSvg=k=>`<svg class="lic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18.5a4.5 4.5 0 0 1-.6-8.96 6 6 0 0 1 11.5 1.26A3.9 3.9 0 0 1 17.5 18.5z"/><path d="${{ok:'M9 13.8l2.1 2.1 3.9-4',envia:'M12 16.2v-5M9.8 13.2l2.2-2.2 2.2 2.2',erro:'M12 10.6v3M12 16.1v.1'}[k]}"/></svg>`;
+const syIcone=()=>sySt==='erro'||sySt==='recusa'?'erro':sySt==='envia'||!syEm?'envia':'ok';
+function nuvem(){const b=$('nuvem');b.hidden=!SB_USER;if(!SB_USER)return;const k=syIcone(),t=syTxt()+(k==='envia'?'':' Clique para sincronizar agora.');
+ if(b.dataset.k!==k){b.dataset.k=k;b.innerHTML=nuvSvg(k)}b.classList.toggle('erro',k==='erro');b.setAttribute('aria-busy',String(k==='envia'));b.title=t;b.setAttribute('aria-label',t)}
+let nuvFalha='';
+const syMostra=st=>{sySt=st;document.querySelectorAll('.syTxt').forEach(e=>{e.textContent=syTxt()});nuvem();
+ if(st==='ok')nuvFalha='';else if(st!=='envia'&&nuvFalha!==st){nuvFalha=st;nuvAviso(st==='erro'?'Ainda não foi salvo na nuvem':'Uma informação não foi salva',syTxt(),'erro')}};
+let nuvT=0;
+function nuvAviso(tit,txt,k){if(S!==ADM)return;$('nuvPop').innerHTML=`<div class="${k==='erro'?'erro':''}">${nuvSvg(k||'ok')}<span><b>${esc(tit)}</b>${esc(txt)}</span></div>`;clearTimeout(nuvT);nuvT=setTimeout(()=>{$('nuvPop').innerHTML=''},k==='erro'?7000:4000)}
+/* "2 pedidos, 1 gasto e dados da loja" */
+function syResumo(ks){const c={o:0,g:0,p:0,c:0};ks.forEach(k=>{if(k!=='c:ordem')c[k[0]]++});if(!c.p&&!c.c&&ks.includes('c:ordem'))c.p=1;
+ const L=[[c.o,'pedido'],[c.g,'gasto'],[c.p,'produto']].filter(x=>x[0]).map(([n,t])=>n+' '+t+(n>1?'s':''));if(c.c)L.push('dados da loja');return L.length>1?L.slice(0,-1).join(', ')+' e '+L.at(-1):L[0]||''}
+/* Clique na nuvem: relê tudo do banco, reenvia o que faltar lá e busca os pedidos do link. */
+async function syForca(clique){if(!LOJA_ID){if(clique)syMostra('envia');await sbAdmin();return !!LOJA_ID}if(syP)await syP;syInteira=true;if(clique)syMostra('envia');const r=await sync();if(!r){if(clique)nuvAviso('Não deu para sincronizar agora',syTxt(),'erro');return false}
+ await sbPuxaLink();if(clique&&sySt==='ok'){const n=syTudo(),q=[...n.keys()];nuvAviso('Tudo sincronizado','Salvos na nuvem: '+(syResumo(q.filter(k=>k[0]!=='c'))||'dados da loja')+'.')}return true}
+$('nuvem').onclick=()=>{if($('nuvem').getAttribute('aria-busy')!=='true'||!syP)syForca(true)};
 function syAgenda(ms){if(!SB_ON||!SB_USER||!LOJA_ID)return;clearTimeout(syT);syT=setTimeout(sync,ms??800)}
 function sync(){if(!SB_ON||!SB_USER||!LOJA_ID)return Promise.resolve(false);if(syP){syDeNovo=true;return syP}
- clearTimeout(syT);syP=syRoda().catch(()=>false).then(ok=>{syP=null;if(!ok)syMostra('erro');if(syDeNovo){syDeNovo=false;syAgenda(ok?100:5000)}return ok});return syP}
+ clearTimeout(syT);syP=syRoda().catch(()=>false).then(ok=>{syP=null;if(!ok)syMostra('erro');if(syDeNovo){syDeNovo=false;syAgenda(!ok?5000:syOcupado()?3000:100)}return ok});return syP}
 async function syRoda(){const sb=SBC,loja=LOJA_ID,T=()=>sb.from('painel');
  if(!ADM.sync||ADM.sync.loja!==loja)ADM.sync={loja,cur:'',base:{},ok:0};
- const Y=ADM.sync,prim=!Y.ok;let mudou=0;
+ const Y=ADM.sync,prim=!Y.ok;let mudou=[];const toda=syInteira;if(toda)Y.cur='';
  if(!prim&&syOcupado())syAgenda(3000);
  else{
   const rows=[];let ult='',mx=Y.cur;
@@ -746,38 +769,48 @@ async function syRoda(){const sb=SBC,loja=LOJA_ID,T=()=>sb.from('painel');
    if(prim){const doBanco=new Set([...rows,...link].map(r=>r.chave));if([...doBanco].some(k=>k[0]==='p')){
      const sobra=ADM.prods.filter(p=>!doBanco.has('p:'+p.id));if(sobra.length)try{localStorage.setItem('balcao-antes-da-sincronia',JSON.stringify(sobra))}catch(e){}
      ADM.prods=ADM.prods.filter(p=>doBanco.has('p:'+p.id))}}
+   if(toda&&!prim){const tem=new Set(rows.map(r=>r.chave));for(const k in Y.base)if(!tem.has(k))delete Y.base[k]}
    mudou=syRecebe(rows);
-   if(link.length){mudou+=syRecebe(link);link.forEach(l=>delete Y.base[l.chave])}
-   rows.forEach(r=>{if(!mx||Date.parse(r.atualizado)>Date.parse(mx))mx=r.atualizado});Y.cur=mx;Y.ok=1}}
- if(mudou){sySalva();if(S===ADM)syRender()}
+   if(link.length){mudou.push(...syRecebe(link));link.forEach(l=>delete Y.base[l.chave])}
+   rows.forEach(r=>{if(!mx||Date.parse(r.atualizado)>Date.parse(mx))mx=r.atualizado});Y.cur=mx;Y.ok=1;if(toda)syInteira=false}}
+ if(mudou.length){sySalva();if(S===ADM)syRender();const t=syResumo(mudou);if(t)nuvAviso(prim?'Dados da nuvem carregados':'Atualizado de outro aparelho',t+'.')}
  /* envio */
  const m=syTudo(),novos=[],muda=[];
  for(const [k,v] of m){const h=marca(v);if(h!==Y.base[k])(Y.base[k]===undefined?novos:muda).push([{loja_id:loja,chave:k,dados:v,apagado:false},h])}
  for(const k in Y.base)if(Y.base[k]!=='-'&&!m.has(k))muda.push([{loja_id:loja,chave:k,dados:null,apagado:true},'-']);
- let recusa=0;
+ /* pedido do link que já foi apagado aqui: avisa os outros para não trazerem de volta */
+ for(const x of ADM.sbIds||[]){const k='o:'+x;if(!m.has(k)&&Y.base[k]===undefined)novos.push([{loja_id:loja,chave:k,dados:null,apagado:true},'-'])}
+ let recusa=0;const idos=[];
  if(novos.length||muda.length)syMostra('envia');
  const envia=async(L,novo)=>{const {data,error,status}=await T().upsert(L.map(x=>x[0]),{onConflict:'loja_id,chave',ignoreDuplicates:novo}).select('chave');
-  if(!error){const foi=new Set(data.map(d=>d.chave));L.forEach(([r,h])=>{if(foi.has(r.chave))Y.base[r.chave]=h;else{Y.cur='';syDeNovo=true}});sySalva();return true}
+  if(!error){const foi=new Set(data.map(d=>d.chave));L.forEach(([r,h])=>{if(foi.has(r.chave)){Y.base[r.chave]=h;if(h!=='-'||!novo)idos.push(r.chave)}else{Y.cur='';syDeNovo=true}});sySalva();return true}
   if(!(status>=400&&status<500)||status===401||status===403||status===429)return false;
   if(L.length===1){recusa++;return true}
   for(const x of L)if(!await envia([x],novo))return false;return true};
  for(const [L,novo] of [[muda,false],[novos,true]])for(let i=0;i<L.length;i+=200)if(!await envia(L.slice(i,i+200),novo))return false;
- syEm=Date.now();sySalva();syMostra(recusa?'recusa':'ok');
+ syEm=Date.now();sySalva();syMostra(recusa?'recusa':'ok');const env=syResumo(idos);if(env&&!recusa&&!mudou.length)nuvAviso('Salvo na nuvem',env+'.');
  if(ADM.pubHash!==pubSig())pubAgenda();return true}
 const sySalva=()=>{try{localStorage.setItem(KEY,JSON.stringify(ADM))}catch(e){}};
 function syRender(){const a=document.activeElement,id=a?.closest?.('#main')&&a.id,v=a?.value,y=scrollY;render();const n=id&&$(id);if(n){if('value' in n&&n.type!=='checkbox'&&n.type!=='radio')n.value=v;n.focus({preventScroll:true})}if(scrollY!==y)scrollTo(0,y)}
-addEventListener('online',()=>syAgenda(300));addEventListener('focus',()=>syAgenda(300));
+const syVolta=()=>{if(SB_USER&&!LOJA_ID)sbAdmin();else syAgenda(300)};
+addEventListener('online',syVolta);addEventListener('focus',()=>syAgenda(300));
 document.addEventListener('visibilitychange',()=>{if(document.hidden)sync();else syAgenda(300)});
-setInterval(()=>{if(!document.hidden)sync()},30000);
+setInterval(()=>{if(document.hidden)return;if(SB_USER&&!LOJA_ID)return void sbAdmin();sync().then(ok=>ok&&sbPuxaLink())},30000);
+/* Pedidos do link que o aviso na hora não trouxe, e etapa que não chegou ao cliente. */
+async function sbPuxaLink(){const sb=SBC,loja=LOJA_ID;if(!sb||!SB_USER||!loja)return 0;
+ try{const {data,error}=await sb.from('pedidos').select('id,status').eq('loja_id',loja).gte('criado',new Date(Date.now()-2*864e5).toISOString()).limit(1000);if(error||LOJA_ID!==loja)return 0;
+  const tem=new Set(ADM.sbIds||[]),falta=data.filter(r=>!tem.has(r.id)).map(r=>r.id);
+  data.forEach(r=>{const o=tem.has(r.id)&&ADM.orders.find(o=>o.sbId===r.id);if(o&&o.status!==r.status)sbMudou(o)});
+  let k=0;for(let i=0;i<falta.length;i+=100){const {data:rows}=await sb.from('pedidos').select('id,criado,status,dados').in('id',falta.slice(i,i+100)).order('criado',{ascending:true});(rows||[]).forEach(rw=>{if(sbImport(rw))k++})}
+  if(k){save();if(S===ADM)syRender();toast(k===1?'1 pedido novo chegou pelo link':k+' pedidos novos chegaram pelo link')}return k}catch(e){return 0}}
 async function sbAdmin(){const sb=await sbP();if(!sb)return;
  const {data:{session}}=await sb.auth.getSession();SB_USER=session?.user||null;SB_CHK=true;if(!SB_USER){render();return}render();
- let {data:lj}=await sb.from('lojas').select('id,slug').eq('dono',SB_USER.id).maybeSingle();
+ let {data:lj,error:ljE}=await sb.from('lojas').select('id,slug').eq('dono',SB_USER.id).maybeSingle();
+ if(ljE){syMostra('erro');return}
  if(!lj){const r=await sb.from('lojas').insert({slug:SB_CFG.slug,dados:pubEmb()}).select('id,slug').single();if(r.error){toast('Não deu para criar a loja online: '+r.error.message);return}lj=r.data;ADM.pubHash=pubSig();ADM.pubEm=Date.now();save()}
- LOJA_ID=lj.id;await sync();if(!SB_USER)return;
- const desde=new Date(Date.now()-2*864e5).toISOString();
- const {data:rows}=await sb.from('pedidos').select('id,criado,status,dados').eq('loja_id',LOJA_ID).gte('criado',desde).order('criado',{ascending:true});
- let k=0;(rows||[]).forEach(rw=>{if(sbImport(rw))k++});if(k){save();if(S===ADM)render();toast(k===1?'1 pedido novo chegou pelo link':k+' pedidos novos chegaram pelo link')}else if(S===ADM)render();
- if(!sbCanal)sbCanal=sb.channel('pedidos-'+LOJA_ID).on('postgres_changes',{event:'INSERT',schema:'public',table:'pedidos',filter:'loja_id=eq.'+LOJA_ID},pl=>{const o=sbImport(pl.new);if(!o)return;save();if(S===ADM)render();toast(`Novo pedido #${o.n} de ${o.cli} pelo link`);try{navigator.vibrate?.(200)}catch(e){}}).on('postgres_changes',{event:'*',schema:'public',table:'painel',filter:'loja_id=eq.'+LOJA_ID},()=>syAgenda(300)).subscribe(st=>{if(st==='SUBSCRIBED')syAgenda(300)});
+ LOJA_ID=lj.id;await syForca();if(!SB_USER)return;
+ if(S===ADM)render();
+ if(!sbCanal)sbCanal=sb.channel('pedidos-'+LOJA_ID).on('postgres_changes',{event:'INSERT',schema:'public',table:'pedidos',filter:'loja_id=eq.'+LOJA_ID},pl=>{const o=sbImport(pl.new);if(!o)return;save();if(S===ADM)render();toast(`Novo pedido #${o.n} de ${o.cli} pelo link`);try{navigator.vibrate?.(200)}catch(e){}}).on('postgres_changes',{event:'*',schema:'public',table:'painel',filter:'loja_id=eq.'+LOJA_ID},()=>syAgenda(300)).subscribe(st=>{if(st==='SUBSCRIBED'){syAgenda(300);sbPuxaLink()}});
  if(ADM.pubHash!==pubSig())pubAgenda()}
 async function sbPublicar(){const sb=await sbP();if(!sb||!SB_USER||!LOJA_ID)return false;
  /* nunca publica um cardápio antigo deste aparelho: primeiro iguala com o banco */
@@ -808,7 +841,7 @@ function sbLogin(){const sb=SBC;if(!sb)return;
  $('lgF').onsubmit=async e=>{e.preventDefault();$('lgOk').disabled=true;const {error}=await sb.auth.signInWithPassword({email:$('lgE').value.trim(),password:$('lgS').value});$('lgOk').disabled=false;
   if(error){$('lgErr').textContent='Não deu para entrar: confira o e-mail e a senha.';return}$('dlg').close();toast('Pronto! Os pedidos do link vão chegar aqui.');sbAdmin()};
  $('dlg').showModal()}
-async function sbSair(){const sb=SBC;if(!sb)return;await sync();try{await sb.auth.signOut()}catch(e){}SB_USER=null;LOJA_ID=null;SB_CHK=true;if(sbCanal){try{sb.removeChannel(sbCanal)}catch(e){}sbCanal=null}render();toast('Você saiu da conta')}
+async function sbSair(){const sb=SBC;if(!sb)return;await sync();try{await sb.auth.signOut({scope:'local'})}catch(e){}SB_USER=null;LOJA_ID=null;SB_CHK=true;if(sbCanal){try{sb.removeChannel(sbCanal)}catch(e){}sbCanal=null}render();toast('Você saiu da conta')}
 const sbBanner=()=>SB_ON&&S===ADM?(SB_USER?`<div class="sbon"><span><i></i>Recebendo pedidos do link automaticamente. <span class="syTxt">${syTxt()}</span></span><button type="button" class="g" id="sbSair">Sair da conta</button></div>`:`<div class="sbon off"><span>Entre na sua conta para os pedidos do link entrarem sozinhos aqui.</span><button type="button" class="p" id="sbEntrar">Entrar</button></div>`):'';
 let pubAutoOff=false,pubTimer=0,ARTP=null;
 const artP=()=>ARTP||(ARTP=Promise.race([Promise.resolve(window.claude?.use?.('artifact')).then(a=>a||null),new Promise(r=>setTimeout(()=>r(null),15000))]).catch(()=>null).then(a=>{if(!a)ARTP=null;return a}));
@@ -1663,6 +1696,7 @@ const TOUR=[
  {v:'inicio',sel:'#nav',t:'O menu da loja',x:'Início mostra o resumo do dia. Depois vêm Pedidos, Balcão, Mesas, Cardápio, Relatórios e Minha loja.'},
  {v:'inicio',sel:'.kpis4',t:'Início',x:'Tudo o que você faz no dia a dia, num toque. O cliente não vê esta tela: ele usa o link do cliente.'},
  {v:'inicio',sel:'#abertoBtn',t:'Abrir e fechar a loja',x:'Toque aqui para parar ou voltar a receber pedidos.'},
+ {v:'inicio',sel:'#nuvem',t:'Salvo na nuvem',x:'A nuvem verde mostra que está tudo salvo. Toque nela para sincronizar na hora com os outros aparelhos.'},
  {v:'balcao',sel:'.pgrid',t:'Balcão',x:'O atendente anota aqui quem pede pessoalmente ou por telefone: retirada no balcão ou delivery.'},
  {v:'pedidos',sel:'.board',t:'O painel de pedidos',x:'Os pedidos andam pelas colunas: Novos, Em preparo, A caminho e Concluídos.'},
  {v:'pedidos',sel:'.ord .acts',t:'Um toque por etapa',x:'Aceitar, Saiu para entrega, Entregue. Cada toque avisa o cliente no WhatsApp.'},
@@ -1679,7 +1713,7 @@ function vComo(){
  <div class="flow"><span>Cliente pede no cardápio</span><b>→</b><span>Você aceita no painel</span><b>→</b><span>Robô avisa no WhatsApp</span><b>→</b><span>Entrega</span><b>→</b><span>Venda no relatório</span></div>
  <div class="steps">${GUIA.filter(g=>g.v!=='mesas'||usaMesa()).map((g,i)=>`<article class="step"><h3><span>${i+1}</span>${g.t}</h3><p>${g.d}</p><ol>${g.p.map(x=>`<li>${x}</li>`).join('')}</ol><div class="dica"><strong>Dica:</strong> ${g.dica}</div><button type="button" class="g" data-ir="${g.v}">Abrir esta parte</button></article>`).join('')}</div>
  <h3 style="font-size:24px;margin:26px 0 10px">Perguntas comuns</h3>
- <div class="grid">${[['Qual link mando para o cliente?','Em Cardápio e ajustes fica o Link do cliente: ele mostra só o cardápio e a sacola, e o pedido chega no WhatsApp da loja. O link da loja (este) tem tudo e não deve ir para clientes. Quando o pedido chegar no WhatsApp, use Colar pedido do WhatsApp na aba Pedidos.'],['Errei um item do pedido. Como corrijo?','Na aba Pedidos, toque em Ajustar no pedido: mude quantidades, tire ou ponha itens, mude a taxa e o desconto, ou exclua o pedido.'],['Como mudo o ramo ou passo a vender combos?','Em Cardápio e ajustes, toque em Refazer cadastro da loja, ou crie combos com o botão Novo combo sem perder nada.'],['Onde ficam meus dados?','Só neste navegador, neste aparelho. Se limpar os dados do navegador, eles somem.'],['Os pedidos de exemplo atrapalham?','Apague em Cardápio e ajustes → Apagar pedidos e conversas. Dá para desfazer logo em seguida.'],['O WhatsApp manda mensagem de verdade?','Ainda não: é uma simulação para testar o atendimento. Mandar de verdade exige ligar uma conta do WhatsApp Business.'],['Apaguei algo sem querer','Logo depois de apagar aparece o botão Desfazer embaixo da tela.']].map(q=>`<details class="card"><summary><strong>${q[0]}</strong></summary><p>${q[1]}</p></details>`).join('')}</div>`;
+ <div class="grid">${[['Qual link mando para o cliente?','Em Cardápio e ajustes fica o Link do cliente: ele mostra só o cardápio e a sacola, e o pedido chega no WhatsApp da loja. O link da loja (este) tem tudo e não deve ir para clientes. Quando o pedido chegar no WhatsApp, use Colar pedido do WhatsApp na aba Pedidos.'],['Errei um item do pedido. Como corrijo?','Na aba Pedidos, toque em Ajustar no pedido: mude quantidades, tire ou ponha itens, mude a taxa e o desconto, ou exclua o pedido.'],['Como mudo o ramo ou passo a vender combos?','Em Cardápio e ajustes, toque em Refazer cadastro da loja, ou crie combos com o botão Novo combo sem perder nada.'],['Onde ficam meus dados?','Na nuvem, no banco de dados da loja. Entre com o mesmo login em outro aparelho e tudo aparece lá. A nuvem no topo mostra se está salvo; clique nela para sincronizar na hora.'],['Os pedidos de exemplo atrapalham?','Apague em Cardápio e ajustes → Apagar pedidos e conversas. Dá para desfazer logo em seguida.'],['O WhatsApp manda mensagem de verdade?','Ainda não: é uma simulação para testar o atendimento. Mandar de verdade exige ligar uma conta do WhatsApp Business.'],['Apaguei algo sem querer','Logo depois de apagar aparece o botão Desfazer embaixo da tela.']].map(q=>`<details class="card"><summary><strong>${q[0]}</strong></summary><p>${q[1]}</p></details>`).join('')}</div>`;
 }
 let tI=-1;
 function tourShow(){
@@ -1711,7 +1745,7 @@ addEventListener('resize',()=>{if(tI>=0)tourShow()});
 /* ---------- render e eventos ---------- */
 const TIT={inicio:'Início',pedidos:'Pedidos',balcao:'Balcão',mesas:'Mesas',editar:'Cardápio',cardapio:'Cardápio',relatorios:'Relatórios',gastos:'Gastos',loja:'Minha loja',whatsapp:'WhatsApp','como-usar':'Ajuda'};
 const VIEWS={inicio:vInicio,loja:vLoja,cardapio:vCardapio,balcao:vBalcao,pedidos:vPedidos,whatsapp:vWhats,mesas:vMesas,relatorios:vRel,gastos:vGastos,editar:vEditar,'como-usar':vComo};
-function render(){
+function render(){nuvem();
  gate();
  $('main').innerHTML=VIEWS[view]();
  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===view||a.dataset.also===view||(view==='cardapio'&&a.dataset.v==='editar')));
