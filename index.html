@@ -559,6 +559,8 @@ body.cli .top h1{font-weight:900;letter-spacing:-.03em}body.cli .top small{color
 .trk li[aria-current] i{box-shadow:0 0 0 4px var(--red2)}
 .locok{background:var(--okSoft);border-color:#bfe0c9;color:var(--ok);border-radius:14px}
 .catacc>summary,.cathd input{font-family:Archivo,Inter,sans-serif}
+.pico{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--sec);font-size:22px;font-style:normal;flex:none}.payo.on .pico{background:#fff}
+.ord .note svg{vertical-align:-2px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1029,6 +1031,11 @@ const sub=o=>o.itens.reduce((s,i)=>s+i.preco*i.q,0);
 const total=o=>Math.max(0,sub(o)+o.taxa-o.desc);
 const STATUS={novo:'Novo',preparo:'Em preparo',saiu:'Saiu para entrega',pronto:'Pronto para retirar',concluido:'Concluído',cancelado:'Cancelado'};
 const tipoTxt={entrega:'Entrega',retirada:'Retirada',mesa:'Mesa',balcao:'Balcão'};
+// só aparência: ícones de pagamento e de tipo de pedido
+const PIXSVG='<svg viewBox="0 0 32 32" width="1em" height="1em" aria-hidden="true"><path d="M16 4.5 27.5 16 16 27.5 4.5 16Z" fill="none" stroke="#32bcad" stroke-width="4.5" stroke-linejoin="round"/><path d="M10 16h12" stroke="#32bcad" stroke-width="3" stroke-linecap="round"/></svg>';
+const pgEmo=p=>{const x=(p||'').toLowerCase();return x.startsWith('pix')?'💠':x.startsWith('cart')?'💳':x.startsWith('dinh')?'💵':x.startsWith('pagar')?'🕒':''};
+const pgIco=p=>(p||'').toLowerCase().startsWith('pix')?PIXSVG:`<span aria-hidden="true">${pgEmo(p)}</span>`;
+const tipoEmo={entrega:'🛵',retirada:'🛍️',mesa:'🍽️',balcao:'🏪'};
 
 const botSay=(tel,x)=>{(S.chats[tel]=S.chats[tel]||[]).push({t:Date.now(),x})};
 const msgStatus=o=>({novo:`Recebemos seu pedido #${o.n}! Total ${brl(total(o))}. Avisaremos aqui cada passo.`,preparo:`Seu pedido #${o.n} foi aceito e está sendo preparado. Previsão: ${S.loja.tempo}.`,saiu:`Seu pedido #${o.n} saiu para entrega. Chega em poucos minutos.`,pronto:`Seu pedido #${o.n} está pronto para retirar no balcão.`,concluido:`Pedido #${o.n} entregue. Obrigado pela preferência! Como foi? Responda com uma nota de 1 a 5.`,cancelado:`Seu pedido #${o.n} foi cancelado. Se tiver dúvida, responda "atendente".`})[o.status]||'';
@@ -1188,14 +1195,14 @@ function abrirSacola(){
  const html=()=>{const {o,cupMsg}=draw();const falta=S.loja.minimo-sub(o);
   return `<div class="mb"><h2>Sua sacola</h2>
   ${cart.map((i,k)=>`<div class="li"><div><b>${i.q}× ${esc(i.nome)}</b>${xt(i).length?`<div class="note">${xt(i).map(esc).join(' · ')}</div>`:''}${i.obs?`<div class="note">Obs.: ${esc(i.obs)}</div>`:''}</div><div style="text-align:right">${brl(i.preco*i.q)}<br><button type="button" class="g" data-rm="${k}" style="min-height:36px;padding:4px 10px">Tirar</button></div></div>`).join('')}
-  <div class="seg">${tipos.map(t=>`<button type="button" data-tipo="${t}" class="${f.tipo===t?'on':''}">${tipoTxt[t]}</button>`).join('')}</div>
+  <div class="seg">${tipos.map(t=>`<button type="button" data-tipo="${t}" class="${f.tipo===t?'on':''}"><span aria-hidden="true">${tipoEmo[t]}</span> ${tipoTxt[t]}</button>`).join('')}</div>
   <label>Seu nome<input id="cNome" autocomplete="name" value="${esc(f.nome||'')}"></label>
   <label>Seu WhatsApp${f.tipo==='entrega'?'':' (opcional)'}<input id="cTel" inputmode="tel" autocomplete="tel" placeholder="11 90000-0000" value="${esc(f.tel||'')}"></label>
   ${f.tipo==='entrega'?`<label>Endereço<input id="cEnd" autocomplete="street-address" value="${esc(f.end||'')}"></label>
   <label>Bairro<select id="cBairro">${S.bairros.map(b=>`<option ${b[0]===f.bairro?'selected':''}>${esc(b[0])}</option>`).join('')}</select></label>
   <label>Ponto de referência (opcional)<input id="cRef" maxlength="120" placeholder="Ex.: perto da padaria, portão azul" value="${esc(f.ref||'')}"></label>
   ${f.loc?`<div class="locok"><span>📍 Localização incluída no pedido</span><a href="${esc(mapaUrl(f.loc))}" target="_blank" rel="noopener">Ver no mapa</a><button type="button" class="g" id="cLocX">Tirar</button></div>`:`<button type="button" class="g" id="cLoc">📍 Enviar minha localização</button>`}<div class="note" id="cLocMsg"></div>`:''}
-  <fieldset class="pays"><legend>Como você vai pagar?</legend>${[['Pix','Rápido e prático'],['Cartão','Crédito ou débito na entrega'],['Dinheiro','Pode pedir troco']].map(([p,d])=>`<label class="payo${p===f.pag?' on':''}"><input type="radio" name="cPag" value="${p}" ${p===f.pag?'checked':''}><span><b>${p}</b><small>${d}</small></span></label>`).join('')}</fieldset>
+  <fieldset class="pays"><legend>Como você vai pagar?</legend>${[['Pix','Rápido e prático'],['Cartão','Crédito ou débito na entrega'],['Dinheiro','Pode pedir troco']].map(([p,d])=>`<label class="payo${p===f.pag?' on':''}"><input type="radio" name="cPag" value="${p}" ${p===f.pag?'checked':''}><i class="pico">${pgIco(p)}</i><span><b>${p}</b><small>${d}</small></span></label>`).join('')}</fieldset>
   ${f.pag==='Dinheiro'?`<label>Troco para quanto?<input id="cTroco" inputmode="decimal" value="${esc(f.troco||'')}"></label>`:''}
   <label>Cupom<input id="cCupom" value="${esc(f.cupom)}" placeholder="Ex.: BEMVINDO"></label>${cupMsg?`<div class="note">${esc(cupMsg)}</div>`:''}
   ${!cart.some(i=>S.prods.find(p=>p.id===i.pid)?.cat==='Bebidas')&&S.prods.some(p=>p.cat==='Bebidas'&&p.on)?'<button type="button" class="y" data-bebsug="1">Que tal uma bebida? Ver bebidas</button>':''}
@@ -1261,9 +1268,9 @@ function cardOrd(o){
  const nx={novo:[['preparo','Aceitar','p']],preparo:[[o.tipo==='entrega'?'saiu':'pronto',o.tipo==='entrega'?'Saiu para entrega':'Pronto','p']],saiu:[['concluido','Entregue','y']],pronto:[['concluido',o.tipo==='mesa'?'Servido':'Retirado','y']]}[o.status]||[];
  const ativo=['novo','preparo'].includes(o.status),cor=ativo&&min>=15?'r':ativo&&min>=10?'a':'';
  return `<article class="ord ${late?'late':''} ${o.novo?'new':''} ${o.status==='cancelado'?'canc':''} ${pedFoco===o.id?'foco':''}" id="ord-${o.id}"><div class="hd"><span>#${o.n} ${esc(o.cli)}</span><span>${brl(total(o))}</span></div>
- <div class="ordm"><span class="tag ${o.tipo==='entrega'?'y':''}">${tipoTxt[o.tipo]}${o.mesa?' '+o.mesa:''}</span><span class="tempo ${cor}" title="Chegou às ${hm(o.t)}">${['concluido','cancelado'].includes(o.status)?`${STATUS[o.status]} · ${dayKey(o.t)===dayKey(Date.now())?'hoje':ddmm(o.t)} ${hm(o.t)}`:`⏱ ${min<60?min+' min':Math.floor(min/60)+' h'}${late?' · atrasado':''}`}</span></div>
+ <div class="ordm"><span class="tag ${o.tipo==='entrega'?'y':''}"><span aria-hidden="true">${tipoEmo[o.tipo]||''}</span> ${tipoTxt[o.tipo]}${o.mesa?' '+o.mesa:''}</span><span class="tempo ${cor}" title="Chegou às ${hm(o.t)}">${['concluido','cancelado'].includes(o.status)?`${STATUS[o.status]} · ${dayKey(o.t)===dayKey(Date.now())?'hoje':ddmm(o.t)} ${hm(o.t)}`:`⏱ ${min<60?min+' min':Math.floor(min/60)+' h'}${late?' · atrasado':''}`}</span></div>
  <div>${o.itens.map(i=>`<b>${i.q}× ${esc(i.nome)}</b>${incl(i).length?`<ul class="inc">${incl(i).map(([n,x])=>`<li>${n*i.q} ${esc(x)}</li>`).join('')}</ul>`:''}${xt(i).slice(incl(i).length?1:0).length?` <span class="note">${xt(i).slice(incl(i).length?1:0).map(esc).join(' · ')}</span>`:''}`).join('<br>')}</div>${o.itens.filter(i=>i.obs).map(i=>`<div class="obsx">“${esc(i.obs)}”${o.itens.length>1?` <small>(${esc(i.nome)})</small>`:''}</div>`).join('')}${o.obs?`<div class="obsx">“${esc(o.obs)}”</div>`:''}
- ${o.end?`<div class="note">${esc(o.end)} – ${esc(o.bairro)}</div>`:''}${locHtml(o)}${o.conf?`<div class="obsx confv">⚠ ${esc(o.conf)}</div>`:''}<div class="note">${esc(o.pag)}${o.cupom?' · cupom '+esc(o.cupom):''}</div>
+ ${o.end?`<div class="note">${esc(o.end)} – ${esc(o.bairro)}</div>`:''}${locHtml(o)}${o.conf?`<div class="obsx confv">⚠ ${esc(o.conf)}</div>`:''}<div class="note">${o.pag?pgIco(o.pag)+' ':''}${esc(o.pag)}${o.cupom?' · cupom '+esc(o.cupom):''}</div>
  <div class="acts">${nx.map(a=>`<button type="button" class="${a[2]}" data-st="${a[0]}" data-o="${o.id}">${a[1]}</button>`).join('')}<button type="button" class="g" data-aj-o="${o.id}">Ajustar</button><button type="button" class="g" data-copy="${o.id}">Copiar comanda</button>${waCli(o)?`<a class="btn wa" href="${esc(waCli(o))}" target="_blank" rel="noopener">💬 Avisar no WhatsApp</a>`:''}${['novo','preparo'].includes(o.status)?`<button type="button" class="g" data-st="cancelado" data-o="${o.id}">Cancelar</button>`:''}${o.status==='cancelado'?`<button type="button" class="g" data-st="novo" data-o="${o.id}">Reabrir pedido</button><button type="button" class="g del" data-del-o="${o.id}">Excluir pedido</button>`:''}</div></article>`;
 }
 function resumoDia(dia=Date.now(),rot='hoje'){const hoje=dayKey(dia),hj=S.orders.filter(o=>dayKey(o.t)===hoje&&o.status!=='cancelado'),fat=hj.reduce((a,o)=>a+total(o),0);
@@ -1330,7 +1337,7 @@ function vBalcao(){
    <div class="qty"><button type="button" data-pq="${k}" data-d="-1" aria-label="Menos ${esc(i.nome)}">−</button><span>${i.q}</span><button type="button" data-pq="${k}" data-d="1" aria-label="Mais ${esc(i.nome)}">+</button></div></div>`).join('')||'<div class="empty">Toque nos produtos para anotar.</div>'}
   ${P.tipo!=='mesa'?`<label>Data do pedido<input id="pdvData" type="date" max="${hojeISO()}" value="${esc(P.data&&P.data<hojeISO()?P.data:hojeISO())}"></label>${P.data&&P.data<hojeISO()?`<div class="pdvdt">Lançando venda do dia ${ddmmaa(isoT(P.data))}. Ela entra direto como concluída no relatório. <button type="button" class="g" id="pdvHoje" style="min-height:40px;padding:4px 12px">Voltar para hoje</button></div>`:''}`:''}
   <label>Observação do pedido<input id="pdvObs" value="${esc(P.obs)}" placeholder="Ex.: X-Tudo sem cebola"></label>
-  ${P.tipo!=='mesa'?`<label>Pagamento<select id="pdvPag">${PG.map(x=>`<option ${x===P.pag?'selected':''}>${x}</option>`).join('')}</select></label>`:''}
+  ${P.tipo!=='mesa'?`<label>Pagamento<select id="pdvPag">${PG.map(x=>`<option value="${x}" ${x===P.pag?'selected':''}>${pgEmo(x)} ${x}</option>`).join('')}</select></label>`:''}
   ${P.tipo==='entrega'?`<div class="note" style="display:flex;justify-content:space-between"><span>Taxa de entrega</span><span>${brl(pdvTaxa())}</span></div>`:''}
   <div class="big-tot"><span style="font-size:18px">Total</span><span>${brl(tot+(P.tipo==='entrega'?pdvTaxa():0))}</span></div>
   <div class="note" id="pdvErr"></div>
