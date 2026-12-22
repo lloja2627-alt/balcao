@@ -687,19 +687,19 @@ const ICON={
  prato:'<svg viewBox="0 0 84 84"><ellipse cx="42" cy="50" rx="34" ry="20" fill="#fff" stroke="#e5d8d2" stroke-width="2"/><ellipse cx="42" cy="48" rx="24" ry="13" fill="#f6e7c4"/><ellipse cx="34" cy="46" rx="10" ry="6" fill="#8c4a26"/><circle cx="50" cy="44" r="5" fill="#5fae3e"/><circle cx="52" cy="52" r="4" fill="#d93a22"/></svg>'
 };
 
-const GN='Guaraná natural';
+const GN='Ativ Plus';
 function parseInc(t){return String(t||'').split(/[|\n+;]/).map(x=>x.trim()).filter(Boolean).map(x=>{const m=x.match(/^(\d+)\s*(?:x|×)?\s+(.+)$/i);return m?[+m[1],m[2].trim()]:[1,x]})}
 const incl=i=>i.inc||S.prods.find(p=>p.id===i.pid)?.inclui||[];
 const incStr=(l,q=1)=>l.map(([n,x])=>(n*q)+' '+x).join(', ');
 /* o que vem no item aparece uma vez só: a descrição ou, sem ela, a lista do que vem junto */
 const descDe=p=>p.desc||incStr(p.inclui||[]);
 const QUERO=[
- ['Lanches','X-Burguer','Acompanha guaraná natural grátis',11,'lanche','1 Guaraná natural (grátis)'],
- ['Lanches','Xegburguer','Acompanha guaraná natural grátis',13,'lanche','1 Guaraná natural (grátis)'],
- ['Lanches','Duplo Cheddar','Acompanha guaraná natural grátis',16,'lanche','1 Guaraná natural (grátis)'],
- ['Lanches','X-Tudo','Acompanha guaraná natural grátis',17,'lanche','1 Guaraná natural (grátis)'],
- ['Lanches','Irresistível','Acompanha guaraná natural grátis',17,'lanche','1 Guaraná natural (grátis)'],
- ['Lanches','Hot dog prensado de salsicha','Acompanha guaraná natural grátis',15,'lanche','1 Guaraná natural (grátis)'],
+ ['Lanches','X-Burguer','Acompanha Ativ Plus grátis',11,'lanche','1 Ativ Plus (grátis)'],
+ ['Lanches','Xegburguer','Acompanha Ativ Plus grátis',13,'lanche','1 Ativ Plus (grátis)'],
+ ['Lanches','Duplo Cheddar','Acompanha Ativ Plus grátis',16,'lanche','1 Ativ Plus (grátis)'],
+ ['Lanches','X-Tudo','Acompanha Ativ Plus grátis',17,'lanche','1 Ativ Plus (grátis)'],
+ ['Lanches','Irresistível','Acompanha Ativ Plus grátis',17,'lanche','1 Ativ Plus (grátis)'],
+ ['Lanches','Hot dog prensado de salsicha','Acompanha Ativ Plus grátis',15,'lanche','1 Ativ Plus (grátis)'],
  ['Lanches','Quero Burguer','Pão, hambúrguer, maionese temperada, ketchup, alface, tomate, cebola e queijo cheddar',10,'lanche'],
  ['Lanches','Duplo Burguer','Pão, 2 hambúrgueres, 2 cheddar, maionese temperada, ketchup, alface, tomate e cebola roxa',13,'lanche'],
  ['Porções e batata frita','Batata frita (P)','',15,'batata'],
@@ -715,19 +715,19 @@ const QUERO=[
  ['Porções e batata frita','Anel de cebola (15 unidades)','',23,'batata'],
  ['Porções e batata frita','Nuggets (8 unidades)','',14,'batata'],
  ['Porções e batata frita','Nuggets (15 unidades)','',22,'batata'],
- ['Combos','Combo do dia','Quero Burguer + batata frita + guaraná natural',15,'combo','1 Quero Burguer|1 Batata frita|1 Guaraná natural'],
- ['Combos','Trio X-Burguer','X-Burguer + batata frita + guaraná natural',16,'combo','1 X-Burguer|1 Batata frita|1 Guaraná natural'],
- ['Combos','Trio Xegburguer','Xegburguer + batata frita + guaraná natural',17,'combo','1 Xegburguer|1 Batata frita|1 Guaraná natural'],
- ['Combos','Trio Duplo Cheddar','Duplo Cheddar + batata frita + guaraná natural',20,'combo','1 Duplo Cheddar|1 Batata frita|1 Guaraná natural'],
- ['Combos','Trio X-Tudo','X-Tudo + batata frita + guaraná natural',23,'combo','1 X-Tudo|1 Batata frita|1 Guaraná natural'],
- ['Combos','Super Combo','Burger + batata frita + guaraná natural',26,'combo','1 Burger|1 Batata frita|1 Guaraná natural'],
- ['Combos','Combo Kids','Sanduíche + batata frita + 4 nuggets + guaraná natural',17,'combo','1 Sanduíche|1 Batata frita|4 Nuggets|1 Guaraná natural'],
- ['Combos','Combo Kids com queijo','Sanduíche com queijo + batata frita + 4 nuggets + guaraná natural',21,'combo','1 Sanduíche com queijo|1 Batata frita|4 Nuggets|1 Guaraná natural'],
+ ['Combos','Combo do dia','Quero Burguer + batata frita + Ativ Plus',15,'combo','1 Quero Burguer|1 Batata frita|1 Ativ Plus'],
+ ['Combos','Trio X-Burguer','X-Burguer + batata frita + Ativ Plus',16,'combo','1 X-Burguer|1 Batata frita|1 Ativ Plus'],
+ ['Combos','Trio Xegburguer','Xegburguer + batata frita + Ativ Plus',17,'combo','1 Xegburguer|1 Batata frita|1 Ativ Plus'],
+ ['Combos','Trio Duplo Cheddar','Duplo Cheddar + batata frita + Ativ Plus',20,'combo','1 Duplo Cheddar|1 Batata frita|1 Ativ Plus'],
+ ['Combos','Trio X-Tudo','X-Tudo + batata frita + Ativ Plus',23,'combo','1 X-Tudo|1 Batata frita|1 Ativ Plus'],
+ ['Combos','Super Combo','Burger + batata frita + Ativ Plus',26,'combo','1 Burger|1 Batata frita|1 Ativ Plus'],
+ ['Combos','Combo Kids','Sanduíche + batata frita + 4 nuggets + Ativ Plus',17,'combo','1 Sanduíche|1 Batata frita|4 Nuggets|1 Ativ Plus'],
+ ['Combos','Combo Kids com queijo','Sanduíche com queijo + batata frita + 4 nuggets + Ativ Plus',21,'combo','1 Sanduíche com queijo|1 Batata frita|4 Nuggets|1 Ativ Plus'],
  ['Combos','Dupla Deliciosa','1 X-Tudo + 1 hot dog prensado',30,'combo','1 X-Tudo|1 Hot dog prensado'],
- ['Combos','Combo Casal','2 sanduíches + 2 batatas fritas + 2 guaranás naturais',45,'combo','2 Sanduíches|2 Batatas fritas|2 Guaranás naturais'],
- ['Combos','Combo Família X-Burguer','3 X-Burguer + batata turbinada + 3 guaranás naturais',50,'combo','3 X-Burguer|1 Batata turbinada|3 Guaranás naturais'],
- ['Combos','Combo Família Xegburguer','3 Xegburguer + batata turbinada + 3 guaranás naturais',58,'combo','3 Xegburguer|1 Batata turbinada|3 Guaranás naturais'],
- ['Combos','Combo Galera','4 Xegburguer + batata turbinada + 4 guaranás naturais',75,'combo','4 Xegburguer|1 Batata turbinada|4 Guaranás naturais']
+ ['Combos','Combo Casal','2 sanduíches + 2 batatas fritas + 2 Ativ Plus',45,'combo','2 Sanduíches|2 Batatas fritas|2 Ativ Plus'],
+ ['Combos','Combo Família X-Burguer','3 X-Burguer + batata turbinada + 3 Ativ Plus',50,'combo','3 X-Burguer|1 Batata turbinada|3 Ativ Plus'],
+ ['Combos','Combo Família Xegburguer','3 Xegburguer + batata turbinada + 3 Ativ Plus',58,'combo','3 Xegburguer|1 Batata turbinada|3 Ativ Plus'],
+ ['Combos','Combo Galera','4 Xegburguer + batata turbinada + 4 Ativ Plus',75,'combo','4 Xegburguer|1 Batata turbinada|4 Ativ Plus']
 ];
 /* adicionais da loja: uma lista só, vale para todos os produtos das categorias marcadas.
    Preços de exemplo pesquisados em lanchonetes (dez/2026). Começam desligados: o dono confere o preço e liga. */
@@ -764,8 +764,11 @@ const adSemente=A=>{if(!A||A.adBase4||!Array.isArray(A.adics))return;const cs=(A
  A.adBase4=1};
 /* dez/2026: Raniere pediu as bebidas principais já disponíveis e os textos sem repetição. Roda uma vez, depois de ler o banco:
    acerta nomes que ele não mudou (o pedido mostra só o nome, então o tamanho vai nele) e põe só as bebidas que faltam. */
-const NOMEPAD=[['Coca Cola',/^2 ?lt?$/,'Coca-Cola 2 L'],['Coca Lata',/^350 ?ml$/,'Coca-Cola lata 350 ml'],['Guaraná Kuat',/^2 ?lt?$/,'Guaraná Kuat 2 L'],['Guaraná natural',0,'Guaraná natural Ativ Plus'],['Combo Kids (R$ 17)',0,'Combo Kids'],['Combo Kids (R$ 21)',0,'Combo Kids com queijo'],['Petisco gorjão de frango',0,'Petisco gurjão de frango']];
+const NOMEPAD=[['Coca Cola',/^2 ?lt?$/,'Coca-Cola 2 L'],['Coca Lata',/^350 ?ml$/,'Coca-Cola lata 350 ml'],['Guaraná Kuat',/^2 ?lt?$/,'Guaraná Kuat 2 L'],['Combo Kids (R$ 17)',0,'Combo Kids'],['Combo Kids (R$ 21)',0,'Combo Kids com queijo'],['Petisco gorjão de frango',0,'Petisco gurjão de frango']];
 const BEBPAD=[['coca-2l','Coca-Cola 2 L',16,/coca.*2 ?l/],['coca-600','Coca-Cola 600 ml',9,/coca.*600/],['antarctica-2l','Guaraná Antarctica 2 L',13,/antar.*2 ?l/],['antarctica-600','Guaraná Antarctica 600 ml',8,/antar.*600/],['guaravita','Guaravita 290 ml',4,/guaravita/],['agua','Água mineral 500 ml',4,/\bagua\b/]];
+/* dez/2026: Raniere pediu "Ativ Plus" no lugar de "guaraná natural" em todo o cardápio. Troca uma vez só, no nome, na descrição e no que vem junto. */
+const ativPlus=A=>{if(!A||A.ativPlus)return false;A.ativPlus=1;const t=x=>String(x||'').replace(/guaran[áa]s? natura(?:is|l)(?: ativ plus)?/gi,'Ativ Plus');
+ A.prods.forEach(p=>{p.nome=t(p.nome);p.desc=t(p.desc);if(p.inclui)p.inclui=p.inclui.map(([n,x])=>[n,t(x)])});return true};
 const bebSemente=A=>{if(!A||A.bebBase)return false;A.bebBase=1;if(A.loja.ramo&&A.loja.ramo!=='hamburgueria')return true;
  for(const [de,tam,para] of NOMEPAD){const p=A.prods.find(p=>norm(p.nome)===norm(de)&&(!tam||tam.test(norm(p.desc))));if(p){p.nome=para;if(tam)p.desc=''}}
  for(const [id,nome,preco,re] of BEBPAD)if(!A.prods.some(p=>re.test(norm(p.nome+' '+(p.desc||'')))))A.prods.push({id:'beb-'+id,cat:'Bebidas',nome,desc:'',preco,ic:'bebida',on:true,ad:[],tipo:'produto',grupos:[],inclui:[]});
@@ -983,7 +986,7 @@ async function syRoda(){const sb=SBC,loja=LOJA_ID,T=()=>sb.from('painel');
    mudou=syRecebe(rows);
    if(link.length){mudou.push(...syRecebe(link));link.forEach(l=>delete Y.base[l.chave])}
    rows.forEach(r=>{if(!mx||Date.parse(r.atualizado)>Date.parse(mx))mx=r.atualizado});Y.cur=mx;Y.ok=1;if(toda)syInteira=false;
-   if(bebSemente(ADM)){sySalva();if(S===ADM&&!mudou.length)syRender()}}}
+   if([bebSemente(ADM),ativPlus(ADM)].some(Boolean)){sySalva();if(S===ADM&&!mudou.length)syRender()}}}
  if(mudou.length){sySalva();if(S===ADM)syRender();const t=syResumo(mudou);if(t)nuvAviso(prim?'Dados da nuvem carregados':'Atualizado de outro aparelho',t+'.')}
  /* envio */
  const m=syTudo(),novos=[],muda=[];
@@ -1919,7 +1922,7 @@ function vInicio(){
  <div class="rec">${rec.length?rec.map(o=>`<a href="#pedidos" data-foco="${o.id}"><span class="rn">#${o.n}</span><span class="rc">${esc(o.cli||'Cliente')}${o.mesa?' · '+esc(o.mesa):''}</span><span class="rt">${brl(total(o))}</span><span class="rm">${tipoTxt[o.tipo]||'Balcão'} · ${hm(o.t)}</span><span class="stp ${o.status}">${STN[o.status]||o.status}</span></a>`).join(''):'<div class="recVz">Nenhum pedido ainda. Quando chegar, ele aparece aqui.</div>'}</div>
 `;
 }
-const SUGB=[['Refrigerante lata','350 ml'],['Refrigerante','600 ml'],['Refrigerante','2 L'],['Guaraná natural','290 ml'],['Suco natural','500 ml'],['Água mineral','500 ml'],['Água com gás','500 ml'],['Cerveja lata','350 ml']];
+const SUGB=[['Refrigerante lata','350 ml'],['Refrigerante','600 ml'],['Refrigerante','2 L'],['Ativ Plus','290 ml'],['Suco natural','500 ml'],['Água mineral','500 ml'],['Água com gás','500 ml'],['Cerveja lata','350 ml']];
 const SUGC=['Lanches','Porções','Bebidas','Sobremesas','Combos','Pastéis','Açaí','Pizzas'];
 function formCat(c,ci){const beb=c==='Bebidas',cmb=c==='Combos';
  return `<div class="grid" style="gap:8px;background:var(--red2);border-radius:12px;padding:12px" data-qbox="${ci}"><strong>Cadastrar em ${esc(c)}</strong>
@@ -1950,7 +1953,7 @@ function editarProd(id,tipo,cat){
    ${nomes.length?`<div class="tools">${nomes.slice(0,12).map(n=>`<button type="button" class="g" data-gadd="${gi}" data-nm="${esc(n)}" style="min-height:36px;padding:4px 10px;font-size:14px">+ ${esc(n)}</button>`).join('')}</div>`:''}</div>`).join('')}
   <button type="button" class="g" id="gNova">+ Outra escolha (ex.: acompanhamento)</button>
   ${(()=>{const soma=p.grupos.reduce((s,g)=>{const v=g.ops.map(o=>S.prods.find(x=>x.nome===o)?.preco).filter(Boolean);return s+(v.length?Math.min(...v):0)},0);return soma&&p.preco?`<p class="note">Separado, sairia a partir de ${brl(soma)}. ${soma>p.preco?'O cliente economiza '+brl(soma-p.preco)+'.':''}</p>`:''})()}</div>`:''}
- ${p.tipo==='combo'||p.inclui?.length?`<label>O que vem ${p.tipo==='combo'?'no combo':'junto'} (um por linha, com a quantidade). Aparece no pedido da cozinha.<textarea id="pInc" rows="4" placeholder="1 X-Burguer&#10;1 Batata frita&#10;1 Guaraná natural">${esc((p.inclui||[]).map(x=>x[0]+' '+x[1]).join('\n'))}</textarea></label>`:''}
+ ${p.tipo==='combo'||p.inclui?.length?`<label>O que vem ${p.tipo==='combo'?'no combo':'junto'} (um por linha, com a quantidade). Aparece no pedido da cozinha.<textarea id="pInc" rows="4" placeholder="1 X-Burguer&#10;1 Batata frita&#10;1 Ativ Plus">${esc((p.inclui||[]).map(x=>x[0]+' '+x[1]).join('\n'))}</textarea></label>`:''}
  <div><strong>Ilustração (quando não tem foto)</strong><div class="ilupick" role="radiogroup">${[['','Automática'],...ILU].map(([k,t])=>`<button type="button" data-ilu="${k}" class="${(p.ilu||'')===k?'on':''}" aria-pressed="${(p.ilu||'')===k}" title="${t}" aria-label="${t}">${k?`<img src="${IMG[k]}" alt="">`:`<span style="font-size:12px">Automática</span>`}</button>`).join('')}</div></div>
  ${(()=>{const g=(S.adics||[]).filter(a=>a.on&&(a.cats||[]).includes(p.cat));return g.length?`<div><label class="opt"><input type="checkbox" id="pComAd" ${p.semAd?'':'checked'}> Oferecer os adicionais da loja</label><span class="note">${g.map(a=>esc(a.nome)).join(', ')}. Para mudar a lista, use Adicionais, no Cardápio.</span></div>`:''})()}
  <label>Adicionais só deste produto (um por linha: nome = preço)<textarea id="pAd" rows="3" placeholder="Bacon = 5">${esc(p.ad.map(a=>a[0]+' = '+a[1]).join('\n'))}</textarea></label>
