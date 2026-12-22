@@ -620,6 +620,14 @@ body:not(.cli) .chips button.on{background:var(--ink);color:#fffdf9;border-color
 .pact button[data-del]{color:var(--redInk)}
 .pact button[data-foto],.pact button[data-ed],.pact button[data-del]{min-width:104px;justify-content:center}
 @media(max-width:640px){.pact button[data-foto],.pact button[data-ed],.pact button[data-del]{min-width:0;flex:1}}
+/* atendentes */
+.lojac[hidden]{display:none!important}#abertoBtn:disabled{opacity:1;cursor:default}
+.eqL{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px}
+.eq{display:grid;gap:12px;align-content:start}.eq h3{font-size:20px;overflow-wrap:anywhere}.eqH{display:flex;justify-content:space-between;align-items:start;gap:10px}.eqH .note{overflow-wrap:anywhere}
+.eqO .sw,.eqH .sw{min-width:0;width:auto;flex:none}.eqP{display:flex;flex-wrap:wrap;gap:6px}.eq.off .eqP{opacity:.55}
+.eqF{border:0;padding:0;margin:0;display:grid;gap:0;min-width:0}.eqF legend{font-weight:700;padding:0;margin-bottom:4px}
+.eqO{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:52px;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer}.eqO>span{display:grid;gap:2px;font-weight:600}.eqO small{font-weight:400;color:var(--mut);font-size:13.5px;line-height:1.4}.eqO.sub{padding-left:18px}
+.eqD{display:grid;gap:8px;margin:0}.eqD div{display:grid;gap:2px}.eqD dt{color:var(--mut);font-size:13.5px}.eqD dd{margin:0;font-weight:600;overflow-wrap:anywhere;user-select:all}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -639,6 +647,7 @@ body:not(.cli) .chips button.on{background:var(--ink);color:#fffdf9;border-color
   <a href="#relatorios" data-v="relatorios"><svg class="lic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M7 16v-5M12 16V6M17 16v-8"/></svg><span>Relatórios</span></a>
   <a href="#gastos" data-v="gastos"><svg class="lic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg><span>Gastos</span></a>
   <a href="#loja" data-v="loja"><svg class="lic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9l1.5-5h13L20 9M4 9h16v2a3 3 0 0 1-5.3 1.9A3 3 0 0 1 12 14a3 3 0 0 1-2.7-1.1A3 3 0 0 1 4 11zM5 13v8h14v-8M10 21v-5h4v5"/></svg><span>Minha loja</span></a>
+  <a href="#equipe" data-v="equipe"><svg class="lic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.5c2.2.8 3.5 2.8 3.5 5.5"/></svg><span>Atendentes</span></a>
   <a href="#como-usar" data-v="como-usar" data-also="whatsapp"><svg class="lic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7M12 17.5v.1"/></svg><span>Ajuda</span></a>
  </nav>
  <div class="shareC"><b>Seu cardápio, em todo lugar.</b><p>Compartilhe o link e receba mais pedidos pelo WhatsApp.</p><button type="button" class="lk" data-share="1">Compartilhar meu link <svg class="lic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg></button></div>
@@ -668,7 +677,10 @@ body:not(.cli) .chips button.on{background:var(--ink);color:#fffdf9;border-color
 
 <script>
 {
-const KEY='balcao-v2';
+/* cada atendente tem a própria cópia local: o que o dono guardou neste aparelho não aparece para ele */
+let KEY='balcao-v2';
+const papelSalvo=()=>{try{const p=JSON.parse(localStorage.getItem('balcao-papel')||'null');return p&&p.uid&&p.loja&&Array.isArray(p.pags)?p:null}catch(e){return null}};
+{const p=papelSalvo();if(p&&!p.dono)KEY+=':'+p.uid}
 const brl=v=>(v<0?'−':'')+'R$ '+(Math.round(Math.abs(v)*100)/100).toFixed(2).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,'.');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
@@ -821,6 +833,40 @@ async function publicar(auto){
  }catch(e){if(auto){pubAutoOff=true;return}falha('O aplicativo recusou a gravação ('+(e?.message||'erro desconhecido')+').')}
 }
 
+/* ---------- Quem está usando: dono ou atendente ----------
+   O dono vê tudo. O atendente vê só o que o dono marcou em Atendentes (tabela "atendentes").
+   Aqui é só a aparência: quem barra de verdade são as regras do banco, em supabase/migrations. */
+let PAPEL=null,gateMsg='';
+try{gateMsg=sessionStorage.getItem('balcao-aviso')||'';sessionStorage.removeItem('balcao-aviso')}catch(e){}
+const dono=()=>!SB_ON||!!PAPEL?.dono;
+const pode=(...k)=>dono()||k.some(x=>PAPEL?.pags.includes(x));
+const TELAS={pedidos:['pedidos'],balcao:['balcao'],mesas:['mesas'],editar:['editar'],gastos:['gastos','gastos_lancar'],relatorios:['relatorios']};
+const veTela=v=>dono()||v==='como-usar'||!!TELAS[v]&&pode(...TELAS[v])&&(v!=='mesas'||usaMesa());
+const telaInicial=()=>dono()?'inicio':Object.keys(TELAS).find(veTela)||'como-usar';
+/* o que este login pode gravar na tabela "painel" (igual à regra privado.atendente_grava do banco) */
+const podeGravar=(k,v)=>dono()||(k[0]==='p'?pode('editar'):k[0]==='g'?pode('gastos_lancar')&&(!v||v.por===PAPEL?.uid):k[0]==='o'?pode('pedidos','balcao','mesas'):k==='c:mesas'?pode('mesas','balcao'):['c:ordem','c:catOrd','c:adics'].includes(k)&&pode('editar'));
+/* undefined = sem resposta do banco; null = login sem acesso */
+async function lePapel(sb,uid){const {data:lj,error}=await sb.from('lojas').select('id').eq('dono',uid).maybeSingle();if(error)return undefined;
+ if(lj)return{uid,dono:true,nome:'',pags:[],loja:lj.id};
+ const {data:a,error:e2}=await sb.from('atendentes').select('loja_id,nome,paginas,ativo').eq('id',uid).maybeSingle();if(e2)return undefined;
+ return a?{uid,dono:false,nome:a.nome,pags:a.paginas||[],loja:a.loja_id,ativo:a.ativo}:null}
+function poePapel(p){const sig=p.dono?'':[...p.pags].sort().join(),k='balcao-v2'+(p.dono?'':':'+p.uid);
+ if(k!==KEY){let d=null;try{d=JSON.parse(localStorage.getItem(k)||'null')}catch(e){}KEY=k;troca(ADM,d?.prods?d:seedState())}
+ /* permissão mudou: joga fora a cópia local e busca de novo só o que ele pode ver */
+ if(!p.dono&&ADM.papel!==sig){troca(ADM,seedState());ADM.papel=sig;sySalva()}
+ PAPEL=p;try{localStorage.setItem('balcao-papel',JSON.stringify(p))}catch(e){}}
+/* sai da conta e recarrega, para não sobrar nada do atendente na memória da página */
+async function saiAtendente(sb,msg,limpa){const p=PAPEL||papelSalvo();SB_USER=null;clearTimeout(syT);
+ try{const {error}=await sb.auth.signOut({scope:'local'});if(error)throw error}catch(e){try{Object.keys(localStorage).filter(k=>/^sb-.*-auth-token/.test(k)).forEach(k=>localStorage.removeItem(k))}catch(x){}}
+ try{if(p&&!p.dono){localStorage.removeItem('balcao-papel');if(limpa)localStorage.removeItem('balcao-v2:'+p.uid)}sessionStorage.setItem('balcao-aviso',msg)}catch(e){}
+ location.reload()}
+const MSG_PAUSA='Seu acesso está pausado. Fale com o dono da loja.',MSG_SEM='Este login não tem acesso ao painel. Fale com o dono da loja.';
+/* o dono mudou, pausou ou excluiu o acesso enquanto o atendente estava com o painel aberto */
+async function confPapel(){if(!PAPEL||PAPEL.dono||!SB_USER||!LOJA_ID)return;const sb=SBC,p=await lePapel(sb,SB_USER.id).catch(()=>undefined);
+ if(p===undefined||!SB_USER)return;if(!p||!p.dono&&!p.ativo)return saiAtendente(sb,p?MSG_PAUSA:MSG_SEM,true);
+ const mudou=[...p.pags].sort().join()!==ADM.papel;if(!mudou&&p.nome===PAPEL.nome)return;
+ if(mudou&&syP)await syP;poePapel(p);if(S!==ADM)return;if(mudou&&$('dlg').open)$('dlg').close();render();if(mudou){toast('O dono da loja mudou o seu acesso');syForca()}}
+
 /* ---------- Supabase: pedidos automáticos ---------- */
 let SBC=null,SBP=null,LOJA_ID=null,SB_USER=null,sbCanal=null,SB_CHK=false;
 const sbP=()=>SBP||(SBP=new Promise(res=>{if(!SB_ON)return res(null);const ok=()=>{try{SBC=window.supabase.createClient(SB_CFG.url,SB_CFG.key);res(SBC)}catch(e){res(null)}};if(window.supabase)return ok();const sc=document.createElement('script');sc.src='vendor/supabase-2.45.4.js';sc.onload=ok;sc.onerror=()=>res(null);document.head.appendChild(sc)}));
@@ -889,11 +935,11 @@ function sbImport(row){const ids=ADM.sbIds||(ADM.sbIds=[]);if(ids.includes(row.i
  const vc=valorCardapio(o);if(vc===null)o.conf='Tem item que não está no cardápio. Confira o valor antes de aceitar.';else if(total(o)<vc-.01)o.conf=`Confira o valor: pelo cardápio daria ${brl(vc)}.`;
  const ce=confEntrega(o);if(ce)o.conf=[o.conf,ce].filter(Boolean).join(' ');
  ADM.orders.push(o);if(st==='preparo'&&row.status==='novo')sbMudou(o);return o}
-async function sbMudou(o){if(!o?.sbId)return;const sb=await sbP();if(!sb||!SB_USER)return;try{await sb.from('pedidos').update({status:o.status}).eq('id',o.sbId)}catch(e){}}
+async function sbMudou(o){if(!o?.sbId||!pode('pedidos'))return;const sb=await sbP();if(!sb||!SB_USER)return;try{await sb.from('pedidos').update({status:o.status}).eq('id',o.sbId)}catch(e){}}
 /* ---------- Sincronia: o que muda no painel vai para o banco e aparece nos outros aparelhos do mesmo login ----------
    Cada informação é uma linha da tabela "painel": o:<pedido>, g:<gasto>, p:<produto>, c:<configuração>.
    ADM.sync.base guarda a "impressão" do que já está igual ao banco; o que difere dela é o que falta enviar. */
-const SO_LOCAL=['orders','gastos','prods','seq','sync','sbIds','pubHash','pubEm','dbEm','chats','pdv','zerado','semMesa','sample'];
+const SO_LOCAL=['papel','orders','gastos','prods','seq','sync','sbIds','pubHash','pubEm','dbEm','chats','pdv','zerado','semMesa','sample'];
 const canon=v=>v===null||typeof v!=='object'?JSON.stringify(v)??'null':Array.isArray(v)?'['+v.map(canon).join()+']':'{'+Object.keys(v).filter(k=>v[k]!==undefined).sort().map(k=>JSON.stringify(k)+':'+canon(v[k])).join()+'}';
 const marca=v=>{const t=canon(v);let a=0,b=5381;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);a=(a*31+c)|0;b=(b*33^c)|0}return t.length.toString(36)+'.'+(a>>>0).toString(36)+(b>>>0).toString(36)};
 const chaveO=o=>'o:'+(o.sbId||o.id);
@@ -921,7 +967,7 @@ function syRecebe(rows){const B=ADM.sync.base,m=syTudo();let n=[];
   if(B[k]===rh)continue;
   const loc=m.get(k),lh=loc!==undefined?marca(loc):B[k]!==undefined?'-':undefined;
   if(lh===rh){B[k]=rh;continue}
-  if(B[k]!==undefined&&lh!==B[k])continue;
+  if(B[k]!==undefined&&lh!==B[k]&&podeGravar(k,loc))continue;
   B[k]=rh;
   if(v===null&&loc!==undefined&&!ADM.sync.ok)continue; /* primeiro encontro: não perde registro deste aparelho */
   if(lh!==undefined&&loc&&v&&!ADM.sync.ok){
@@ -986,77 +1032,91 @@ async function syRoda(){const sb=SBC,loja=LOJA_ID,T=()=>sb.from('painel');
    mudou=syRecebe(rows);
    if(link.length){mudou.push(...syRecebe(link));link.forEach(l=>delete Y.base[l.chave])}
    rows.forEach(r=>{if(!mx||Date.parse(r.atualizado)>Date.parse(mx))mx=r.atualizado});Y.cur=mx;Y.ok=1;if(toda)syInteira=false;
-   if([bebSemente(ADM),ativPlus(ADM)].some(Boolean)){sySalva();if(S===ADM&&!mudou.length)syRender()}}}
+   if(dono()&&[bebSemente(ADM),ativPlus(ADM)].some(Boolean)){sySalva();if(S===ADM&&!mudou.length)syRender()}}}
  if(mudou.length){sySalva();if(S===ADM)syRender();const t=syResumo(mudou);if(t)nuvAviso(prim?'Dados da nuvem carregados':'Atualizado de outro aparelho',t+'.')}
  /* envio */
  const m=syTudo(),novos=[],muda=[];
- for(const [k,v] of m){const h=marca(v);if(h!==Y.base[k])(Y.base[k]===undefined?novos:muda).push([{loja_id:loja,chave:k,dados:v,apagado:false},h])}
- for(const k in Y.base)if(Y.base[k]!=='-'&&!m.has(k))muda.push([{loja_id:loja,chave:k,dados:null,apagado:true},'-']);
+ for(const [k,v] of m){const h=marca(v);if(h!==Y.base[k]&&podeGravar(k,v))(Y.base[k]===undefined?novos:muda).push([{loja_id:loja,chave:k,dados:v,apagado:false},h])}
+ for(const k in Y.base)if(Y.base[k]!=='-'&&!m.has(k)&&podeGravar(k))muda.push([{loja_id:loja,chave:k,dados:null,apagado:true},'-']);
  /* pedido do link que já foi apagado aqui: avisa os outros para não trazerem de volta */
- for(const x of ADM.sbIds||[]){const k='o:'+x;if(!m.has(k)&&Y.base[k]===undefined)novos.push([{loja_id:loja,chave:k,dados:null,apagado:true},'-'])}
+ if(pode('pedidos_excluir'))for(const x of ADM.sbIds||[]){const k='o:'+x;if(!m.has(k)&&Y.base[k]===undefined)novos.push([{loja_id:loja,chave:k,dados:null,apagado:true},'-'])}
  let recusa=0;const idos=[];
  if(novos.length||muda.length)syMostra('envia');
  const envia=async(L,novo)=>{const {data,error,status}=await T().upsert(L.map(x=>x[0]),{onConflict:'loja_id,chave',ignoreDuplicates:novo}).select('chave');
   if(!error){const foi=new Set(data.map(d=>d.chave));L.forEach(([r,h])=>{if(foi.has(r.chave)){Y.base[r.chave]=h;if(h!=='-'||!novo)idos.push(r.chave)}else{Y.cur='';syDeNovo=true}});sySalva();return true}
-  if(!(status>=400&&status<500)||status===401||status===403||status===429)return false;
-  if(L.length===1){recusa++;return true}
+  if(!(status>=400&&status<500)||status===401||(status===403&&dono())||status===429)return false;
+  if(L.length===1){recusa++;if(status===403){delete Y.base[L[0][0].chave];Y.cur=''}return true} /* sem permissão: volta a valer o que está no banco */
   for(const x of L)if(!await envia([x],novo))return false;return true};
  for(const [L,novo] of [[muda,false],[novos,true]])for(let i=0;i<L.length;i+=200)if(!await envia(L.slice(i,i+200),novo))return false;
  syEm=Date.now();sySalva();syMostra(recusa?'recusa':'ok');const env=syResumo(idos);if(env&&!recusa&&!mudou.length)nuvAviso('Salvo na nuvem',env+'.');
  if(ADM.pubHash!==pubSig())pubAgenda();return true}
 const sySalva=()=>{try{localStorage.setItem(KEY,JSON.stringify(ADM))}catch(e){}};
 function syRender(){const a=document.activeElement,id=a?.closest?.('#main')&&a.id,v=a?.value,y=scrollY;render();const n=id&&$(id);if(n){if('value' in n&&n.type!=='checkbox'&&n.type!=='radio')n.value=v;n.focus({preventScroll:true})}if(scrollY!==y)scrollTo(0,y)}
-const syVolta=()=>{if(SB_USER&&!LOJA_ID)sbAdmin();else syAgenda(300)};
-addEventListener('online',syVolta);addEventListener('focus',()=>syAgenda(300));
+const syVolta=()=>{if(SB_USER&&!LOJA_ID)sbAdmin();else confPapel().then(()=>syAgenda(300))};
+addEventListener('online',syVolta);addEventListener('focus',syVolta);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)sync();else syAgenda(300)});
-setInterval(()=>{if(document.hidden)return;if(SB_USER&&!LOJA_ID)return void sbAdmin();sync().then(ok=>ok&&sbPuxaLink())},30000);
+setInterval(()=>{if(document.hidden)return;if(SB_USER&&!LOJA_ID)return void sbAdmin();confPapel().then(sync).then(ok=>ok&&sbPuxaLink())},30000);
 /* Pedidos do link que o aviso na hora não trouxe, e etapa que não chegou ao cliente. */
-async function sbPuxaLink(){const sb=SBC,loja=LOJA_ID;if(!sb||!SB_USER||!loja)return 0;
+async function sbPuxaLink(){const sb=SBC,loja=LOJA_ID;if(!sb||!SB_USER||!loja||!pode('pedidos'))return 0;
  try{const {data,error}=await sb.from('pedidos').select('id,status').eq('loja_id',loja).gte('criado',new Date(Date.now()-2*864e5).toISOString()).limit(1000);if(error||LOJA_ID!==loja)return 0;
   const tem=new Set(ADM.sbIds||[]),falta=data.filter(r=>!tem.has(r.id)).map(r=>r.id);
   data.forEach(r=>{const o=tem.has(r.id)&&ADM.orders.find(o=>o.sbId===r.id);if(o&&o.status!==r.status)sbMudou(o)});
   let k=0;for(let i=0;i<falta.length;i+=100){const {data:rows}=await sb.from('pedidos').select('id,criado,status,dados').in('id',falta.slice(i,i+100)).order('criado',{ascending:true});(rows||[]).forEach(rw=>{if(sbImport(rw))k++})}
   if(k){save();if(S===ADM)syRender();toast(k===1?'1 pedido novo chegou pelo link':k+' pedidos novos chegaram pelo link')}return k}catch(e){return 0}}
 async function sbAdmin(){const sb=await sbP();if(!sb)return;
- const {data:{session}}=await sb.auth.getSession();SB_USER=session?.user||null;SB_CHK=true;if(!SB_USER){render();return}render();
- let {data:lj,error:ljE}=await sb.from('lojas').select('id,slug').eq('dono',SB_USER.id).maybeSingle();
- if(ljE){syMostra('erro');return}
- if(!lj){const r=await sb.from('lojas').insert({slug:SB_CFG.slug,dados:pubEmb()}).select('id,slug').single();if(r.error){toast('Não deu para criar a loja online: '+r.error.message);return}lj=r.data;ADM.pubHash=pubSig();ADM.pubEm=Date.now();save()}
- LOJA_ID=lj.id;await syForca();if(!SB_USER)return;
+ const {data:{session}}=await sb.auth.getSession();SB_USER=session?.user||null;SB_CHK=true;if(!SB_USER){PAPEL=null;render();return}
+ const uid=SB_USER.id,c=papelSalvo();if(PAPEL?.uid!==uid){PAPEL=null;if(c?.uid===uid)poePapel(c)}render();
+ let p=await lePapel(sb,uid).catch(()=>undefined);if(SB_USER?.id!==uid)return;
+ if(p===undefined){syMostra('erro');gate();return}
+ if(!p){const r=await sb.from('lojas').insert({slug:SB_CFG.slug,dados:pubEmb()}).select('id,slug').single();
+  /* a loja já existe e este login não é do dono nem de um atendente */
+  if(r.error){if(r.error.code==='42501'||r.error.code==='23505')return saiAtendente(sb,MSG_SEM,true);toast('Não deu para criar a loja online: '+r.error.message);syMostra('erro');gate();return}
+  p={uid,dono:true,nome:'',pags:[],loja:r.data.id};poePapel(p);ADM.pubHash=pubSig();ADM.pubEm=Date.now();save()}
+ if(!p.dono&&!p.ativo)return saiAtendente(sb,MSG_PAUSA,true);
+ if(syP)await syP;poePapel(p);
+ LOJA_ID=p.loja;render();await syForca();if(!SB_USER)return;
  if(S===ADM)render();
  if(!sbCanal)sbCanal=sb.channel('pedidos-'+LOJA_ID).on('postgres_changes',{event:'INSERT',schema:'public',table:'pedidos',filter:'loja_id=eq.'+LOJA_ID},pl=>{const o=sbImport(pl.new);if(!o)return;save();if(S===ADM)render();toast(`Novo pedido #${o.n} de ${o.cli} pelo link`);try{navigator.vibrate?.(200)}catch(e){}}).on('postgres_changes',{event:'*',schema:'public',table:'painel',filter:'loja_id=eq.'+LOJA_ID},()=>syAgenda(300)).subscribe(st=>{if(st==='SUBSCRIBED'){syAgenda(300);sbPuxaLink()}});
  if(ADM.pubHash!==pubSig())pubAgenda()}
 async function sbPublicar(){const sb=await sbP();if(!sb||!SB_USER||!LOJA_ID)return false;
  /* nunca publica um cardápio antigo deste aparelho: primeiro iguala com o banco */
  if(!await sync()||!syPronto())return false;
- try{const {error}=await sb.from('lojas').update({dados:pubEmb(),atualizado:new Date().toISOString()}).eq('id',LOJA_ID);if(error)return false;ADM.pubHash=pubSig();ADM.pubEm=Date.now();save();render();return true}catch(e){return false}}
-const gated=()=>SB_ON&&modo!=='cli'&&!SB_USER;
+ try{const P=pubEmb();let error;
+  if(dono())({error}=await sb.from('lojas').update({dados:P,atualizado:new Date().toISOString()}).eq('id',LOJA_ID));
+  else{if(!pode('editar'))return false;
+   /* sem ver os pedidos, não dá para saber o mais vendido: mantém o que já estava marcado */
+   if(!pode('pedidos','balcao','mesas','relatorios')){const {data}=await sb.from('lojas').select('dados').eq('id',LOJA_ID).maybeSingle(),t=data?.dados?.prods?.find(x=>x.top)?.id;P.prods.forEach(x=>{x.top=x.id===t})}
+   ({error}=await sb.rpc('publica_cardapio',{p_prods:P.prods,p_cat_ord:P.catOrd,p_adics:P.adics}))}
+  if(error)return false;ADM.pubHash=pubSig();ADM.pubEm=Date.now();save();render();return true}catch(e){return false}}
+const gated=()=>SB_ON&&modo!=='cli'&&(!SB_USER||!PAPEL);
 function gate(){const g=$('gate');if(!g)return;const on=gated();document.body.classList.toggle('gate',on);
  if(!on){if(!g.hidden){g.hidden=true;g.innerHTML=''}return}
  if($('dlg').open)$('dlg').close();if(tI>=0)tourEnd();
- const st=SB_CHK?'form':'load';if(!g.hidden&&g.dataset.st===st)return;g.hidden=false;g.dataset.st=st;
- if(!SB_CHK){g.innerHTML='<div class="gc" aria-busy="true"><p class="gl">Balcão de pedidos</p><h1>Carregando…</h1></div>';return}
- g.innerHTML=`<form class="gc" id="gF" novalidate><p class="gl">Balcão de pedidos</p><h1>Entrar no painel</h1><p class="note" style="margin:0">Só o dono da loja entra aqui. O login fica salvo neste aparelho.</p>
+ const st=!SB_CHK||SB_USER?(SB_USER&&sySt==='erro'?'rede':'load'):'form';if(!g.hidden&&g.dataset.st===st)return;g.hidden=false;g.dataset.st=st;
+ if(st==='rede'){g.innerHTML='<div class="gc"><p class="gl">Balcão de pedidos</p><h1>Sem conexão</h1><p class="note" style="margin:0" role="status">Não deu para falar com o banco da loja. Confira a internet. Tentamos de novo sozinhos a cada 30 segundos.</p><button type="button" class="p" id="gDeNovo">Tentar agora</button></div>';$('gDeNovo').onclick=()=>{sySt='';gate();sbAdmin()};return}
+ if(st==='load'){g.innerHTML='<div class="gc" aria-busy="true"><p class="gl">Balcão de pedidos</p><h1>Carregando…</h1></div>';return}
+ g.innerHTML=`<form class="gc" id="gF" novalidate><p class="gl">Balcão de pedidos</p><h1>Entrar no painel</h1><p class="note" style="margin:0">Para o dono e os atendentes da loja. O login fica salvo neste aparelho.</p>
  <label>E-mail<input id="gE" type="email" autocomplete="username" required value="${esc((()=>{try{return localStorage.getItem('balcao-email')||''}catch(e){return ''}})())}"></label><label>Senha<span class="pwd"><input id="gS" type="password" autocomplete="current-password" required><button type="button" id="gVer" aria-pressed="false">Mostrar</button></span></label>
  <div class="note" id="gErr" role="alert" aria-live="assertive" style="color:var(--red)"></div><button type="submit" class="p" id="gOk">Entrar</button>
  <p class="note" style="margin:0">É cliente? <a href="#cliente">Abrir o cardápio</a></p></form>`;
+ if(gateMsg){$('gErr').textContent=gateMsg;gateMsg=''}
  $('gVer').onclick=()=>{const i=$('gS'),v=i.type==='password';i.type=v?'text':'password';$('gVer').textContent=v?'Esconder':'Mostrar';$('gVer').setAttribute('aria-pressed',String(v));i.focus()};
  setTimeout(()=>($('gE').value?$('gS'):$('gE'))?.focus(),0);
  $('gF').onsubmit=async e=>{e.preventDefault();$('gErr').textContent='';const em=$('gE').value.trim();if(!/^\S+@\S+\.\S+$/.test(em)){$('gErr').textContent='Digite o e-mail completo, como nome@gmail.com.';$('gE').focus();return}if(!$('gS').value){$('gErr').textContent='Digite a senha.';$('gS').focus();return}const sb=SBC;if(!sb){$('gErr').textContent='Sem conexão com o servidor. Confira a internet e recarregue a página.';return}const b=$('gOk');b.disabled=true;b.textContent='Entrando…';
   const {error}=await sb.auth.signInWithPassword({email:$('gE').value.trim(),password:$('gS').value});b.disabled=false;b.textContent='Entrar';
   if(error){$('gErr').textContent=/fetch|network/i.test(error.message||'')?'Sem conexão. Confira a internet e tente de novo.':'E-mail ou senha incorretos. Confira e tente de novo.';$('gS').select();return}
   try{localStorage.setItem('balcao-email',$('gE').value.trim())}catch(e){}
-  await sbAdmin();if(S===ADM&&!gated()){if(!S.cadastro)abrirCadastro();else convidarTour()}}}
+  await sbAdmin();if(S===ADM&&!gated()&&dono()){if(!S.cadastro)abrirCadastro();else convidarTour()}}}
 function sbLogin(){const sb=SBC;if(!sb)return;
- $('dlgBody').innerHTML=`<form class="mb" id="lgF" novalidate><h2>Entrar no painel</h2><p class="note" style="margin:0">Use o e-mail e a senha do dono da loja. Depois disso os pedidos do link entram aqui sozinhos.</p>
+ $('dlgBody').innerHTML=`<form class="mb" id="lgF" novalidate><h2>Entrar no painel</h2><p class="note" style="margin:0">Use o seu e-mail e a sua senha do painel. Depois disso os pedidos do link entram aqui sozinhos.</p>
  <label>E-mail<input id="lgE" type="email" autocomplete="username" required></label><label>Senha<input id="lgS" type="password" autocomplete="current-password" required></label><div class="note" id="lgErr" style="color:var(--red)"></div></form>
  <div class="mf"><button type="button" class="g" id="dlgX">Agora não</button><button type="submit" form="lgF" class="p" id="lgOk">Entrar</button></div>`;
  $('dlgBody').onclick=e=>{if(e.target.id==='dlgX')$('dlg').close()};
  $('lgF').onsubmit=async e=>{e.preventDefault();$('lgOk').disabled=true;const {error}=await sb.auth.signInWithPassword({email:$('lgE').value.trim(),password:$('lgS').value});$('lgOk').disabled=false;
   if(error){$('lgErr').textContent='Não deu para entrar: confira o e-mail e a senha.';return}$('dlg').close();toast('Pronto! Os pedidos do link vão chegar aqui.');sbAdmin()};
  $('dlg').showModal()}
-async function sbSair(){const sb=SBC;if(!sb)return;await sync();try{await sb.auth.signOut({scope:'local'})}catch(e){}SB_USER=null;LOJA_ID=null;SB_CHK=true;if(sbCanal){try{sb.removeChannel(sbCanal)}catch(e){}sbCanal=null}render();toast('Você saiu da conta')}
-const sbBanner=()=>SB_ON&&S===ADM?(SB_USER?`<div class="sbon"><span><i></i>Recebendo pedidos do link automaticamente. <span class="syTxt">${syTxt()}</span></span><button type="button" class="g" id="sbSair">Sair da conta</button></div>`:`<div class="sbon off"><span>Entre na sua conta para os pedidos do link entrarem sozinhos aqui.</span><button type="button" class="p" id="sbEntrar">Entrar</button></div>`):'';
+async function sbSair(){const sb=SBC;if(!sb)return;const foi=await sync();if(!dono())return saiAtendente(sb,foi?'Você saiu da conta.':'Você saiu sem internet. O que faltou enviar vai para o banco quando você entrar de novo neste aparelho.',foi);try{await sb.auth.signOut({scope:'local'})}catch(e){}SB_USER=null;PAPEL=null;LOJA_ID=null;SB_CHK=true;if(sbCanal){try{sb.removeChannel(sbCanal)}catch(e){}sbCanal=null}render();toast('Você saiu da conta')}
+const sbBanner=()=>SB_ON&&S===ADM?(SB_USER?`<div class="sbon"><span><i></i>${pode('pedidos')?'Recebendo pedidos do link automaticamente. ':''}<span class="syTxt">${syTxt()}</span></span><button type="button" class="g" id="sbSair">Sair da conta</button></div>`:`<div class="sbon off"><span>Entre na sua conta para os pedidos do link entrarem sozinhos aqui.</span><button type="button" class="p" id="sbEntrar">Entrar</button></div>`):'';
 let pubAutoOff=false,pubTimer=0,ARTP=null;
 const artP=()=>ARTP||(ARTP=Promise.race([Promise.resolve(window.claude?.use?.('artifact')).then(a=>a||null),new Promise(r=>setTimeout(()=>r(null),15000))]).catch(()=>null).then(a=>{if(!a)ARTP=null;return a}));
 const PUBT='<scr'+'ipt type="application/json" id="pub">';
@@ -1071,7 +1131,7 @@ async function pubPagina(auto){
  try{await art.publish(html);return true}catch(e){[ADM.pubHash,ADM.pubEm]=bk;save();try{sessionStorage.removeItem('balcao-pubok')}catch(x){}
   if(/conflict/i.test(e?.code||e?.message||''))return true;if(auto)pubAutoOff=true;return false}
 }
-function pubAgenda(){if(S!==ADM||pubAutoOff||!ADM.cadastro||!(ADM.loja.tel||'').trim()||(SB_ON&&!SB_USER))return;clearTimeout(pubTimer);pubTimer=setTimeout(()=>{if(pubAutoOff||ADM.pubHash===pubSig())return;if(!SB_ON&&($('dlg').open||tI>=0||modo!=='adm')){pubAgenda();return}publicar(true)},SB_ON?2500:6000)}
+function pubAgenda(){if(S!==ADM||pubAutoOff||!ADM.cadastro||!(ADM.loja.tel||'').trim()||(SB_ON&&(!SB_USER||!pode('editar'))))return;clearTimeout(pubTimer);pubTimer=setTimeout(()=>{if(pubAutoOff||ADM.pubHash===pubSig())return;if(!SB_ON&&($('dlg').open||tI>=0||modo!=='adm')){pubAgenda();return}publicar(true)},SB_ON?2500:6000)}
 async function pubAberto(){if(!ADM.pubEm&&!ADM.dbEm)return;try{const db=await dbP(15000);if(!db)return;const r=await db.doc('loja/config').get();if(r.exists){const c={...r.data()};c.loja={...c.loja,aberto:ADM.loja.aberto!==false};await db.doc('loja/config').set(c)}}catch(e){}}
 const msgPedido=(f,o)=>[`🍔 *Pedido – ${S.loja.nome}*`,`👤 Nome: ${f.nome.trim()}`,...(f.tel?.trim()?[`📱 WhatsApp: ${f.tel.trim()}`]:[]),`${tipoEmo[f.tipo]||'📦'} Tipo: ${tipoTxt[f.tipo]}`,...(f.tipo==='entrega'?[`🏠 Endereço: ${f.end.trim()} – ${f.bairro}`,...(f.ref?.trim()?[`🧭 Referência: ${f.ref.trim()}`]:[]),...(f.loc?[`📍 Localização: ${mapaUrl(f.loc)}`]:[])]:[]),`${pgEmo(f.pag)||'💰'} Pagamento: ${f.pag}${f.pag==='Dinheiro'&&f.troco?' (troco para '+f.troco+')':''}`,'',
  ...o.itens.flatMap(i=>[`• ${i.q}x ${i.nome} — ${brl(i.preco*i.q)}`,...(i.esco?.length?['   Escolhas: '+i.esco.join(' · ')]:[]),...(i.ad?.length?['   Adicionais: '+adJunta(i.ad).join(', ')]:[]),...(i.obs?['   Obs.: '+i.obs]:[])]),'',
@@ -1114,7 +1174,7 @@ function ajustar(id){
   <button type="button" class="g" id="ajAdd">Adicionar ao pedido</button>
   <div class="grid" style="grid-template-columns:1fr 1fr"><label>Taxa de entrega (R$)<input id="ajT" type="number" step="0.5" min="0" value="${tx}"></label><label>Desconto (R$)<input id="ajD" type="number" step="0.5" min="0" value="${ds}"></label></div>
   <div class="tot"><span>Novo total</span><span>${brl(total({itens:w,taxa:tx,desc:ds}))}</span></div>
-  <button type="button" class="g" id="ajDel" style="color:var(--red)">Excluir este pedido</button></div>
+  ${pode('pedidos_excluir')?'<button type="button" class="g" id="ajDel" style="color:var(--red)">Excluir este pedido</button>':''}</div>
   <div class="mf"><button type="button" class="g" id="dlgX">Cancelar</button><button type="button" class="p" id="ajOk" ${w.length?'':'disabled'}>Salvar ajuste</button></div>`;
  const re=()=>{const pv=$('ajP')?.value;$('dlgBody').innerHTML=html();if(pv&&$('ajP'))$('ajP').value=pv};re();
  $('dlgBody').onchange=e=>{if(e.target.id==='ajT'){tx=Math.max(0,+e.target.value||0);re()}else if(e.target.id==='ajD'){ds=Math.max(0,+e.target.value||0);re()}};
@@ -1216,7 +1276,7 @@ function montarCardapio(ramo,venda){
  if(venda!=='avulso'){ord.unshift('Combos');R.combos.forEach(x=>prods.push({id:'p'+uid(),cat:'Combos',nome:x[0],desc:x[1],preco:x[2],ic:R.ic==='pizza'?'pizza':ramo==='hamburgueria'?'combo':R.ic,on:true,ad:[],tipo:'combo',grupos:x[3].map(g=>({nome:g[0],ops:g[1].split(',').map(o=>o.trim())}))}))}
  return{prods,ord};
 }
-function abrirCadastro(){if(gated())return;
+function abrirCadastro(){if(gated()||!dono())return;
  const W={nome:S.loja.nome||'',tel:S.loja.tel||'',ramo:S.loja.ramo||'',venda:S.loja.venda||'',atende:[...atende()],inicio:S.prods.length?'manter':'exemplo',manter:true,step:0};
  const keep=()=>{if($('wNome'))W.nome=$('wNome').value;if($('wTel'))W.tel=$('wTel').value;if($('wManter'))W.manter=$('wManter').checked};
  const pode=()=>[W.nome.trim(),W.ramo,W.venda,W.atende.length][W.step];
@@ -1402,11 +1462,11 @@ function cardOrd(o){
  <div class="ordm"><span class="tag ${o.tipo==='entrega'?'y':''}">${tipoEmo[o.tipo]?em3(tipoEmo[o.tipo]):''} ${tipoTxt[o.tipo]}${o.mesa?' '+o.mesa:''}</span><span class="tempo ${cor}" title="Chegou às ${hm(o.t)}">${['concluido','cancelado'].includes(o.status)?`${STATUS[o.status]} · ${dayKey(o.t)===dayKey(Date.now())?'hoje':ddmm(o.t)} ${hm(o.t)}`:`⏱ ${min<60?min+' min':Math.floor(min/60)+' h'}${late?' · atrasado':''}`}</span></div>
  <div>${o.itens.map(i=>`<b>${i.q}× ${esc(i.nome)}</b>${incl(i).length?`<ul class="inc">${incl(i).map(([n,x])=>`<li>${n*i.q} ${esc(x)}</li>`).join('')}</ul>`:''}${xt(i).length?` <span class="note">${xt(i).map(esc).join(' · ')}</span>`:''}`).join('<br>')}</div>${o.itens.filter(i=>i.obs).map(i=>`<div class="obsx">“${esc(i.obs)}”${o.itens.length>1?` <small>(${esc(i.nome)})</small>`:''}</div>`).join('')}${o.obs?`<div class="obsx">“${esc(o.obs)}”</div>`:''}
  ${o.end?`<div class="note">${esc(o.end)} – ${esc(o.bairro)}${o.km?' · '+kmTxt(o.km):''}</div>`:''}${locHtml(o)}${o.conf?`<div class="obsx confv">⚠ ${esc(o.conf)}</div>`:''}<div class="note">${o.pag?pgIco(o.pag)+' ':''}${esc(o.pag)}${o.cupom?' · cupom '+esc(o.cupom):''}</div>
- <div class="acts">${nx.map(a=>`<button type="button" class="${a[2]}" data-st="${a[0]}" data-o="${o.id}">${a[1]}</button>`).join('')}<button type="button" class="g" data-aj-o="${o.id}">Ajustar</button><button type="button" class="g" data-copy="${o.id}">Copiar comanda</button>${waCli(o)?`<a class="btn wa" href="${esc(waCli(o))}" target="_blank" rel="noopener">${em3('💬')} Avisar no WhatsApp</a>`:''}${['novo','preparo'].includes(o.status)?`<button type="button" class="g" data-st="cancelado" data-o="${o.id}">Cancelar</button>`:''}${o.status==='cancelado'?`<button type="button" class="g" data-st="novo" data-o="${o.id}">Reabrir pedido</button><button type="button" class="g del" data-del-o="${o.id}">Excluir pedido</button>`:''}</div></article>`;
+ <div class="acts">${nx.map(a=>`<button type="button" class="${a[2]}" data-st="${a[0]}" data-o="${o.id}">${a[1]}</button>`).join('')}<button type="button" class="g" data-aj-o="${o.id}">Ajustar</button><button type="button" class="g" data-copy="${o.id}">Copiar comanda</button>${waCli(o)?`<a class="btn wa" href="${esc(waCli(o))}" target="_blank" rel="noopener">${em3('💬')} Avisar no WhatsApp</a>`:''}${['novo','preparo'].includes(o.status)?`<button type="button" class="g" data-st="cancelado" data-o="${o.id}">Cancelar</button>`:''}${o.status==='cancelado'?`<button type="button" class="g" data-st="novo" data-o="${o.id}">Reabrir pedido</button>${pode('pedidos_excluir')?`<button type="button" class="g del" data-del-o="${o.id}">Excluir pedido</button>`:''}`:''}</div></article>`;
 }
 function resumoDia(dia=Date.now(),rot='hoje'){const hoje=dayKey(dia),hj=S.orders.filter(o=>dayKey(o.t)===hoje&&o.status!=='cancelado'),fat=hj.reduce((a,o)=>a+total(o),0);
  const pr=hj.map(o=>{const a=o.ts?.preparo||o.t,f=o.ts?.pronto||o.ts?.saiu;return f?(f-a)/6e4:null}).filter(x=>x!=null&&x>0&&x<240);
- return `<div class="kpis">${[['Pedidos '+rot,hj.length],['Faturamento',brl(fat)],['Ticket médio',hj.length?brl(fat/hj.length):'—'],['Tempo de preparo',pr.length?Math.round(pr.reduce((a,b)=>a+b,0)/pr.length)+' min':'—']].map(([t,v])=>`<div class="kpi"><small>${t}</small><b>${v}</b></div>`).join('')}</div>`}
+ return `<div class="kpis">${[['Pedidos '+rot,hj.length],...(pode('relatorios')?[['Faturamento',brl(fat)],['Ticket médio',hj.length?brl(fat/hj.length):'—']]:[]),['Tempo de preparo',pr.length?Math.round(pr.reduce((a,b)=>a+b,0)/pr.length)+' min':'—']].map(([t,v])=>`<div class="kpi"><small>${t}</small><b>${v}</b></div>`).join('')}</div>`}
 let pedDia='';/* '' = hoje; senão 'aaaa-mm-dd' */
 const isoDe=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 function vPedidos(){
@@ -1423,12 +1483,12 @@ function vPedidos(){
  return `${sbBanner()}<div class="h2row"><h2>Pedidos</h2><div class="tools">
   <div class="seg" role="group" aria-label="Escolher o dia"><button type="button" class="g" data-pdia="" aria-pressed="${!outro}">Hoje</button><button type="button" class="g" data-pdia="${ontemI}" aria-pressed="${pedDia===ontemI}">Ontem</button><input type="date" id="pedDia" aria-label="Escolher outra data" max="${hojeI}" value="${pedDia||hojeI}" style="width:auto"></div>
   <select id="filtro" aria-label="Filtrar por tipo" style="width:auto">${[['todos','Todos os tipos'],['balcao','Balcão'],['entrega','Entrega'],['retirada','Retirada'],['mesa','Mesa']].map(f=>`<option value="${f[0]}" ${f[0]===filtro?'selected':''}>${f[1]}</option>`).join('')}</select>
-  <label class="sw"><input type="checkbox" id="autoAc" ${S.loja.auto?'checked':''}> Aceitar sozinho</label>
+  ${dono()?`<label class="sw"><input type="checkbox" id="autoAc" ${S.loja.auto?'checked':''}> Aceitar sozinho</label>`:''}
   <button type="button" class="p" id="colar">Colar pedido do WhatsApp</button></div></div>
  ${outro?`<div class="card diaBar" role="status"><span>Você está vendo os pedidos de <b>${rot==='ontem'?'ontem, '+ddmm(dia):ddmm(dia)}</b>.${abertosHoje?` <b class="diaNovo">Hoje há ${abertosHoje} pedido${abertosHoje>1?'s':''} em andamento.</b>`:''}</span><button type="button" class="p" data-pdia="">Voltar para hoje</button></div>`:''}
  ${resumoDia(dia,rot)}<div class="board">${cols.map(([t,sts])=>{const l=os.filter(o=>sts.includes(o.status)&&(t!=='Concluídos hoje'||dayKey(o.t)===dk)).sort((a,b)=>t===tC?b.t-a.t:a.t-b.t);
   return `<section class="col"><h3><span>${t}</span><span>${l.length}</span></h3>${l.map(cardOrd).join('')||'<div class="empty"><img class="e3" src="img/emoji/1f514.webp" alt="" onerror="this.remove()">Nada aqui</div>'}</section>`}).join('')}</div>
- ${canc.length?`<details class="card cancs" id="cancs" ${outro||verCanc||canc.some(o=>o.id===pedFoco)?'open':''}><summary><strong>${outro?'Cancelados '+rot:'Cancelados nos últimos 30 dias'} (${canc.length})</strong><span class="note">Reabra um pedido cancelado por engano ou exclua os que foram lançados errado.</span></summary><div class="cgrid">${canc.map(cardOrd).join('')}</div></details>`:''}
+ ${canc.length?`<details class="card cancs" id="cancs" ${outro||verCanc||canc.some(o=>o.id===pedFoco)?'open':''}><summary><strong>${outro?'Cancelados '+rot:'Cancelados nos últimos 30 dias'} (${canc.length})</strong><span class="note">Reabra um pedido cancelado por engano${pode('pedidos_excluir')?' ou exclua os que foram lançados errado':''}.</span></summary><div class="cgrid">${canc.map(cardOrd).join('')}</div></details>`:''}
 `;
 }
 const NOMES=['Carla','Diego','Fernanda','Gustavo','Helena','Igor','Luana','Mateus','Natália','Otávio'];
@@ -1567,7 +1627,7 @@ const GCATS=['Ingrediente','Embalagens','Transporte','Motoboy','Gás','Luz','Ág
 const acAb=new Set(),acAt=k=>`data-ac="${esc(k)}"${acAb.has(k)?' open':''}`;
 let gDraft={item:'',v:'',d:'',cat:'',pag:'Caixa'},gNova=false;
 /* categorias criadas pela loja: ADM.gcats, sincroniza com os outros aparelhos */
-const gCatOps=()=>`<option value="">Escolha</option>${[...new Set([...gCats(),gDraft.cat].filter(Boolean))].map(c=>`<option${gDraft.cat===c?' selected':''}>${esc(c)}</option>`).join('')}<option value="+">+ Nova categoria</option>`;
+const gCatOps=()=>`<option value="">Escolha</option>${[...new Set([...gCats(),gDraft.cat].filter(Boolean))].map(c=>`<option${gDraft.cat===c?' selected':''}>${esc(c)}</option>`).join('')}${dono()?'<option value="+">+ Nova categoria</option>':''}`;
 const gNovaHtml=()=>`<label for="gcN">Nome da nova categoria</label><div class="gcL"><input id="gcN" maxlength="30" placeholder="Ex.: Manutenção" autocomplete="off"><button type="button" class="y" id="gcOk">Adicionar</button><button type="button" class="g" id="gcX">Fechar</button></div><div class="note" id="gcErr" role="alert" style="color:var(--red)"></div>${(ADM.gcats||[]).length?`<div class="note">Categorias que você criou</div><div class="gcs">${ADM.gcats.map((c,i)=>`<span>${esc(c)}<button type="button" data-gcrm="${i}" aria-label="Tirar a categoria ${esc(c)}">×</button></span>`).join('')}</div>`:''}`;
 const gCatRe=()=>{if($('gCat'))$('gCat').innerHTML=gCatOps();if($('gNova')){$('gNova').hidden=!gNova;$('gNova').innerHTML=gNova?gNovaHtml():''}};
 function gCatAdd(){const n=$('gcN').value.replace(/\s+/g,' ').trim();if(!/[\p{L}\d]/u.test(n)){$('gcErr').textContent='Escreva o nome da categoria.';$('gcN').focus();return}
@@ -1579,8 +1639,9 @@ function vGastos(){carregaX().catch(()=>{});
  const somaDe=(a,b)=>gastos().filter(g=>g.t>=a&&g.t<b).reduce((s,g)=>s+g.v,0);
  const vendMes=S.orders.filter(o=>o.t>=mesIni&&!o.naoConta&&o.status!=='cancelado').reduce((s,o)=>s+total(o),0),gMes=somaDe(mesIni,Infinity);
  const meses={};G.forEach(g=>{const d=new Date(g.t),k=d.getFullYear()+'-'+String(d.getMonth()).padStart(2,'0');(meses[k]=meses[k]||{l:MESES[d.getMonth()]+' de '+d.getFullYear(),it:[],s:0}).it.push(g);meses[k].s+=g.v});
- return `<div class="h2row"><div><h2>Gastos</h2><p class="note" style="margin:6px 0 0">Anote o que a loja comprou ou pagou. Os valores entram no relatório e mostram o lucro.</p></div>${gastos().length?'<button type="button" class="g" id="gXls">Baixar gastos em Excel</button>':''}</div>
- <form class="card gform" id="gAdd" novalidate>
+ const lanca=pode('gastos_lancar'),todos=pode('gastos'),apaga=g=>dono()||lanca&&g.por===PAPEL?.uid;
+ return `<div class="h2row"><div><h2>Gastos</h2><p class="note" style="margin:6px 0 0">${dono()?'Anote o que a loja comprou ou pagou. Os valores entram no relatório e mostram o lucro.':!todos?'Anote o que a loja comprou ou pagou. Aqui aparecem só os gastos que você lançou.':lanca?'Anote o que a loja comprou ou pagou. Você pode apagar os gastos que você lançou.':'Os gastos lançados pela loja.'}</p></div>${gastos().length?'<button type="button" class="g" id="gXls">Baixar gastos em Excel</button>':''}</div>
+ ${lanca?`<form class="card gform" id="gAdd" novalidate>
   <label>Item<input id="gItem" maxlength="80" placeholder="Ex.: Pão de hambúrguer" value="${esc(gDraft.item)}" autocomplete="off"></label>
   <label>Valor (R$)<input id="gVal" inputmode="decimal" placeholder="0,00" value="${esc(gDraft.v)}" autocomplete="off"></label>
   <label>Data<input id="gData" type="date" max="${hojeISO()}" value="${esc(gDraft.d||hojeISO())}"></label>
@@ -1589,17 +1650,17 @@ function vGastos(){carregaX().catch(()=>{});
   <button type="submit" class="p">Lançar gasto</button>
   <div class="gnova" id="gNova" ${gNova?'':'hidden'}>${gNova?gNovaHtml():''}</div>
   <div class="note" id="gErr" role="alert" style="color:var(--red);grid-column:1/-1;min-height:0"></div>
-  <details class="gsoc" style="grid-column:1/-1" ${acAt('socios')}><summary>Nomes dos sócios${(ADM.socios||[]).some(Boolean)?'':': toque para preencher e marcar gastos pagos com o dinheiro de cada um'}</summary>
-   <div class="gsocs"><label>Sócio 1<input id="gS1" maxlength="40" value="${esc((ADM.socios||[])[0]||'')}" autocomplete="off"></label><label>Sócio 2<input id="gS2" maxlength="40" value="${esc((ADM.socios||[])[1]||'')}" autocomplete="off"></label></div></details>
- </form>
+  ${dono()?`<details class="gsoc" style="grid-column:1/-1" ${acAt('socios')}><summary>Nomes dos sócios${(ADM.socios||[]).some(Boolean)?'':': toque para preencher e marcar gastos pagos com o dinheiro de cada um'}</summary>
+   <div class="gsocs"><label>Sócio 1<input id="gS1" maxlength="40" value="${esc((ADM.socios||[])[0]||'')}" autocomplete="off"></label><label>Sócio 2<input id="gS2" maxlength="40" value="${esc((ADM.socios||[])[1]||'')}" autocomplete="off"></label></div></details>`:''}
+ </form>`:''}
  <div class="kpis" style="margin-top:14px">
   <div class="kpi"><span>Gastos hoje</span><b>${brl(somaDe(t0,t0+D1))}</b></div>
   <div class="kpi"><span>Gastos este mês</span><b>${brl(gMes)}</b></div>
-  <div class="kpi"><span>Vendas este mês</span><b>${brl(vendMes)}</b></div>
-  <div class="kpi"><span>Lucro este mês</span><b style="color:${vendMes-gMes<0?'var(--red)':'#1f7a45'}">${brl(vendMes-gMes)}</b><small>vendas menos gastos</small></div>
+  ${pode('relatorios')?`<div class="kpi"><span>Vendas este mês</span><b>${brl(vendMes)}</b></div>
+  <div class="kpi"><span>Lucro este mês</span><b style="color:${vendMes-gMes<0?'var(--red)':'#1f7a45'}">${brl(vendMes-gMes)}</b><small>vendas menos gastos</small></div>`:''}
  </div>
- ${G.length?Object.values(meses).map(m=>`<details class="card gacc" ${acAt('mes:'+m.l)}><summary><h3>${esc(m.l[0].toUpperCase()+m.l.slice(1))}</h3><span class="note">${m.it.length} gasto${m.it.length>1?'s':''}</span><b>${brl(m.s)}</b></summary><div class="glist">${m.it.map(g=>`<div><span class="gd">${ddmm(g.t)}</span><span>${esc(g.item)}${g.cat||g.pag?`<small class="gmeta">${esc([g.cat,g.pag].filter(Boolean).join(', '))}</small>`:''}</span><b>${brl(g.v)}</b><button type="button" class="g" data-gdel="${g.id}" aria-label="Apagar ${esc(g.item)}">Apagar</button></div>`).join('')}</div></details>`).join('')
- :'<div class="card empty">Nenhum gasto lançado ainda. Comece pelo que você comprou hoje.</div>'}`;
+ ${G.length?Object.values(meses).map(m=>`<details class="card gacc" ${acAt('mes:'+m.l)}><summary><h3>${esc(m.l[0].toUpperCase()+m.l.slice(1))}</h3><span class="note">${m.it.length} gasto${m.it.length>1?'s':''}</span><b>${brl(m.s)}</b></summary><div class="glist">${m.it.map(g=>`<div><span class="gd">${ddmm(g.t)}</span><span>${esc(g.item)}${g.cat||g.pag||g.quem?`<small class="gmeta">${esc([g.cat,g.pag,g.quem&&'por '+g.quem].filter(Boolean).join(', '))}</small>`:''}</span><b>${brl(g.v)}</b>${apaga(g)?`<button type="button" class="g" data-gdel="${g.id}" aria-label="Apagar ${esc(g.item)}">Apagar</button>`:''}</div>`).join('')}</div></details>`).join('')
+ :`<div class="card empty">Nenhum gasto lançado ainda.${lanca?' Comece pelo que você comprou hoje.':''}</div>`}`;
 }
 async function gExcel(){try{await carregaX()}catch(e){toast('Não deu para preparar o Excel agora. Confira a internet.');return}
  const G=[...gastos()].sort((a,b)=>a.t-b.t);if(!G.length){toast('Nenhum gasto lançado ainda');return}
@@ -1614,7 +1675,7 @@ function gLancar(){const item=$('gItem').value.trim(),v=numBR($('gVal').value),d
  if(!(v>0)){$('gErr').textContent='Escreva o valor, como 25,90.';$('gVal').focus();return}
  if(d>hojeISO()){$('gErr').textContent='A data não pode ser no futuro.';$('gData').focus();return}
  const cat=$('gCat').value,pag=$('gPag').value;if(!cat||cat==='+'){$('gErr').textContent='Escolha a categoria do gasto.';$('gCat').focus();return}
- const g={id:uid(),t:isoT(d,new Date().setHours(12,0,0,0)),item:item.slice(0,80),v:Math.round(v*100)/100,cat,pag};gastos().push(g);gDraft={item:'',v:'',d:d===hojeISO()?'':d,cat:'',pag};save();render();
+ const g={id:uid(),t:isoT(d,new Date().setHours(12,0,0,0)),item:item.slice(0,80),v:Math.round(v*100)/100,cat,pag,...(dono()?{}:{por:PAPEL.uid,quem:PAPEL.nome})};gastos().push(g);gDraft={item:'',v:'',d:d===hojeISO()?'':d,cat:'',pag};save();render();
  toast(`${g.item}: ${brl(g.v)} lançado em ${ddmm(g.t)}`,()=>{ADM.gastos=gastos().filter(x=>x.id!==g.id);save();render()});setTimeout(()=>$('gItem')?.focus(),0)}
 $('main').addEventListener('keydown',e=>{if(e.target.id!=='gcN')return;if(e.key==='Enter'){e.preventDefault();gCatAdd()}else if(e.key==='Escape'){gNova=false;gCatRe();$('gCat').focus()}});
 $('main').addEventListener('submit',e=>{if(e.target.id==='gAdd'){e.preventDefault();gLancar()}});
@@ -2025,9 +2086,9 @@ const TOUR=[
  {v:'como-usar',sel:'.steps',t:'Pronto!',x:'Este guia fica sempre na aba Como usar, com o passo a passo de cada parte.'}
 ];
 function vComo(){
- return `<section class="thero"><div><h2>Como usar o Balcão</h2><p>Em 5 minutos você aprende o caminho de um pedido, do cardápio até o relatório. Faça o tour para ver cada botão na tela, ou leia o passo a passo abaixo.</p></div><button type="button" class="p" id="tourIni">Começar o tour guiado</button></section>
+ return `<section class="thero"><div><h2>Como usar o Balcão</h2><p>Em 5 minutos você aprende o caminho de um pedido, do cardápio até o relatório. ${dono()?'Faça o tour para ver cada botão na tela, ou leia o passo a passo abaixo.':'Leia abaixo o passo a passo das telas que você usa.'}</p></div>${dono()?'<button type="button" class="p" id="tourIni">Começar o tour guiado</button>':''}</section>
  <div class="flow"><span>Cliente pede no cardápio</span><b>→</b><span>Você aceita no painel</span><b>→</b><span>Robô avisa no WhatsApp</span><b>→</b><span>Entrega</span><b>→</b><span>Venda no relatório</span></div>
- <div class="steps">${GUIA.filter(g=>g.v!=='mesas'||usaMesa()).map((g,i)=>`<article class="step"><h3><span>${i+1}</span>${g.t}</h3><p>${g.d}</p><ol>${g.p.map(x=>`<li>${x}</li>`).join('')}</ol><div class="dica"><strong>Dica:</strong> ${g.dica}</div><button type="button" class="g" data-ir="${g.v}">Abrir esta parte</button></article>`).join('')}</div>
+ <div class="steps">${GUIA.filter(g=>(g.v!=='mesas'||usaMesa())&&veTela(g.v)).map((g,i)=>`<article class="step"><h3><span>${i+1}</span>${g.t}</h3><p>${g.d}</p><ol>${g.p.map(x=>`<li>${x}</li>`).join('')}</ol><div class="dica"><strong>Dica:</strong> ${g.dica}</div><button type="button" class="g" data-ir="${g.v}">Abrir esta parte</button></article>`).join('')}</div>
  <h3 style="font-size:24px;margin:26px 0 10px">Perguntas comuns</h3>
  <div class="grid">${[['Qual link mando para o cliente?','Em Cardápio e ajustes fica o Link do cliente: ele mostra só o cardápio e a sacola, e o pedido chega no WhatsApp da loja. O link da loja (este) tem tudo e não deve ir para clientes. Quando o pedido chegar no WhatsApp, use Colar pedido do WhatsApp na aba Pedidos.'],['Errei um item do pedido. Como corrijo?','Na aba Pedidos, toque em Ajustar no pedido: mude quantidades, tire ou ponha itens, mude a taxa e o desconto, ou exclua o pedido.'],['Como mudo o ramo ou passo a vender combos?','Em Cardápio e ajustes, toque em Refazer cadastro da loja, ou crie combos com o botão Novo combo sem perder nada.'],['Onde ficam meus dados?','Na nuvem, no banco de dados da loja. Entre com o mesmo login em outro aparelho e tudo aparece lá. A nuvem no topo mostra se está salvo; clique nela para sincronizar na hora.'],['Os pedidos de exemplo atrapalham?','Apague em Cardápio e ajustes → Apagar pedidos e conversas. Dá para desfazer logo em seguida.'],['O WhatsApp manda mensagem de verdade?','Ainda não: é uma simulação para testar o atendimento. Mandar de verdade exige ligar uma conta do WhatsApp Business.'],['Apaguei algo sem querer','Logo depois de apagar aparece o botão Desfazer embaixo da tela.']].map(q=>`<details class="card"><summary><strong>${q[0]}</strong></summary><p>${q[1]}</p></details>`).join('')}</div>`;
 }
@@ -2058,20 +2119,82 @@ $('tProx').onclick=()=>{tI++;tourShow()};$('tAnt').onclick=()=>{tI=Math.max(0,tI
 addEventListener('keydown',e=>{if(tI<0)return;if(e.key==='Escape')tourEnd();else if(e.key==='ArrowRight')$('tProx').click();else if(e.key==='ArrowLeft')$('tAnt').click()});
 addEventListener('resize',()=>{if(tI>=0)tourShow()});
 
+/* ---------- atendentes (só o dono) ---------- */
+const PERMS=[['pedidos','Pedidos','Ver os pedidos, aceitar, ajustar e mudar a etapa'],['pedidos_excluir','Excluir pedidos','Sem isto, só dá para cancelar','pedidos'],['balcao','Balcão','Anotar pedidos e lançar vendas'],['mesas','Mesas','Abrir e fechar a conta das mesas'],['editar','Cardápio','Mudar produtos, preços e adicionais'],['gastos','Ver gastos','Ver todos os gastos da loja'],['gastos_lancar','Lançar gastos','Anotar gastos e apagar os que lançou'],['relatorios','Relatórios','Ver vendas, gastos e lucro']];
+let EQ=null,eqEst='';/* '' | 'le' | 'erro' */
+const eqLink=()=>ART+'#equipe';
+async function eqLe(){if(eqEst==='le'||!SB_USER||!dono())return;eqEst='le';const {data,error}=await SBC.from('atendentes').select('id,nome,email,paginas,ativo').order('criado');eqEst=error?'erro':'';if(!error)EQ=data;if(view==='equipe'&&S===ADM)render()}
+const eqPags=a=>PERMS.filter(p=>a.paginas.includes(p[0])&&(p[0]!=='mesas'||usaMesa()));
+function vEquipe(){if(!EQ&&!eqEst)setTimeout(eqLe,0);
+ return `<div class="h2row"><div><h2>Atendentes</h2><p class="note" style="margin:6px 0 0">Crie um login para cada pessoa e escolha o que ela pode ver e fazer no painel.</p></div><button type="button" class="p" data-eq="novo">Novo atendente</button></div>
+ <div class="card lkbar" style="margin-bottom:16px"><div class="lkt"><b>Link dos atendentes</b><div class="url">${esc(eqLink())}</div></div><div class="tools"><button type="button" class="g" data-eq="link">Copiar link</button></div></div>
+ ${eqEst==='erro'?'<div class="card empty" role="alert">Não deu para carregar os atendentes. Confira a internet.<br><button type="button" class="g" data-eq="rele" style="margin-top:10px">Tentar de novo</button></div>'
+ :!EQ?'<div class="card empty" aria-busy="true">Carregando…</div>'
+ :!EQ.length?'<div class="card empty">Nenhum atendente ainda. Toque em Novo atendente para criar o primeiro login.</div>'
+ :`<div class="eqL">${EQ.map(a=>`<article class="card eq${a.ativo?'':' off'}"><div class="eqH"><div><h3>${esc(a.nome)}</h3><div class="note">${esc(a.email)}</div></div><label class="sw"><input type="checkbox" data-eqon="${a.id}" ${a.ativo?'checked':''} aria-label="Acesso de ${esc(a.nome)}"> ${a.ativo?'Ativo':'Pausado'}</label></div>
+  <div class="eqP">${eqPags(a).map(p=>`<span class="tag">${p[1]}</span>`).join('')||'<span class="note">Nenhuma tela liberada</span>'}</div>
+  <div class="tools"><button type="button" class="g" data-eq="edita" data-id="${a.id}">Mudar acesso</button><button type="button" class="g" data-eq="senha" data-id="${a.id}">Trocar senha</button><button type="button" class="g" data-eq="exclui" data-id="${a.id}" style="color:var(--red)">Excluir</button></div></article>`).join('')}</div>`}`}
+const EQERR={nome:'Escreva o nome do atendente.',email:'Digite o e-mail completo, como nome@gmail.com.',senha:'A senha precisa ter de 8 a 72 caracteres.',senha_fraca:'Essa senha é fácil de adivinhar. Use outra ou toque em Gerar.',paginas:'Escolha pelo menos uma tela.',email_existe:'Já existe um login com esse e-mail. Use outro.',nao_achou:'Esse atendente não existe mais. Recarregue a página.',so_dono:'Só o dono da loja pode fazer isso.',login:'Seu login venceu. Saia da conta e entre de novo.'};
+async function eqChama(corpo){try{const {data,error}=await SBC.functions.invoke('atendentes',{body:corpo});if(!error)return{data};let c='';try{c=(await error.context.json()).erro}catch(e){}
+  return{erro:EQERR[c]||'Não deu para salvar agora. Confira a internet e tente de novo.',c}}catch(e){return{erro:'Não deu para salvar agora. Confira a internet e tente de novo.'}}}
+const eqSenha=()=>{const l='abcdefghjkmnpqrstuvwxyz23456789',v=crypto.getRandomValues(new Uint32Array(10));return[...v].map(x=>l[x%l.length]).join('')};
+const eqCopia=(t,ok)=>navigator.clipboard?.writeText(t).then(()=>toast(ok)).catch(()=>toast('Não deu para copiar. Selecione o texto e copie com o dedo.'));
+const eqCampoSenha=()=>`<label for="eqS">Senha</label><div class="gcL"><input id="eqS" maxlength="72" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="eqSn"><button type="button" class="g" id="eqGera">Gerar</button></div><span class="note" id="eqSn">Pelo menos 8 caracteres.</span>`;
+/* mostra uma vez só: a senha não fica guardada em lugar nenhum que o painel consiga ler */
+function eqPronto(a,senha,novo){const t=`Oi, ${a.nome}! Este é o seu acesso ao painel da ${ADM.loja.nome}:\n\nLink: ${eqLink()}\nE-mail: ${a.email}\nSenha: ${senha}\n\nPara abrir como aplicativo, entre no link pelo celular e, no menu do navegador, toque em Adicionar à tela inicial.`;
+ $('dlgBody').innerHTML=`<div class="mb"><h2>${novo?'Login criado':'Senha trocada'}</h2><p style="margin:0">Mande estes dados para ${esc(a.nome)}. Copie agora: a senha não aparece de novo.</p>
+ <dl class="eqD"><div><dt>Link</dt><dd>${esc(eqLink())}</dd></div><div><dt>E-mail</dt><dd>${esc(a.email)}</dd></div><div><dt>Senha</dt><dd>${esc(senha)}</dd></div></dl>
+ <div class="tools"><button type="button" class="p" id="eqCp">Copiar tudo</button><a class="btn wa" href="https://wa.me/?text=${encodeURIComponent(t)}" target="_blank" rel="noopener">Mandar no WhatsApp</a></div></div><div class="mf"><button type="button" class="g" id="dlgX">Fechar</button></div>`;
+ $('dlgBody').onclick=e=>{if(e.target.id==='dlgX')$('dlg').close();else if(e.target.id==='eqCp')eqCopia(t,'Dados de acesso copiados')};$('dlgBody').onchange=$('dlgBody').onsubmit=null;if(!$('dlg').open)$('dlg').showModal();$('eqCp').focus()}
+function eqForm(a){const pg=new Set(a?a.paginas:['pedidos','balcao']);
+ $('dlgBody').innerHTML=`<form class="mb" id="eqF" novalidate><h2>${a?'Acesso de '+esc(a.nome):'Novo atendente'}</h2>
+ <label>Nome<input id="eqN" maxlength="60" value="${esc(a?.nome||'')}" autocomplete="off"></label>
+ ${a?`<p class="note" style="margin:0">Entra com ${esc(a.email)}</p>`:`<label>E-mail<input id="eqE" type="email" inputmode="email" autocomplete="off" autocapitalize="none" placeholder="nome@gmail.com"></label>${eqCampoSenha()}`}
+ <fieldset class="eqF"><legend>O que pode ver e fazer</legend>${PERMS.filter(p=>p[0]!=='mesas'||usaMesa()||pg.has('mesas')).map(([k,t,d,pai])=>`<label class="eqO${pai?' sub':''}"><span>${t}<small>${d}</small></span><span class="sw"><input type="checkbox" data-eqp="${k}" ${pg.has(k)?'checked':''} ${pai&&!pg.has(pai)?'disabled':''}></span></label>`).join('')}</fieldset>
+ <div class="note" id="eqErr" role="alert" style="color:var(--red)"></div></form>
+ <div class="mf"><button type="button" class="g" id="dlgX">Cancelar</button><button type="submit" form="eqF" class="p" id="eqOk">${a?'Salvar acesso':'Criar login'}</button></div>`;
+ const er=(m,i)=>{$('eqErr').textContent=m;$(i)?.focus()},rot=$('eqOk').textContent;
+ $('dlgBody').onclick=e=>{if(e.target.id==='dlgX')$('dlg').close();else if(e.target.id==='eqGera')$('eqS').value=eqSenha()};
+ $('dlgBody').onchange=e=>{const k=e.target.dataset?.eqp;if(!k)return;PERMS.filter(p=>p[3]===k).forEach(p=>{const x=$('dlgBody').querySelector(`[data-eqp="${p[0]}"]`);x.disabled=!e.target.checked;if(x.disabled)x.checked=false})};
+ $('dlgBody').onsubmit=async e=>{e.preventDefault();const nome=$('eqN').value.trim(),paginas=[...document.querySelectorAll('#eqF [data-eqp]:checked')].map(x=>x.dataset.eqp);$('eqErr').textContent='';
+  if(!nome)return er(EQERR.nome,'eqN');const email=a?a.email:$('eqE').value.trim().toLowerCase(),senha=a?'':$('eqS').value;
+  if(!a&&!/^\S+@\S+\.\S+$/.test(email))return er(EQERR.email,'eqE');if(!a&&(senha.length<8||senha.length>72))return er(EQERR.senha,'eqS');if(!paginas.length)return er(EQERR.paginas);
+  $('eqOk').disabled=true;$('eqOk').textContent=a?'Salvando…':'Criando…';const volta=(m,i)=>{if(!$('eqOk'))return;$('eqOk').disabled=false;$('eqOk').textContent=rot;er(m,i)};
+  if(a){const {data,error}=await SBC.from('atendentes').update({nome,paginas}).eq('id',a.id).select('id');if(error||!data.length)return volta(error?'Não deu para salvar agora. Confira a internet e tente de novo.':EQERR.nao_achou);
+   Object.assign(a,{nome,paginas});$('dlg').close();render();toast('Acesso de '+nome+' salvo');return}
+  const r=await eqChama({acao:'criar',nome,email,senha,paginas});if(r.erro)return volta(r.erro,{email_existe:'eqE',email:'eqE',senha:'eqS',senha_fraca:'eqS'}[r.c]);
+  EQ=[...(EQ||[]),r.data.atendente];render();eqPronto(r.data.atendente,senha,true)};
+ if(!$('dlg').open)$('dlg').showModal();if(!a)$('eqN').focus()}
+function eqTroca(a){$('dlgBody').innerHTML=`<form class="mb" id="eqF" novalidate><h2>Nova senha de ${esc(a.nome)}</h2>${eqCampoSenha()}<div class="note" id="eqErr" role="alert" style="color:var(--red)"></div></form><div class="mf"><button type="button" class="g" id="dlgX">Cancelar</button><button type="submit" form="eqF" class="p" id="eqOk">Trocar senha</button></div>`;
+ $('dlgBody').onclick=e=>{if(e.target.id==='dlgX')$('dlg').close();else if(e.target.id==='eqGera')$('eqS').value=eqSenha()};$('dlgBody').onchange=null;
+ $('dlgBody').onsubmit=async e=>{e.preventDefault();const senha=$('eqS').value;if(senha.length<8||senha.length>72){$('eqErr').textContent=EQERR.senha;$('eqS').focus();return}
+  $('eqOk').disabled=true;$('eqErr').textContent='';const r=await eqChama({acao:'senha',id:a.id,senha});if(r.erro){if($('eqOk')){$('eqOk').disabled=false;$('eqErr').textContent=r.erro}return}eqPronto(a,senha,false)};
+ if(!$('dlg').open)$('dlg').showModal();$('eqS').focus()}
+function eqExclui(a){$('dlgBody').innerHTML=`<div class="mb"><h2>Excluir ${esc(a.nome)}?</h2><p style="margin:0">O login para de funcionar e não dá para desfazer. Os pedidos e gastos que essa pessoa lançou continuam no painel. Para tirar o acesso só por um tempo, desligue a chave Ativo.</p><div class="note" id="eqErr" role="alert" style="color:var(--red)"></div></div><div class="mf"><button type="button" class="g" id="dlgX">Cancelar</button><button type="button" class="p" id="eqOk">Excluir login</button></div>`;
+ $('dlgBody').onchange=$('dlgBody').onsubmit=null;
+ $('dlgBody').onclick=async e=>{if(e.target.id==='dlgX')$('dlg').close();else if(e.target.id==='eqOk'){$('eqOk').disabled=true;const r=await eqChama({acao:'excluir',id:a.id});if(r.erro){if($('eqOk')){$('eqOk').disabled=false;$('eqErr').textContent=r.erro}return}EQ=EQ.filter(x=>x!==a);$('dlg').close();render();toast('Login de '+a.nome+' excluído')}};
+ if(!$('dlg').open)$('dlg').showModal();$('dlgX').focus()}
+$('main').addEventListener('click',e=>{const b=e.target.closest('[data-eq]');if(!b)return;const a=EQ?.find(x=>x.id===b.dataset.id),k=b.dataset.eq;
+ if(k==='novo')eqForm();else if(k==='link')eqCopia(eqLink(),'Link dos atendentes copiado');else if(k==='rele'){eqEst='';eqLe()}else if(!a)return;else if(k==='edita')eqForm(a);else if(k==='senha')eqTroca(a);else if(k==='exclui')eqExclui(a)});
+$('main').addEventListener('change',async e=>{const id=e.target.dataset?.eqon;if(!id)return;const a=EQ.find(x=>x.id===id),v=e.target.checked;e.target.disabled=true;
+ const {data,error}=await SBC.from('atendentes').update({ativo:v}).eq('id',id).select('id');if(!error&&data.length)a.ativo=v;render();document.querySelector(`[data-eqon="${id}"]`)?.focus();
+ toast(error||!data.length?'Não deu para mudar agora. Confira a internet e tente de novo.':v?a.nome+' pode entrar de novo':'Acesso de '+a.nome+' pausado')});
+
 /* ---------- render e eventos ---------- */
-const TIT={inicio:'Início',pedidos:'Pedidos',balcao:'Balcão',mesas:'Mesas',editar:'Cardápio',cardapio:'Cardápio',relatorios:'Relatórios',gastos:'Gastos',loja:'Minha loja',whatsapp:'WhatsApp','como-usar':'Ajuda'};
-const VIEWS={inicio:vInicio,loja:vLoja,cardapio:vCardapio,balcao:vBalcao,pedidos:vPedidos,whatsapp:vWhats,mesas:vMesas,relatorios:vRel,gastos:vGastos,editar:vEditar,'como-usar':vComo};
+const TIT={inicio:'Início',pedidos:'Pedidos',balcao:'Balcão',mesas:'Mesas',editar:'Cardápio',cardapio:'Cardápio',relatorios:'Relatórios',gastos:'Gastos',loja:'Minha loja',equipe:'Atendentes',whatsapp:'WhatsApp','como-usar':'Ajuda'};
+const VIEWS={inicio:vInicio,loja:vLoja,cardapio:vCardapio,balcao:vBalcao,pedidos:vPedidos,whatsapp:vWhats,mesas:vMesas,relatorios:vRel,gastos:vGastos,equipe:vEquipe,editar:vEditar,'como-usar':vComo};
 function render(){nuvem();
- gate();
- $('main').innerHTML=VIEWS[view]();
+ gate();const fora=gated();
+ if(S===ADM&&!fora&&!veTela(view)){view=telaInicial();history.replaceState(null,'','#'+view)}
+ $('main').innerHTML=fora?'':VIEWS[view]();
  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===view||a.dataset.also===view||(view==='cardapio'&&a.dataset.v==='editar')));
- document.querySelectorAll('#nav a[data-v=mesas]').forEach(a=>a.hidden=!usaMesa());if(view==='mesas'&&S===ADM&&!usaMesa()){view='loja';$('main').innerHTML=VIEWS.loja()}
+ document.querySelectorAll('#nav a').forEach(a=>a.hidden=S===ADM&&!veTela(a.dataset.v)||a.dataset.v==='mesas'&&!usaMesa()||a.dataset.v==='equipe'&&!SB_ON);document.querySelector('.lojac').hidden=!dono();$('abertoBtn').disabled=!dono();if(view==='mesas'&&S===ADM&&!usaMesa()){view='loja';$('main').innerHTML=VIEWS.loja()}
  const nn=S.orders.filter(o=>o.status==='novo').length;$('nNovos').hidden=!nn;$('nNovos').textContent=nn;
  $('nomeLoja').textContent=S.loja.nome;$('crumbV').textContent=TIT[view]||'';$('sideLoja').textContent=S.loja.nome||'Minha loja';$('avatar').innerHTML=esc((ADM.loja.nome||'B').trim().charAt(0).toUpperCase())+(SB_USER?'<span class="ok" aria-hidden="true"></span>':'');$('avatar').setAttribute('aria-label',SB_USER?'Sua conta (conectado)':'Sua conta');$('abertoTxt').textContent=S.loja.aberto?'Loja aberta':'Loja fechada';$('abertoBtn').classList.toggle('fech',!S.loja.aberto);$('abertoDot').classList.toggle('off',!S.loja.aberto);
  if(view==='whatsapp'){const m=$('msgs');if(m)m.scrollTop=m.scrollHeight}
  renderCart();
  if(tI>=0)setTimeout(tourShow,30);
- if(view==='relatorios')carregaX().catch(()=>{});
+ if(view==='relatorios'&&!fora)carregaX().catch(()=>{});
 }
 let modo='';
 const route=()=>{const h=location.hash.slice(1),m=h==='cliente'?'cli':'adm',prev=modo;if(m!==modo){if(modo)cart=[];modo=m}
@@ -2081,7 +2204,7 @@ addEventListener('hashchange',()=>{if(location.hash!=='#pedidos')pedDia='';route
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pdia]');if(!b)return;pedDia=b.dataset.pdia;render();window.scrollTo({top:0,behavior:'smooth'})});
 const copiaCli=()=>navigator.clipboard?.writeText(ART+'#cliente').then(()=>toast('Link do cliente copiado. Cole no WhatsApp ou Instagram.')).catch(()=>toast('Link do cliente: '+ART+'#cliente'));
 document.addEventListener('click',e=>{if(e.target.closest('[data-share]'))copiaCli()});
-$('abertoBtn').onclick=()=>{if(S!==ADM)return;S.loja.aberto=!S.loja.aberto;save();render();pubAberto()};
+$('abertoBtn').onclick=()=>{if(S!==ADM||!dono())return;S.loja.aberto=!S.loja.aberto;save();render();pubAberto()};
 $('cartBtn').onclick=abrirSacola;
 let fotoAlvo=null;$('fotoRapida').onchange=e=>{const f=e.target.files[0],p=S.prods.find(x=>x.id===fotoAlvo);if(f&&p)trocarFoto(p,f)};
 
@@ -2200,7 +2323,7 @@ $('main').addEventListener('keydown',e=>{if(e.key==='Enter'&&['adNome','adPreco'
 $('main').addEventListener('submit',e=>{if(e.target.id==='waForm'){e.preventDefault();const i=$('waMsg');enviarMsg(i.value);setTimeout(()=>$('waMsg')?.focus(),0)}});
 setInterval(()=>{if(view==='pedidos'&&!$('dlg').open&&!document.activeElement?.matches('input,select,textarea'))render()},30000);
 
-function convidarTour(){if(gated())return;
+function convidarTour(){if(gated()||!dono())return;
  let visto=false;try{visto=!!localStorage.getItem('balcao-tour')}catch(e){}
  if(!visto&&!$('dlg').open){$('dlgBody').innerHTML=`<div class="mb"><h2>Primeira vez aqui?</h2><p>Faça um tour rápido: em 1 minuto você vê onde fica cada coisa. Ele fica sempre disponível na aba Como usar.</p></div><div class="mf"><button type="button" class="g" id="tNao">Agora não</button><button type="button" class="p" id="tSim">Fazer o tour</button></div>`;
   $('dlgBody').onclick=e=>{if(e.target.id==='tSim')tourStart();else if(e.target.id==='tNao'){$('dlg').close();try{localStorage.setItem('balcao-tour','1')}catch(e){}}};$('dlg').showModal()}
@@ -2209,9 +2332,9 @@ function convidarTour(){if(gated())return;
 function contaFecha(){const m=$('acct');if(m.hidden)return;m.hidden=true;$('avatar').setAttribute('aria-expanded','false')}
 function contaAbre(){const m=$('acct'),av=$('avatar'),L=ADM.loja,ini=(L.nome||'B').trim().charAt(0).toUpperCase();
  const mail=SB_USER?.email||'',on=!!SB_USER;
- m.innerHTML=`<div class="ahd"><span class="av" aria-hidden="true">${esc(ini)}</span><span><b>${esc(L.nome||'Minha loja')}</b><small>${on?esc(mail):SB_ON?'Você não está conectado':'Dados salvos neste aparelho'}</small></span></div>
+ m.innerHTML=`<div class="ahd"><span class="av" aria-hidden="true">${esc(ini)}</span><span><b>${esc(L.nome||'Minha loja')}</b><small>${on?(PAPEL&&!PAPEL.dono?esc(PAPEL.nome)+' · atendente':esc(mail)):SB_ON?'Você não está conectado':'Dados salvos neste aparelho'}</small></span></div>
  ${SB_ON?`<div class="ast"><i class="${on?'':'off'}"></i>${on?`<span class="syTxt">${syTxt()}</span>`:'Entre para receber os pedidos do link.'}</div>`:''}
- <a href="#loja" role="menuitem">Dados da loja</a><button type="button" class="ai" role="menuitem" id="acCopia">Copiar link do cliente</button><a href="#como-usar" role="menuitem">Ajuda</a>
+ ${dono()?`<a href="#loja" role="menuitem">Dados da loja</a>${SB_ON?'<a href="#equipe" role="menuitem">Atendentes</a>':''}`:''}<button type="button" class="ai" role="menuitem" id="acCopia">Copiar link do cliente</button><a href="#como-usar" role="menuitem">Ajuda</a>
  ${SB_ON&&on?'<hr><button type="button" class="ai sair" role="menuitem" id="acSair">Sair da conta</button>':''}`;
  m.hidden=false;av.setAttribute('aria-expanded','true');const r=av.getBoundingClientRect();
  m.style.top=Math.round(r.bottom+8)+'px';m.style.left=Math.max(12,Math.round(Math.min(r.right,innerWidth-12)-m.offsetWidth))+'px';
@@ -2227,7 +2350,7 @@ const showTip=e=>{const el=e.target.closest?.('[data-tip]');if(!el){tip.hidden=t
  const x=Math.min(innerWidth-tip.offsetWidth-8,Math.max(8,r.left+r.width/2-tip.offsetWidth/2)),y=r.top-tip.offsetHeight-8;tip.style.left=x+'px';tip.style.top=(y<8?r.bottom+8:y)+'px'};
 $('main').addEventListener('pointerover',showTip);$('main').addEventListener('focusin',showTip);$('main').addEventListener('pointerleave',()=>tip.hidden=true);addEventListener('scroll',()=>tip.hidden=true,{passive:true});
 window.claude?.use?.('downloads').then(d=>{if(d){DL=d;if(view==='relatorios')render()}}).catch(()=>{});
-if(SB_ON)sbP().then(sb=>{if(!sb){SB_CHK=true;render();return}sb.auth.onAuthStateChange((ev,ses)=>{if(ev==='SIGNED_OUT'){SB_USER=null;SB_CHK=true;render()}});sbAdmin()});
+if(SB_ON)sbP().then(sb=>{if(!sb){SB_CHK=true;render();return}sb.auth.onAuthStateChange((ev,ses)=>{if(ev==='SIGNED_OUT'){SB_USER=null;PAPEL=null;SB_CHK=true;render()}else if(SB_USER&&ses?.user&&ses.user.id!==SB_USER.id)location.reload()});sbAdmin()});
 const start=d=>{if(d?.view&&!location.hash)location.hash=d.view;try{const c=JSON.parse(sessionStorage.getItem('balcao-cart')||'null');if(Array.isArray(c)&&location.hash==='#cliente')cart=c}catch(e){}route();
  try{if(sessionStorage.getItem('balcao-pubok')&&S===ADM){sessionStorage.removeItem('balcao-pubok');setTimeout(()=>toast('Link do cliente atualizado. O endereço continua o mesmo.'),600)}}catch(e){}
  if(S!==ADM)return;if(!S.cadastro)abrirCadastro();else convidarTour();

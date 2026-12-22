@@ -22,4 +22,13 @@ Cardápio digital e painel de pedidos para lanchonete. Funciona no celular.
 2. Abra o painel, toque em **Entrar** e use esse e-mail e senha.
 3. No primeiro login a loja é criada online com o cardápio que está no aparelho.
 
+## Atendentes
+
+O dono cria os logins em **Atendentes**, no painel, e escolhe o que cada pessoa pode ver e fazer. O link delas é https://lloja2627-alt.github.io/balcao/#equipe
+
+- Quem barra o acesso é o banco (tabela `atendentes` e as regras em `supabase/migrations/20261222210000_atendentes.sql`). O painel só esconde o que a pessoa não pode usar.
+- Criar login, trocar senha e excluir passam pela função `supabase/functions/atendentes`, que só aceita o dono.
+- Configuração nova no painel (`ADM.x`, linha `c:x`) nasce fechada para atendente. Para liberar, inclua em `privado.atendente_le`.
+- Para publicar em outro projeto: primeiro a migração, depois a função, por último o site.
+
 Ilustrações: Fluent Emoji 3D, © Microsoft, licença MIT. Foto do hambúrguer: Renee Comet, National Cancer Institute (domínio público).
