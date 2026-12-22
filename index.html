@@ -937,7 +937,7 @@ async function sbCupom(cod){const sb=await sbP();if(!sb||!LOJA_ID)throw 0;const 
 async function sbEnviar(ped){const sb=await sbP();if(!sb||!LOJA_ID)return null;const id=uuid();
  const dados={cli:txtL(ped.cli,60),tel:txtL(ped.tel,30),tipo:ped.tipo,pag:txtL(ped.pag,60),bairro:txtL(ped.bairro,60),end:txtL(ped.end,160),ref:txtL(ped.ref,120),loc:txtL(ped.loc,300),taxa:+ped.taxa||0,...(ped.km?{km:+ped.km}:{}),desc:+ped.desc||0,cupom:txtL(ped.cupom,30),
   itens:ped.itens.slice(0,60).map(i=>({pid:txtL(i.pid,40),nome:txtL(i.nome,80),q:Math.max(1,Math.min(99,+i.q||1)),preco:+i.preco||0,ad:(i.ad||[]).slice(0,20),esco:(i.esco||[]).slice(0,20),inc:(i.inc||[]).slice(0,20),obs:txtL(i.obs,200)}))};
- try{const {error}=await sb.from('pedidos').insert({id,loja_id:LOJA_ID,dados});return error?null:id}catch(e){return null}}
+ try{const {error}=await sb.from('pedidos').insert({id,loja_id:LOJA_ID,dados});return error?{cupom:(/cupom_\w+/.exec(error.message)||[])[0]}:{id}}catch(e){return{}}}
 async function sbStatus(id){const sb=await sbP();if(!sb)return null;try{const {data}=await sb.rpc('status_pedido',{p:id});return data||null}catch(e){return null}}
 function sbImport(row){const ids=ADM.sbIds||(ADM.sbIds=[]);if(ids.includes(row.id))return null;ids.push(row.id);if(ids.length>800)ids.splice(0,ids.length-800);
  const d=row.dados||{},itens=(Array.isArray(d.itens)?d.itens:[]).filter(i=>i&&typeof i==='object').slice(0,60).map(limpaItem);
@@ -1374,11 +1374,12 @@ function abrirSacola(){
  const tipos=['entrega','retirada'].filter(t=>atende().includes(t));if(!tipos.length)tipos.push('retirada');const f={tipo:tipos[0],pag:'Pix',bairro:entKm(S)?'':S.bairros[0][0],cupom:'',ent:null};
  /* no link do cliente, o código é conferido no banco: a lista de cupons não fica na página */
  const cupLink=S!==ADM&&SB_ON,cupCod=()=>f.cupom.trim().toUpperCase();let ck={};
+ const cupUsado=()=>!!ck.usado&&ck.cod===cupCod()&&ck.usado===waNum(f.tel);
  const confere=async()=>{const cod=cupCod();if(!cupLink||!cod||(ck.cod===cod&&!ck.erro))return;const x=ck={cod,calc:1};try{x.c=await sbCupom(cod)}catch(e){x.erro=1}x.calc=0;if(ck===x&&$('cCupom')){keep();re()}};
  const draw=()=>{
   const ek=f.tipo==='entrega'&&entKm(S),o={itens:cart,taxa:f.tipo!=='entrega'?0:ek?(f.ent?.km?f.ent.taxa:0):(S.bairros.find(b=>b[0]===f.bairro)||[0,0])[1],desc:0};if(ek){if(f.ent?.km)o.km=f.ent.km;else o.semTaxa=1}
-  const cod=cupCod(),c=cupLink?(ck.cod===cod?ck.c:null):S.cupons.find(c=>c.cod===cod);let cupMsg='';
-  if(cod){if(cupLink&&(ck.cod!==cod||ck.calc))cupMsg='Conferindo o cupom…';else if(ck.erro&&cupLink)cupMsg='Não deu para conferir o cupom agora. Confira a internet e tente de novo.';else if(!c)cupMsg='Cupom não encontrado.';else if(sub(o)<c.min)cupMsg=`Vale para pedidos a partir de ${brl(c.min)}.`;else if(!cupomBase(c,cart))cupMsg=cupomItem(c)?`Este cupom vale só para ${cupomItem(c)}. Coloque esse item na sacola para usar.`:'Este cupom vale para um item que saiu do cardápio.';
+  const cod=cupCod(),usado=cupUsado(),c=cupLink?(ck.cod===cod&&!usado?ck.c:null):S.cupons.find(c=>c.cod===cod);let cupMsg='';
+  if(cod){if(cupLink&&(ck.cod!==cod||ck.calc))cupMsg='Conferindo o cupom…';else if(ck.erro&&cupLink)cupMsg='Não deu para conferir o cupom agora. Confira a internet e tente de novo.';else if(usado)cupMsg='Você já usou este cupom. Cada cliente usa 1 vez. O pedido segue sem o desconto.';else if(!c)cupMsg='Cupom não encontrado.';else if(sub(o)<c.min)cupMsg=`Vale para pedidos a partir de ${brl(c.min)}.`;else if(!cupomBase(c,cart))cupMsg=cupomItem(c)?`Este cupom vale só para ${cupomItem(c)}. Coloque esse item na sacola para usar.`:'Este cupom vale para um item que saiu do cardápio.';
    else{o.desc=cupomDesc(c,cart,o.taxa);cupMsg=`Cupom aplicado${c.pid&&c.tipo!=='frete'?' em '+cupomItem(c):''}: −${brl(o.desc)}`}}
   return{o,cupMsg};
  };
@@ -1419,7 +1420,7 @@ function abrirSacola(){
  const keep=()=>{const g=i=>$(i)?.value;f.nome=g('cNome')??f.nome;f.tel=g('cTel')??f.tel;f.end=g('cEnd')??f.end;f.ref=g('cRef')??f.ref;f.bairro=g('cBairro')??f.bairro;f.pag=document.querySelector('#dlg input[name=cPag]:checked')?.value??f.pag;f.troco=g('cTroco')??f.troco;f.cupom=g('cCupom')??f.cupom};
  const re=()=>{$('dlgBody').innerHTML=html()};
  re();
- $('dlgBody').onchange=e=>{keep();if(entKm(S)&&['cEnd','cBairro'].includes(e.target.id)){if(!coordDe(f.loc))calcula();return}if(['cBairro','cCupom'].includes(e.target.id)||e.target.name==='cPag')re();if(e.target.id==='cCupom')confere()};
+ $('dlgBody').onchange=e=>{keep();if(entKm(S)&&['cEnd','cBairro'].includes(e.target.id)){if(!coordDe(f.loc))calcula();return}if(['cBairro','cCupom'].includes(e.target.id)||e.target.name==='cPag')re();if(e.target.id==='cCupom')confere();if(e.target.id==='cTel'&&ck.usado)re()};
  $('dlgBody').onclick=e=>{const b=e.target.closest('button');if(!b)return;keep();
   if(b.dataset.rm){cart.splice(+b.dataset.rm,1);renderCart();if(!cart.length){$('dlg').close();return}re()}
   else if(b.dataset.tipo){f.tipo=b.dataset.tipo;re()}
@@ -1439,9 +1440,14 @@ function abrirSacola(){
    if(f.tipo==='entrega'&&entKm(S)&&!f.bairro.trim()){$('cErr').textContent='Preencha o bairro.';$('cBairro')?.focus();return}
    if(cupLink&&cupCod()&&(ck.cod!==cupCod()||ck.calc||ck.erro)){confere();if($('cErr'))$('cErr').textContent=ck.erro?'Não deu para conferir o cupom. Tente de novo ou apague o código.':'Conferindo o cupom. Veja o total e toque de novo em Fazer pedido.';return}
    const {o}=draw();
+   if(cupLink&&o.desc&&waNum(f.tel).length<12){$('cErr').textContent='Para usar o cupom, preencha seu WhatsApp com DDD.';$('cErr').scrollIntoView({block:'center'});return}
    if(S!==ADM&&SB_ON&&LOJA_ID){const ped={cli:f.nome.trim(),tel:(f.tel||'').trim(),tipo:f.tipo,itens:cart.map(i=>({...i})),pag:f.pag+(f.pag==='Dinheiro'&&f.troco?` (troco p/ ${f.troco})`:''),bairro:f.tipo==='entrega'?f.bairro:'',end:f.tipo==='entrega'?f.end.trim():'',ref:f.tipo==='entrega'?(f.ref||'').trim():'',loc:f.tipo==='entrega'?(f.loc||''):'',taxa:o.taxa,...(o.km?{km:o.km}:{}),desc:o.desc,cupom:o.desc?f.cupom.toUpperCase():''};
     const bt=$('enviar');bt.disabled=true;bt.textContent='Enviando…';const totP=total({...o,itens:cart.map(i=>({...i}))});
-    sbEnviar(ped).then(id=>{if(!id){bt.disabled=false;bt.textContent='Tentar de novo';$('cErr').textContent='Não deu para enviar agora. Confira a internet e tente de novo.';return}
+    sbEnviar(ped).then(({id,cupom})=>{if(!id&&cupom){
+      if(cupom==='cupom_usado')ck.usado=waNum(ped.tel);else if(cupom==='cupom_invalido')ck={cod:cupCod(),c:null};
+      keep();re();
+      if($('cErr'))$('cErr').textContent=cupom==='cupom_usado'?'Você já usou este cupom. Tiramos o desconto: confira o total e toque de novo em Fazer pedido.':cupom==='cupom_sem_whatsapp'?'Para usar o cupom, preencha seu WhatsApp com DDD.':'Este cupom não vale mais. Confira o total e toque de novo em Fazer pedido.';$('cErr')?.scrollIntoView({block:'center'});return}
+     if(!id){bt.disabled=false;bt.textContent='Tentar de novo';$('cErr').textContent='Não deu para enviar agora. Confira a internet e tente de novo.';return}
      const txt=msgPedido(f,{...o,itens:[...o.itens]}),url='https://wa.me/'+waNum(S.loja.tel)+'?text='+encodeURIComponent(txt);cart=[];renderCart();try{sessionStorage.setItem('balcao-ult',id)}catch(e){}
      const wa=S.loja.tel?url:'';try{sessionStorage.setItem('balcao-ped',JSON.stringify({id,tot:totP,url:wa,t:Date.now(),tipo:f.tipo}))}catch(e){}
      telaPedido(id,totP,wa,f.tipo);festa();
@@ -1969,7 +1975,7 @@ function vLoja(){
 </div>
  <div class="grid">
  ${vEntrega()}
- <div class="card grid"><h3>Cupons</h3>${S.cupons.map((c,i)=>`<div class="li"><span><b>${esc(c.cod)}</b> · ${c.tipo==='%'?c.v+'% off':c.tipo==='frete'?'frete grátis':brl(c.v)+' off'} · mínimo ${brl(c.min)}<br><span class="note">${c.pid?(cupomItem(c)?'Só para '+esc(cupomItem(c)):'O item deste cupom foi excluído: ele não dá mais desconto'):'Pedido todo'}</span></span><button type="button" class="g" data-crm="${i}" style="min-height:36px;padding:4px 10px">×</button></div>`).join('')}
+ <div class="card grid"><h3>Cupons</h3><p class="note" style="margin:0">Cada cliente usa cada cupom 1 vez, contado pelo WhatsApp. Cada pedido aceita 1 cupom. Se você cancelar o pedido, o cliente pode usar de novo.</p>${S.cupons.map((c,i)=>`<div class="li"><span><b>${esc(c.cod)}</b> · ${c.tipo==='%'?c.v+'% off':c.tipo==='frete'?'frete grátis':brl(c.v)+' off'} · mínimo ${brl(c.min)}<br><span class="note">${c.pid?(cupomItem(c)?'Só para '+esc(cupomItem(c)):'O item deste cupom foi excluído: ele não dá mais desconto'):'Pedido todo'}</span></span><button type="button" class="g" data-crm="${i}" style="min-height:36px;padding:4px 10px">×</button></div>`).join('')}
   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(110px,1fr));align-items:end"><label>Código<input id="cpCod"></label><label>Tipo<select id="cpTipo"><option value="%">% de desconto</option><option value="R$">Valor em R$</option><option value="frete">Frete grátis</option></select></label><label>Valor<input id="cpV" type="number" value="10"></label><label>Pedido mínimo<input id="cpMin" type="number" value="30"></label><label style="grid-column:1/-1">Vale para<select id="cpItem"><option value="">Pedido todo (geral)</option>${cats().map(k=>[k,S.prods.filter(p=>p.cat===k)]).filter(x=>x[1].length).map(([k,l])=>`<optgroup label="${esc(k)}">${l.map(p=>`<option value="${esc(p.id)}">${esc(p.nome)}</option>`).join('')}</optgroup>`).join('')}</select></label><button type="button" class="p" id="addCupom">Criar</button></div></div>
  </div></div>`;
 }
