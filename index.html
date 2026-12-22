@@ -56,7 +56,7 @@ main{padding:20px max(16px,4vw) 120px;max-width:1240px;margin:auto}
 .prod strong{color:var(--red);font-size:17px}
 .prod svg,.prod img{width:84px;height:84px;border-radius:14px;background:var(--red2);object-fit:cover}
 .grp{border:1.5px solid var(--line);border-radius:12px;padding:6px 12px;margin:0}.grp legend{font-weight:700;padding:0 4px}
-.catbox{border:1.5px solid var(--line);border-radius:14px;padding:10px;margin-bottom:12px;display:grid;gap:8px}
+.catbox{border:1.5px solid var(--line);border-radius:14px;padding:10px;margin-bottom:12px;display:grid;gap:8px}.catacc:not([open]){display:block}.catacc>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:10px;font-family:Archivo;font-size:18px;list-style:none}.catacc>summary::before{content:'▸';transition:transform .15s;color:var(--mut)}.catacc[open]>summary::before{transform:rotate(90deg)}.catacc>summary::-webkit-details-marker{display:none}.catacc>summary .note{font-family:Inter,sans-serif;font-size:14px}
 .cathd{display:flex;gap:6px;align-items:center}.cathd input{font-family:Archivo;font-weight:800;font-size:18px}.cathd button{flex:none;width:44px;padding:0}
 .pitem{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
 .pitem svg,.pitem img{width:56px;height:56px;border-radius:12px;background:var(--red2);object-fit:cover}
@@ -599,6 +599,11 @@ if(!S.zerado){S.orders=(S.orders||[]).filter(o=>!/\(exemplo\)/.test(o.cli||''));
 QUERO.forEach((x,i)=>{const p=S.prods.find(p=>p.id==='q'+(i+1)&&p.nome===x[1]);if(p&&x[5]&&!p.inclui)p.inclui=parseInc(x[5])});
 if(!(S.catOrd||[]).includes('Bebidas')&&!S.prods.some(p=>p.cat==='Bebidas'))S.catOrd=[...(S.catOrd||[...new Set(S.prods.map(p=>p.cat))]),'Bebidas'];
 if(!Array.isArray(S.adics))S.adics=!S.loja.ramo||S.loja.ramo==='hamburgueria'?ADPAD():[];
+/* dez/2026: Raniere pediu ovo, carne, queijo e cheddar cadastrados e à venda (uma vez só; não mexe se ele já editou) */
+const adSemente=A=>{if(!A||A.adBase4||!Array.isArray(A.adics))return;const cs=(A.catOrd||[]).filter(c=>/lanche|combo|burg/i.test(c)),C=cs.length?cs:['Lanches','Combos'];
+ for(const [nome,v,re] of [['Ovo',2.5,/^ovo/],['Carne extra (hambúrguer)',6,/^carne|hamb.*extra/],['Queijo',3,/^queijo( mussarela| prato)?$/],['Cheddar',3.5,/^(queijo )?cheddar$/]]){const a=A.adics.find(x=>re.test(norm(x.nome)));
+  if(a){if(!a.on){a.on=true;if(!(a.cats||[]).length)a.cats=C}}else A.adics.push({id:'ad-'+uid(),nome,v,on:true,cats:C})}
+ A.adBase4=1};
 let cart=[],view='cardapio',catSel='Todas',chatTel=Object.keys(S.chats)[0]||'11 95555-0105',mesaSel=null,filtro='todos';
 const save=()=>{if(S!==ADM)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}syAgenda();pubAgenda()};
 const ADM=S;let CS=null;
@@ -1554,23 +1559,25 @@ function simular30(){
 }
 /* ---------- cardápio e ajustes ---------- */
 function vEditar(){
+ if(S===ADM&&!ADM.adBase4){adSemente(ADM);save()}
  const R=RAMOS[S.loja.ramo];
  const pend=ADM.pubHash!==pubSig();
   return `<div class="card lkbar"><div class="lkt"><b>Link do cliente</b><div class="url" id="urlCli">${ART}#cliente</div></div>
    <div class="tools"><button type="button" class="p" id="cpCli">Copiar</button><a class="btn" href="#cliente">Ver</a>${pend?'<button type="button" class="g" id="publicar">Atualizar agora</button>':''}</div>
    <div class="pubst"><i class="${pend?'pend':''}"></i>${pend?(!(ADM.loja.tel||'').trim()?'Falta o WhatsApp da loja (em Minha loja)':pubAutoOff?'Mudou o cardápio: toque em Atualizar agora':'Atualizando…'):'Atualizado '+ddmm(ADM.pubEm)+' às '+hm(ADM.pubEm)}</div></div>
  <div class="h2row"><h2>Cardápio</h2><div class="tools"><button type="button" class="p" id="novoProd">Novo produto</button><button type="button" class="y" id="novoCombo">Novo combo</button></div></div>
- ${cardAdics()}
  <div class="card" style="margin-bottom:16px"><div class="h2row" style="margin-top:0"><h3>Seu cardápio</h3><span class="note">${S.prods.length} itens · ${S.prods.filter(p=>p.tipo==='combo').length} combos</span></div>
- ${cats().map((c,ci,arr)=>{const l=S.prods.filter(p=>p.cat===c);return `<div class="catbox"><div class="cathd"><input data-catren="${esc(c)}" value="${esc(c)}" aria-label="Nome da categoria"><button type="button" class="g" data-cmv="${ci}" data-dir="-1" aria-label="Subir categoria" ${ci?'':'disabled'}>↑</button><button type="button" class="g" data-cmv="${ci}" data-dir="1" aria-label="Descer categoria" ${ci<arr.length-1?'':'disabled'}>↓</button></div>
+ ${cats().map((c,ci,arr)=>{const l=S.prods.filter(p=>p.cat===c);const nOn=l.filter(p=>p.on).length;return `<details class="catbox catacc" data-cacc="${esc(c)}" ${catAb.has(c)?'open':''}><summary><b>${esc(c)}</b><span class="note">${l.length?`${l.length} ${l.length>1?'itens':'item'}${l.length>nOn?`, ${l.length-nOn} esgotado${l.length-nOn>1?'s':''}`:''}`:'vazia'}</span></summary><div class="cathd"><input data-catren="${esc(c)}" value="${esc(c)}" aria-label="Nome da categoria"><button type="button" class="g" data-cmv="${ci}" data-dir="-1" aria-label="Subir categoria" ${ci?'':'disabled'}>↑</button><button type="button" class="g" data-cmv="${ci}" data-dir="1" aria-label="Descer categoria" ${ci<arr.length-1?'':'disabled'}>↓</button></div>
   ${l.map(p=>`<div class="pitem ${p.on?'':'off'}">${thumb(p)}<div><b>${esc(p.nome)}</b> ${p.tipo==='combo'?'<span class="tag y">Combo</span>':''}<div class="note">${brl(p.preco)}${p.desc?' · '+esc(p.desc):''}${p.inclui?.length?'<br>Vem com: '+esc(incStr(p.inclui)):''}</div></div>
    <div class="pact"><label class="sw"><input type="checkbox" data-on="${p.id}" ${p.on?'checked':''}> ${p.on?'Disponível':'Esgotado'}</label><button type="button" class="g" data-foto="${p.id}">Foto</button><button type="button" class="g" data-ed="${p.id}">Editar</button><button type="button" class="g" data-del="${p.id}">Excluir</button></div></div>`).join('')||`<div class="note">Categoria vazia. <button type="button" class="g" data-catdel="${esc(c)}" style="min-height:36px;padding:4px 10px">Apagar categoria</button></div>`}
-  ${formCat(c,ci)}</div>`}).join('')||'<div class="empty">Nenhum produto ainda. Comece criando uma categoria ou um produto.</div>'}
+  ${formCat(c,ci)}</details>`}).join('')||'<div class="empty">Nenhum produto ainda. Comece criando uma categoria ou um produto.</div>'}
  <div class="tools"><input id="novaCat" placeholder="Nova categoria (ex.: Porções)" style="flex:1 1 200px"><button type="button" class="g" id="addCat">Criar categoria</button></div>
  ${SUGC.filter(c=>!cats().includes(c)).length?`<div class="tools" style="margin-top:8px"><span class="note">Sugestões:</span>${SUGC.filter(c=>!cats().includes(c)).map(c=>`<button type="button" class="g" data-sugcat="${esc(c)}" style="min-height:36px;padding:4px 10px;font-size:14px">+ ${esc(c)}</button>`).join('')}</div>`:''}</div>
+ <div class="h2row"><h2>Adicionais</h2></div>
+ ${cardAdics()}
  `;
 }
-let adAberto=false;
+let adAberto=true;const catAb=new Set();
 function cardAdics(){const l=S.adics||[],on=l.filter(a=>a.on).length,cs=cats().filter(c=>c!=='Bebidas');
  return `<details class="card adcard" id="adCard" ${adAberto?'open':''}><summary><h3>Adicionais</h3><span class="note">${l.length?`${on} à venda${l.length>on?` · ${l.length-on} desligado${l.length-on>1?'s':''}`:''}`:'Nenhum cadastrado'}</span></summary>
  <p class="note" style="margin:0">O cliente escolhe na hora do pedido, e você também ao anotar no balcão. Os preços são exemplos: confira cada um e marque À venda para o cliente ver.</p>
@@ -1897,7 +1904,7 @@ $('main').addEventListener('change',e=>{
  else if(t.id==='lBV'){S.loja.boasVindas=t.value;save()}
 });
 $('main').addEventListener('input',e=>{const t=e.target;if(t.id==='pdvBusca'){pdvBusca=t.value;const pos=t.selectionStart;render();const n=$('pdvBusca');n.focus();n.setSelectionRange(pos,pos)}else if(t.id==='pdvNome'){pdv().nome=t.value;save()}else if(t.id==='pdvObs'){pdv().obs=t.value;save()}else if(t.id==='pdvTel'){pdv().tel=t.value;save()}else if(t.id==='pdvEnd'){pdv().end=t.value;save()}else if(t.id==='pdvRef'){pdv().ref=t.value;save()}else if(t.id==='pdvLoc'){pdv().loc=t.value;save()}});
-$('main').addEventListener('toggle',e=>{if(e.target.id==='adCard')adAberto=e.target.open},true);
+$('main').addEventListener('toggle',e=>{if(e.target.id==='adCard')adAberto=e.target.open;else if(e.target.dataset?.cacc!=null){const c=e.target.dataset.cacc;e.target.open?catAb.add(c):catAb.delete(c)}},true);
 $('main').addEventListener('keydown',e=>{if(e.key==='Enter'&&['adNome','adPreco'].includes(e.target.id)){e.preventDefault();adNovo();return}if(e.key==='Enter'&&e.target.closest('[data-qbox]')&&e.target.matches('input')){e.preventDefault();e.target.closest('[data-qbox]').querySelector('[data-qadd]').click();return}if(e.key==='Enter'&&['pdvNome','pdvMesa','pdvObs'].includes(e.target.id)){e.preventDefault();e.target.dispatchEvent(new Event('change',{bubbles:true}));if(pdv().itens.length)pdvEnviar()}});
 $('main').addEventListener('submit',e=>{if(e.target.id==='waForm'){e.preventDefault();const i=$('waMsg');enviarMsg(i.value);setTimeout(()=>$('waMsg')?.focus(),0)}});
 setInterval(()=>{if(view==='pedidos'&&!$('dlg').open&&!document.activeElement?.matches('input,select,textarea'))render()},30000);
