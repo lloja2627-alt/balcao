@@ -865,7 +865,7 @@ const MSG_PAUSA='Seu acesso está pausado. Fale com o dono da loja.',MSG_SEM='Es
 async function confPapel(){if(!PAPEL||PAPEL.dono||!SB_USER||!LOJA_ID)return;const sb=SBC,p=await lePapel(sb,SB_USER.id).catch(()=>undefined);
  if(p===undefined||!SB_USER)return;if(!p||!p.dono&&!p.ativo)return saiAtendente(sb,p?MSG_PAUSA:MSG_SEM,true);
  const mudou=[...p.pags].sort().join()!==ADM.papel;if(!mudou&&p.nome===PAPEL.nome)return;
- if(mudou&&syP)await syP;poePapel(p);if(S!==ADM)return;if(mudou&&$('dlg').open)$('dlg').close();render();if(mudou){toast('O dono da loja mudou o seu acesso');syForca()}}
+ if(mudou&&syP)await syP;poePapel(p);if(S!==ADM)return;if(mudou&&$('dlg').open)$('dlg').close();render();if(mudou){toast('O dono da loja mudou o seu acesso');await syForca();if(S===ADM)render()}}
 
 /* ---------- Supabase: pedidos automáticos ---------- */
 let SBC=null,SBP=null,LOJA_ID=null,SB_USER=null,sbCanal=null,SB_CHK=false;
@@ -997,7 +997,8 @@ function nuvem(){const b=$('nuvem');b.hidden=!SB_USER;if(!SB_USER)return;const k
  if(b.dataset.k!==k){b.dataset.k=k;b.innerHTML=nuvSvg(k)}b.classList.toggle('erro',k==='erro');b.setAttribute('aria-busy',String(k==='envia'));b.title=t;b.setAttribute('aria-label',t)}
 let nuvFalha='';
 const syMostra=st=>{sySt=st;document.querySelectorAll('.syTxt').forEach(e=>{e.textContent=syTxt()});nuvem();
- if(st==='ok')nuvFalha='';else if(st!=='envia'&&nuvFalha!==st){nuvFalha=st;nuvAviso(st==='erro'?'Ainda não foi salvo na nuvem':'Uma informação não foi salva',syTxt(),'erro')}};
+ if(st==='ok')nuvFalha='';else if(st!=='envia'&&nuvFalha!==st){nuvFalha=st;nuvAviso(st==='erro'?'Ainda não foi salvo na nuvem':'Uma informação não foi salva',syTxt(),'erro')}
+ if(st==='erro'&&SB_USER&&gated())gate()};
 let nuvT=0;
 function nuvAviso(tit,txt,k){if(S!==ADM)return;$('nuvPop').innerHTML=`<div class="${k==='erro'?'erro':''}">${nuvSvg(k||'ok')}<span><b>${esc(tit)}</b>${esc(txt)}</span></div>`;clearTimeout(nuvT);nuvT=setTimeout(()=>{$('nuvPop').innerHTML=''},k==='erro'?7000:4000)}
 /* "2 pedidos, 1 gasto e dados da loja" */
@@ -1088,7 +1089,8 @@ async function sbPublicar(){const sb=await sbP();if(!sb||!SB_USER||!LOJA_ID)retu
    if(!pode('pedidos','balcao','mesas','relatorios')){const {data}=await sb.from('lojas').select('dados').eq('id',LOJA_ID).maybeSingle(),t=data?.dados?.prods?.find(x=>x.top)?.id;P.prods.forEach(x=>{x.top=x.id===t})}
    ({error}=await sb.rpc('publica_cardapio',{p_prods:P.prods,p_cat_ord:P.catOrd,p_adics:P.adics}))}
   if(error)return false;ADM.pubHash=pubSig();ADM.pubEm=Date.now();save();render();return true}catch(e){return false}}
-const gated=()=>SB_ON&&modo!=='cli'&&(!SB_USER||!PAPEL);
+/* o atendente espera os dados da loja: antes deles não dá para saber quais telas existem (Mesas, por exemplo) */
+const gated=()=>SB_ON&&modo!=='cli'&&(!SB_USER||!PAPEL||!PAPEL.dono&&!ADM.sync?.ok);
 function gate(){const g=$('gate');if(!g)return;const on=gated();document.body.classList.toggle('gate',on);
  if(!on){if(!g.hidden){g.hidden=true;g.innerHTML=''}return}
  if($('dlg').open)$('dlg').close();if(tI>=0)tourEnd();
