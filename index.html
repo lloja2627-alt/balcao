@@ -1387,7 +1387,7 @@ const delTimers={};
 function excluirPedido(id){const k=S.orders.findIndex(x=>x.id===id);if(k<0)return;const o=S.orders[k];S.orders.splice(k,1);save();render();
  if(o.sbId)delTimers[id]=setTimeout(async()=>{delete delTimers[id];const sb=await sbP();if(sb&&SB_USER){try{await sb.from('pedidos').delete().eq('id',o.sbId)}catch(e){}}},6000);
  toast(`Pedido #${o.n} excluído`,()=>{clearTimeout(delTimers[id]);delete delTimers[id];S.orders.splice(Math.min(k,S.orders.length),0,o);save();render()})}
-document.addEventListener('click',e=>{const a=e.target.closest('[data-foco]');if(a){pedFoco=a.dataset.foco;const o=S.orders.find(x=>x.id===pedFoco);if(o&&o.status==='cancelado')verCanc=true}});
+document.addEventListener('click',e=>{const a=e.target.closest('[data-foco]');if(a){pedFoco=a.dataset.foco;const o=S.orders.find(x=>x.id===pedFoco);if(o){pedDia=isoDe(o.t);filtro='todos';if(o.status==='cancelado')verCanc=true}}});
 document.addEventListener('toggle',e=>{if(e.target.id==='cancs')verCanc=e.target.open},true);
 function cardOrd(o){
  const min=Math.round((Date.now()-o.t)/60000),late=!['concluido','cancelado'].includes(o.status)&&min>45;
