@@ -561,6 +561,11 @@ body.cli .top h1{font-weight:900;letter-spacing:-.03em}body.cli .top small{color
 .catacc>summary,.cathd input{font-family:Archivo,Inter,sans-serif}
 .pico{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--sec);font-size:22px;font-style:normal;flex:none}.payo.on .pico{background:#fff}
 .ord .note svg{vertical-align:-2px}
+.festa{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9999}.festa span{position:absolute;top:-48px;animation:cai linear forwards}
+@keyframes cai{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(110vh) rotate(540deg);opacity:.2}}
+.okbig{font-size:56px;line-height:1;text-align:center;animation:pula .7s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes pula{0%{transform:scale(0)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion: reduce){.okbig{animation:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -965,11 +970,11 @@ async function pubPagina(auto){
 }
 function pubAgenda(){if(S!==ADM||pubAutoOff||!ADM.cadastro||!(ADM.loja.tel||'').trim()||(SB_ON&&!SB_USER))return;clearTimeout(pubTimer);pubTimer=setTimeout(()=>{if(pubAutoOff||ADM.pubHash===pubSig())return;if(!SB_ON&&($('dlg').open||tI>=0||modo!=='adm')){pubAgenda();return}publicar(true)},SB_ON?2500:6000)}
 async function pubAberto(){if(!ADM.pubEm&&!ADM.dbEm)return;try{const db=await dbP(15000);if(!db)return;const r=await db.doc('loja/config').get();if(r.exists){const c={...r.data()};c.loja={...c.loja,aberto:ADM.loja.aberto!==false};await db.doc('loja/config').set(c)}}catch(e){}}
-const msgPedido=(f,o)=>[`*Pedido – ${S.loja.nome}*`,`Nome: ${f.nome.trim()}`,...(f.tel?.trim()?[`WhatsApp: ${f.tel.trim()}`]:[]),`Tipo: ${tipoTxt[f.tipo]}`,...(f.tipo==='entrega'?[`Endereço: ${f.end.trim()} – ${f.bairro}`,...(f.ref?.trim()?[`Referência: ${f.ref.trim()}`]:[]),...(f.loc?[`Localização: ${mapaUrl(f.loc)}`]:[])]:[]),`Pagamento: ${f.pag}${f.pag==='Dinheiro'&&f.troco?' (troco para '+f.troco+')':''}`,'',
+const msgPedido=(f,o)=>[`🍔 *Pedido – ${S.loja.nome}*`,`👤 Nome: ${f.nome.trim()}`,...(f.tel?.trim()?[`📱 WhatsApp: ${f.tel.trim()}`]:[]),`${tipoEmo[f.tipo]||'📦'} Tipo: ${tipoTxt[f.tipo]}`,...(f.tipo==='entrega'?[`🏠 Endereço: ${f.end.trim()} – ${f.bairro}`,...(f.ref?.trim()?[`🧭 Referência: ${f.ref.trim()}`]:[]),...(f.loc?[`📍 Localização: ${mapaUrl(f.loc)}`]:[])]:[]),`${pgEmo(f.pag)||'💰'} Pagamento: ${f.pag}${f.pag==='Dinheiro'&&f.troco?' (troco para '+f.troco+')':''}`,'',
  ...o.itens.flatMap(i=>[`• ${i.q}x ${i.nome} — ${brl(i.preco*i.q)}`,...(incl(i).length?['   Vem com: '+incStr(incl(i),i.q)]:[]),...(i.esco?.length?['   Escolhas: '+i.esco.join(' · ')]:[]),...(i.ad?.length?['   Adicionais: '+adJunta(i.ad).join(', ')]:[]),...(i.obs?['   Obs.: '+i.obs]:[])]),'',
- `Itens: ${brl(sub(o))}`,...(o.taxa?[`Entrega: ${brl(o.taxa)}`]:[]),...(o.desc?[`Desconto: −${brl(o.desc)}${f.cupom?' (cupom '+f.cupom.trim().toUpperCase()+')':''}`]:[]),`*Total: ${brl(total(o))}*`].join('\n');
+ `🧾 Itens: ${brl(sub(o))}`,...(o.taxa?[`🛵 Entrega: ${brl(o.taxa)}`]:[]),...(o.desc?[`🎟️ Desconto: −${brl(o.desc)}${f.cupom?' (cupom '+f.cupom.trim().toUpperCase()+')':''}`]:[]),`💰 *Total: ${brl(total(o))}*`,'','Obrigado pelo pedido! 😋'].join('\n');
 function lerMsg(t){
- const L=String(t).split(/\r?\n/).map(x=>x.replace(/\*/g,'').trim());
+ const L=String(t).split(/\r?\n/).map(x=>x.replace(/\*/g,'').trim().replace(/^[\p{Extended_Pictographic}\u{1F3FB}-\u{1F3FF}\uFE0F\u200D\s]+(?=\p{L})/u,''));
  const g=k=>{const l=L.find(x=>norm(x).startsWith(norm(k)+':'));return l?l.slice(l.indexOf(':')+1).trim():''};
  const itens=[];let cur=null;
  for(const l of L){const m=l.match(/^[•\-·]?\s*(\d+)\s*x\s+(.+?)\s+[—–-]+\s*R\$\s*([\d.,]+)\s*$/i);
@@ -1038,8 +1043,8 @@ const pgIco=p=>(p||'').toLowerCase().startsWith('pix')?PIXSVG:`<span aria-hidden
 const tipoEmo={entrega:'🛵',retirada:'🛍️',mesa:'🍽️',balcao:'🏪'};
 
 const botSay=(tel,x)=>{(S.chats[tel]=S.chats[tel]||[]).push({t:Date.now(),x})};
-const msgStatus=o=>({novo:`Recebemos seu pedido #${o.n}! Total ${brl(total(o))}. Avisaremos aqui cada passo.`,preparo:`Seu pedido #${o.n} foi aceito e está sendo preparado. Previsão: ${S.loja.tempo}.`,saiu:`Seu pedido #${o.n} saiu para entrega. Chega em poucos minutos.`,pronto:`Seu pedido #${o.n} está pronto para retirar no balcão.`,concluido:`Pedido #${o.n} entregue. Obrigado pela preferência! Como foi? Responda com uma nota de 1 a 5.`,cancelado:`Seu pedido #${o.n} foi cancelado. Se tiver dúvida, responda "atendente".`})[o.status]||'';
-const waCli=o=>{const n=waNum(o.tel),m=msgStatus(o);return n.length>=12&&m&&o.tipo!=='mesa'?'https://wa.me/'+n+'?text='+encodeURIComponent(`*${S.loja.nome}*\n`+m):''};
+const msgStatus=o=>({novo:`✅ Recebemos seu pedido #${o.n}! 🎉\nTotal: ${brl(total(o))}. Avisaremos aqui cada passo. 😉`,preparo:`👨‍🍳 Seu pedido #${o.n} foi aceito e já está sendo preparado! 🔥\n⏱️ Previsão: ${S.loja.tempo}.`,saiu:`🛵💨 Seu pedido #${o.n} saiu para entrega! Chega em poucos minutos. 📍`,pronto:`🛍️ Seu pedido #${o.n} está pronto para retirar no balcão! ✨`,concluido:`😋 Pedido #${o.n} entregue. Obrigado pela preferência! ❤️\n⭐ Como foi? Responda com uma nota de 1 a 5.`,cancelado:`❌ Seu pedido #${o.n} foi cancelado. Se tiver dúvida, responda "atendente". 🙏`})[o.status]||'';
+const waCli=o=>{const n=waNum(o.tel),m=msgStatus(o);return n.length>=12&&m&&o.tipo!=='mesa'?'https://wa.me/'+n+'?text='+encodeURIComponent(`🍔 *${S.loja.nome}*\n`+m):''};
 const avisar=o=>{
  if(o.tipo==='mesa')return;
  const msg=msgStatus(o);
@@ -1052,8 +1057,11 @@ const ST_CLI={novo:'Recebido pela loja',preparo:'Em preparo',saiu:'Saiu para ent
 const trkHtml=(st,tipo)=>{const fim=st==='pronto'||(st!=='saiu'&&tipo==='retirada')?'Pronto para retirar':'Saiu para entrega';const k={novo:0,preparo:1,saiu:2,pronto:2,concluido:2}[st]??0;
  if(st==='cancelado')return '<li class="x"><i>✕</i><span><b>Pedido cancelado</b><small>Fale com a loja pelo WhatsApp.</small></span></li>';
  return [['Recebido','A loja já tem o seu pedido.'],['Em preparo','Seu lanche está sendo feito.'],[fim,fim==='Saiu para entrega'?'Está a caminho da sua casa.':'Pode vir buscar.']].map(([t,d],i)=>`<li class="${i<=k?'ok':''}"${i===k?' aria-current="step"':''}><i>${i<=k?'✓':i+1}</i><span><b>${t}</b><small>${d}</small></span></li>`).join('')};
+function festa(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const E=['🎉','🍔','🍟','🥤','✨','😋','🎊'],d=document.createElement('div');d.className='festa';d.setAttribute('aria-hidden','true');
+ for(let i=0;i<34;i++){const e=document.createElement('span');e.textContent=E[i%E.length];e.style.left=Math.random()*100+'%';e.style.animationDelay=(Math.random()*.6).toFixed(2)+'s';e.style.animationDuration=(1.8+Math.random()*1.4).toFixed(2)+'s';e.style.fontSize=(20+Math.random()*18|0)+'px';d.appendChild(e)}
+ ($('dlg').open?$('dlg'):document.body).appendChild(d);setTimeout(()=>d.remove(),3800)}
 function telaPedido(id,totP,wa,tipo){
- $('dlgBody').innerHTML=`<div class="mb"><h2>Pedido enviado!</h2><p style="margin:0">A loja já recebeu o seu pedido. Total: <b>${brl(totP)}</b>.</p>${wa?'<p class="note" style="margin:0">Abrimos o WhatsApp com o pedido já escrito para a loja. Lá, é só apertar enviar.</p>':''}<ol class="trk" id="trk">${trkHtml('novo',tipo)}</ol><p class="note" style="margin:0">Esta tela mostra quando o pedido mudar de etapa.</p></div><div class="mf">${wa?`<a class="btn wa" href="${esc(wa)}" target="_blank" rel="noopener">WhatsApp não abriu? Toque aqui</a>`:''}<button type="button" class="p" id="dlgX">Fazer outro pedido</button></div>`;
+ $('dlgBody').innerHTML=`<div class="mb"><div class="okbig" aria-hidden="true">🎉</div><h2>Pedido enviado! 😋</h2><p style="margin:0">A loja já recebeu o seu pedido. Total: <b>${brl(totP)}</b>.</p>${wa?'<p class="note" style="margin:0">Abrimos o WhatsApp com o pedido já escrito para a loja. Lá, é só apertar enviar.</p>':''}<ol class="trk" id="trk">${trkHtml('novo',tipo)}</ol><p class="note" style="margin:0">Esta tela mostra quando o pedido mudar de etapa.</p></div><div class="mf">${wa?`<a class="btn wa" href="${esc(wa)}" target="_blank" rel="noopener">WhatsApp não abriu? Toque aqui</a>`:''}<button type="button" class="p" id="dlgX">Fazer outro pedido</button></div>`;
  $('dlgBody').onclick=ev=>{if(ev.target.id==='dlgX'){try{sessionStorage.removeItem('balcao-ped')}catch(e){}$('dlg').close();render()}};
  if(!$('dlg').open)$('dlg').showModal();
  const tk=async()=>{if(!$('dlg').open||!$('trk'))return;const s2=await sbStatus(id);if(s2&&$('trk'))$('trk').innerHTML=trkHtml(s2,tipo);setTimeout(tk,15000)};tk();
@@ -1235,7 +1243,7 @@ function abrirSacola(){
     sbEnviar(ped).then(id=>{if(!id){bt.disabled=false;bt.textContent='Tentar de novo';$('cErr').textContent='Não deu para enviar agora. Confira a internet e tente de novo.';return}
      const txt=msgPedido(f,{...o,itens:[...o.itens]}),url='https://wa.me/'+waNum(S.loja.tel)+'?text='+encodeURIComponent(txt);cart=[];renderCart();try{sessionStorage.setItem('balcao-ult',id)}catch(e){}
      const wa=S.loja.tel?url:'';try{sessionStorage.setItem('balcao-ped',JSON.stringify({id,tot:totP,url:wa,t:Date.now(),tipo:f.tipo}))}catch(e){}
-     telaPedido(id,totP,wa,f.tipo);
+     telaPedido(id,totP,wa,f.tipo);festa();
      if(wa){let w=null;try{w=window.open(wa,'_blank')}catch(e){}if(w){try{w.opener=null}catch(e){}}else setTimeout(()=>{location.href=wa},700)}});
     return}
    if(S!==ADM){const txt=msgPedido(f,o),url='https://wa.me/'+waNum(S.loja.tel)+'?text='+encodeURIComponent(txt);
