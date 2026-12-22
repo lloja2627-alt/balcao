@@ -789,7 +789,7 @@ let cart=[],view='cardapio',catSel='Todas',chatTel=Object.keys(S.chats)[0]||'11 
 const save=()=>{if(S!==ADM)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}syAgenda();pubAgenda()};
 const ADM=S;let CS=null;
 /* ===== Supabase (versão do GitHub Pages). Preencha url e key (chave anon/publishable). ===== */
-const SB_CFG={url:'https://hzxxdheumrhmwdnhpkhv.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh6eHhkaGV1bXJobXdkbmhwa2h2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3OTUwODksImV4cCI6MjExMzM3MTA4OX0.GNyTpaGpC1sSAwj_mPjwHhWkCDIgaf7jGIQrguRuVOE',slug:'quero-lanche'};
+const SB_CFG={url:'https://hzxxdheumrhmwdnhpkhv.supabase.co',key:'sb_publishable_zHZFb_lclfZOpO__jnoU4Q_YClwbR6b',slug:'quero-lanche'};
 const SB_ON=!!(SB_CFG.url&&SB_CFG.key)&&!window.claude;
 const ART=window.claude||!/^https?:$/.test(location.protocol)?'https://claude.ai/artifact/F2nLd8wan6dL7YNnGnTNvc':location.href.split('#')[0];
 const numBR=x=>+String(x||'').replace(/[^\d,.-]/g,'').replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.')||0;
