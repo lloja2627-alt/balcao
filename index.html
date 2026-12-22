@@ -148,7 +148,8 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:8px;bord
 @media(max-width:700px){.gform{grid-template-columns:1fr 1fr}.gform label:first-child,.gform button{grid-column:1/-1}}
 .glist{display:grid;gap:0;margin-top:6px}.glist>div{display:grid;grid-template-columns:62px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
 .glist .gd{color:var(--mut);font-size:14px}.glist b{font-weight:700;text-align:right}.glist button{min-height:40px;padding:4px 10px}
-.gmes{display:flex;justify-content:space-between;align-items:baseline;margin:18px 0 2px}.gmes h3{margin:0;font-size:18px}
+.gacc{margin-top:14px}.gacc>summary{cursor:pointer;min-height:44px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;list-style:none}.gacc>summary::-webkit-details-marker{display:none}.gacc>summary::before{content:'▸';color:var(--mut)}.gacc[open]>summary::before{transform:rotate(90deg)}.gacc>summary h3{margin:0;font-size:18px}.gacc>summary b{margin-left:auto}.gaccB{display:grid;gap:12px;margin-top:10px}
+@media(prefers-reduced-motion:no-preference){.gacc>summary::before{transition:transform .15s}}
 .relDatas{display:flex;gap:8px;flex-wrap:wrap}.relDatas label{display:grid;gap:2px;font-size:13px;font-weight:600}.relDatas input{min-height:40px;padding:6px 10px}
 .pdvdt{background:#fff4d6;border:1.5px solid var(--yel);border-radius:12px;padding:10px 12px;font-weight:600;display:grid;gap:8px;justify-items:start}
 [hidden]{display:none!important}
@@ -1559,6 +1560,8 @@ const isoT=(iso,base)=>{const [y,m,d]=String(iso).split('-').map(Number);const b
 const gastos=()=>ADM.gastos||(ADM.gastos=[]);
 const MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 const GCATS=['Ingrediente','Embalagens','Transporte','Motoboy','Gás','Luz','Água','Aluguel'],gCats=()=>[...GCATS,...(ADM.gcats||[])],gPags=()=>['Caixa',...(ADM.socios||[]).filter(Boolean).map(n=>'Capital '+n)];
+/* partes do painel que ficam fechadas e abrem ao clicar; lembra o que está aberto enquanto a página está em uso */
+const acAb=new Set(),acAt=k=>`data-ac="${esc(k)}"${acAb.has(k)?' open':''}`;
 let gDraft={item:'',v:'',d:'',cat:'',pag:'Caixa'},gNova=false;
 /* categorias criadas pela loja: ADM.gcats, sincroniza com os outros aparelhos */
 const gCatOps=()=>`<option value="">Escolha</option>${[...new Set([...gCats(),gDraft.cat].filter(Boolean))].map(c=>`<option${gDraft.cat===c?' selected':''}>${esc(c)}</option>`).join('')}<option value="+">+ Nova categoria</option>`;
@@ -1583,7 +1586,7 @@ function vGastos(){carregaX().catch(()=>{});
   <button type="submit" class="p">Lançar gasto</button>
   <div class="gnova" id="gNova" ${gNova?'':'hidden'}>${gNova?gNovaHtml():''}</div>
   <div class="note" id="gErr" role="alert" style="color:var(--red);grid-column:1/-1;min-height:0"></div>
-  <details class="gsoc" style="grid-column:1/-1"${(ADM.socios||[]).some(Boolean)?'':' open'}><summary>Nomes dos sócios${(ADM.socios||[]).some(Boolean)?'':': escreva para poder marcar gastos pagos com o dinheiro de cada um'}</summary>
+  <details class="gsoc" style="grid-column:1/-1" ${acAt('socios')}><summary>Nomes dos sócios${(ADM.socios||[]).some(Boolean)?'':': toque para preencher e marcar gastos pagos com o dinheiro de cada um'}</summary>
    <div class="gsocs"><label>Sócio 1<input id="gS1" maxlength="40" value="${esc((ADM.socios||[])[0]||'')}" autocomplete="off"></label><label>Sócio 2<input id="gS2" maxlength="40" value="${esc((ADM.socios||[])[1]||'')}" autocomplete="off"></label></div></details>
  </form>
  <div class="kpis" style="margin-top:14px">
@@ -1592,7 +1595,7 @@ function vGastos(){carregaX().catch(()=>{});
   <div class="kpi"><span>Vendas este mês</span><b>${brl(vendMes)}</b></div>
   <div class="kpi"><span>Lucro este mês</span><b style="color:${vendMes-gMes<0?'var(--red)':'#1f7a45'}">${brl(vendMes-gMes)}</b><small>vendas menos gastos</small></div>
  </div>
- ${G.length?Object.values(meses).map(m=>`<div class="gmes"><h3>${esc(m.l[0].toUpperCase()+m.l.slice(1))}</h3><b>${brl(m.s)}</b></div><div class="glist">${m.it.map(g=>`<div><span class="gd">${ddmm(g.t)}</span><span>${esc(g.item)}${g.cat||g.pag?`<small class="gmeta">${esc([g.cat,g.pag].filter(Boolean).join(', '))}</small>`:''}</span><b>${brl(g.v)}</b><button type="button" class="g" data-gdel="${g.id}" aria-label="Apagar ${esc(g.item)}">Apagar</button></div>`).join('')}</div>`).join('')
+ ${G.length?Object.values(meses).map(m=>`<details class="card gacc" ${acAt('mes:'+m.l)}><summary><h3>${esc(m.l[0].toUpperCase()+m.l.slice(1))}</h3><span class="note">${m.it.length} gasto${m.it.length>1?'s':''}</span><b>${brl(m.s)}</b></summary><div class="glist">${m.it.map(g=>`<div><span class="gd">${ddmm(g.t)}</span><span>${esc(g.item)}${g.cat||g.pag?`<small class="gmeta">${esc([g.cat,g.pag].filter(Boolean).join(', '))}</small>`:''}</span><b>${brl(g.v)}</b><button type="button" class="g" data-gdel="${g.id}" aria-label="Apagar ${esc(g.item)}">Apagar</button></div>`).join('')}</div></details>`).join('')
  :'<div class="card empty">Nenhum gasto lançado ainda. Comece pelo que você comprou hoje.</div>'}`;
 }
 async function gExcel(){try{await carregaX()}catch(e){toast('Não deu para preparar o Excel agora. Confira a internet.');return}
@@ -1838,7 +1841,7 @@ function adNovo(){const n=$('adNome').value.trim(),v=adValor($('adPreco').value)
  S.adics.push({id:'ad-'+uid(),nome:n,v,on:true,cats:cats().filter(c=>/lanche|combo|burg/i.test(c))});save();render();toast(n+' cadastrado nos adicionais');$('adNome')?.focus()}
 const ENTC={entV:['v','valor por km'],entMin:['min','taxa mínima'],entMax:['max','distância máxima']};
 let entMsg='',entBusca=false;
-function entMuda(t){const v=t.value.trim()===''?0:numBR(t.value),e=S.loja.ent;S.loja.ent={...e,[ENTC[t.id][0]]:Math.max(0,v)};t.value=v>0?String(v).replace('.',','):'';save();$('entRes').innerHTML=entRes()}
+function entMuda(t){const v=t.value.trim()===''?0:numBR(t.value),e=S.loja.ent;S.loja.ent={...e,[ENTC[t.id][0]]:Math.max(0,v)};t.value=v>0?String(v).replace('.',','):'';save();$('entRes').innerHTML=entRes();$('entSum').textContent=entSum()}
 const entRes=()=>{const e=S.loja.ent||{};return entKm(S)?`<p style="margin:0">Exemplo: a 3 km, o cliente paga <strong>${brl(taxaKm(e,3))}</strong>.</p>`:`<div class="frete frav">Falta ${[!Number.isFinite(e.lat)&&'a localização da loja',!(+e.v>0)&&'o valor por km'].filter(Boolean).join(' e ')}. Até lá, continua valendo a taxa por bairro.</div>`};
 function entLocal(p,end){entBusca=false;S.loja.ent={...S.loja.ent,lat:p.lat,lng:p.lng,cid:p.cid||'',end};entMsg='';save();render();toast('Localização da loja salva')}
 async function entAcha(){const t=$('entEnd').value.trim();if(t.length<4){entMsg='Escreva a rua, o número e a cidade da loja.';render();$('entEnd')?.focus();return}
@@ -1855,8 +1858,9 @@ function entAqui(){if(!navigator.geolocation){entMsg='Este aparelho não informa
  entBusca=true;entMsg='Pegando a localização deste aparelho…';render();
  navigator.geolocation.getCurrentPosition(p=>entCoord({lat:+p.coords.latitude.toFixed(6),lng:+p.coords.longitude.toFixed(6)}),
   e=>{entBusca=false;entMsg=e.code===1?'O navegador não liberou a localização. Permita e tente de novo, ou escreva o endereço.':'Não deu para achar a localização agora. Tente de novo ou escreva o endereço.';render()},{enableHighAccuracy:true,timeout:15000,maximumAge:0})}
+const entSum=()=>{const e=entKm(S);return e?brl(e.v)+' por km':S.loja.ent?.modo==='km'?'Por km: falta preencher':'Por bairro'};
 const vEntrega=()=>{const e=S.loja.ent||{},km=e.modo==='km',tem=Number.isFinite(e.lat),n=v=>+v?String(v).replace('.',','):'';
- return `<div class="card grid" id="entCard"><h3>Taxa de entrega</h3>
+ return `<details class="card gacc" style="margin-top:0" id="entCard" ${acAt('entrega')}><summary><h3>Taxa de entrega</h3><span class="note" id="entSum">${entSum()}</span></summary><div class="gaccB">
  <div class="seg" role="group" aria-label="Como cobrar a entrega">${[['bairro','Por bairro'],['km','Por km']].map(([k,t])=>`<button type="button" data-entm="${k}" class="${(km?'km':'bairro')===k?'on':''}" aria-pressed="${(km?'km':'bairro')===k}">${t}</button>`).join('')}</div>
  ${km?`${tem?`<div class="locok"><span>Loja: ${esc(e.end||'')}</span><a href="${esc(mapaUrl(e.lat+','+e.lng))}" target="_blank" rel="noopener">Conferir no mapa</a></div>`:''}
  <label>Endereço da loja<input id="entEnd" value="${esc(e.busca||'')}" placeholder="Rua, número, bairro e cidade" autocomplete="off"></label>
@@ -1867,7 +1871,7 @@ const vEntrega=()=>{const e=S.loja.ent||{},km=e.modo==='km',tem=Number.isFinite(
  <label>Entregar até quantos km (opcional)<input id="entMax" inputmode="decimal" value="${n(e.max)}" placeholder="Sem limite"></label>
  <div id="entRes">${entRes()}</div>
  <div class="note">A distância é a do caminho de carro, só de ida. Mapa ${OSM}</div>`
- :`${S.bairros.map((b,i)=>`<div class="grid" style="grid-template-columns:minmax(0,1fr) 110px auto;align-items:center"><input data-bn="${i}" value="${esc(b[0])}" aria-label="Bairro"><input data-bv="${i}" type="number" step="0.5" value="${b[1]}" aria-label="Taxa"><button type="button" class="g" data-brm="${i}" aria-label="Tirar bairro">×</button></div>`).join('')}<button type="button" class="g" id="addBairro">Adicionar bairro</button>`}</div>`};
+ :`${S.bairros.map((b,i)=>`<div class="grid" style="grid-template-columns:minmax(0,1fr) 110px auto;align-items:center"><input data-bn="${i}" value="${esc(b[0])}" aria-label="Bairro"><input data-bv="${i}" type="number" step="0.5" value="${b[1]}" aria-label="Taxa"><button type="button" class="g" data-brm="${i}" aria-label="Tirar bairro">×</button></div>`).join('')}<button type="button" class="g" id="addBairro">Adicionar bairro</button>`}</div></details>`};
 function vLoja(){
  const R=RAMOS[S.loja.ramo];
  return `<div class="h2row"><h2>Minha loja</h2></div><div class="links" style="grid-template-columns:1fr"><div class="card">  <label>WhatsApp da loja (recebe os pedidos)<input id="lTel" inputmode="tel" value="${esc(S.loja.tel||'')}" placeholder="(22) 99999-9999"></label>${S.loja.tel?'':'<p class="note" style="margin:0;color:var(--red)">Sem o WhatsApp da loja, o cliente não consegue enviar o pedido.</p>'}</div></div>
@@ -2188,7 +2192,7 @@ $('main').addEventListener('change',e=>{
  else if(t.id==='lBV'){S.loja.boasVindas=t.value;save()}
 });
 $('main').addEventListener('input',e=>{const t=e.target;if(t.id==='pdvBusca'){pdvBusca=t.value;const pos=t.selectionStart;render();const n=$('pdvBusca');n.focus();n.setSelectionRange(pos,pos)}else if(t.id==='pdvNome'){pdv().nome=t.value;save()}else if(t.id==='pdvObs'){pdv().obs=t.value;save()}else if(t.id==='pdvTel'){pdv().tel=t.value;save()}else if(t.id==='pdvEnd'){pdv().end=t.value;save();pdvEntLimpa()}else if(t.id==='pdvBairro'&&t.tagName==='INPUT'){pdv().bairro=t.value;save();pdvEntLimpa()}else if(t.id==='pdvTx'){pdvEntN++;if(pdvEnt?.calc)pdvEnt=null;pdv().taxa=t.value;save();pdvTot()}else if(t.id==='pdvRef'){pdv().ref=t.value;save()}else if(t.id==='pdvLoc'){pdv().loc=t.value;save();pdvEntLimpa()}});
-$('main').addEventListener('toggle',e=>{if(e.target.id==='adCard')adAberto=e.target.open;else if(e.target.dataset?.cacc!=null){const c=e.target.dataset.cacc;e.target.open?catAb.add(c):catAb.delete(c)}},true);
+$('main').addEventListener('toggle',e=>{const ac=e.target.dataset?.ac;if(ac){e.target.open?acAb.add(ac):acAb.delete(ac)}else if(e.target.id==='adCard')adAberto=e.target.open;else if(e.target.dataset?.cacc!=null){const c=e.target.dataset.cacc;e.target.open?catAb.add(c):catAb.delete(c)}},true);
 $('main').addEventListener('keydown',e=>{if(e.key==='Enter'&&['adNome','adPreco'].includes(e.target.id)){e.preventDefault();adNovo();return}if(e.key==='Enter'&&e.target.closest('[data-qbox]')&&e.target.matches('input')){e.preventDefault();e.target.closest('[data-qbox]').querySelector('[data-qadd]').click();return}if(e.key==='Enter'&&['pdvNome','pdvMesa','pdvObs'].includes(e.target.id)){e.preventDefault();e.target.dispatchEvent(new Event('change',{bubbles:true}));if(pdv().itens.length)pdvEnviar()}});
 $('main').addEventListener('submit',e=>{if(e.target.id==='waForm'){e.preventDefault();const i=$('waMsg');enviarMsg(i.value);setTimeout(()=>$('waMsg')?.focus(),0)}});
 setInterval(()=>{if(view==='pedidos'&&!$('dlg').open&&!document.activeElement?.matches('input,select,textarea'))render()},30000);
