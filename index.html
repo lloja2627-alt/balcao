@@ -2764,8 +2764,9 @@ $('main').addEventListener('click',e=>{
  else if(b.id==='sbEntrar')sbLogin();
  else if(b.id==='sbSair')sbSair();
  else if(b.id==='cpCli')navigator.clipboard?.writeText(ART+'#cliente').then(()=>toast('Link do cliente copiado')).catch(()=>{const r=document.createRange();r.selectNodeContents($('urlCli')||document.body);getSelection().removeAllRanges();getSelection().addRange(r);toast('Link selecionado: copie com o dedo')});
- else if(d.st){const o=S.orders.find(x=>x.id===d.o);if(o){if(o.tipo!=='mesa'&&o.status==='novo'&&d.st==='preparo')abrePrev(o);else if(o.tipo!=='mesa'&&d.st==='cancelado')abreCanc(o);else mudar(o,d.st)}}
+ else if(d.st){const o=S.orders.find(x=>x.id===d.o);if(o){if(o.ag&&o.status==='novo'&&d.st==='preparo')mudar(o,'preparo',{prev:o.ag});else if(o.tipo!=='mesa'&&o.status==='novo'&&d.st==='preparo')abrePrev(o);else if(o.tipo!=='mesa'&&d.st==='cancelado')abreCanc(o);else mudar(o,d.st)}}
  else if(d.imp){const o=S.orders.find(x=>x.id===d.imp);if(o)imprime(o)}
+ else if(d.agini){const o=S.orders.find(x=>x.id===d.agini);if(o){o.ini=1;save();render();toast(`Pedido #${o.n} foi para Em preparo`,()=>{delete o.ini})}}
  else if(d.prev){const o=S.orders.find(x=>x.id===d.prev);if(o)abrePrev(o)}
  else if(d.copy){const o=S.orders.find(x=>x.id===d.copy);navigator.clipboard?.writeText(comanda(o)).then(()=>toast('Comanda copiada')).catch(()=>toast('Não deu para copiar'))}
  else if(b.id==='simular')simular();
