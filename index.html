@@ -598,6 +598,7 @@ button[data-ed],button[data-aj-o]{--ic:url("data:image/svg+xml,%3Csvg xmlns='htt
 button[data-del],button[data-gdel],button[data-del-o],#pdvLimpa,#ajDel{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2'/%3E%3C/svg%3E")}
 #xlsx,#gXls,#psem{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3'/%3E%3C/svg%3E")}
 #publicar{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5'/%3E%3C/svg%3E")}
+button[data-imp]{display:inline-flex;align-items:center;justify-content:center;gap:8px}button[data-imp]::before{content:'';width:18px;height:18px;flex:none;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat;--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6z'/%3E%3C/svg%3E")}
 #colar,#impLer{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='8' y='2' width='8' height='4' rx='1'/%3E%3Cpath d='M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2'/%3E%3C/svg%3E")}
 button[data-st=preparo],button[data-st=saiu],button[data-st=pronto],button[data-st=concluido],#ajOk,#impOk{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")}
 button[data-st=cancelado]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E")}
@@ -636,6 +637,12 @@ body:not(.cli) .chips button.on{background:var(--ink);color:#fffdf9;border-color
 .eqL{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px}
 .eq{display:grid;gap:12px;align-content:start}.eq h3{font-size:20px;overflow-wrap:anywhere}.eqH{display:flex;justify-content:space-between;align-items:start;gap:10px}.eqH .note{overflow-wrap:anywhere}
 .horL{padding:4px 0;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;min-height:48px;border-bottom:1px solid var(--line)}.horL .opt{margin:0!important;padding:0!important;border:0!important;min-width:92px;min-height:44px}.horT{display:flex;align-items:center;gap:8px}.horT input{width:auto;min-width:88px;min-height:44px;padding:6px 8px!important}
+/* comanda em papel: só aparece na impressão, e na impressão só ela aparece */
+#cup{display:none}
+@media print{html.imp,html.imp body{background:#fff!important;height:auto!important;margin:0!important;padding:0!important}html.imp body>*{display:none!important}html.imp body>#cup{display:block!important}}
+.cup{box-sizing:border-box;width:72mm;margin:0 auto;padding:2mm 0 6mm;background:#fff;color:#000;font:500 12.5px/1.35 Inter,Arial,sans-serif;overflow-wrap:anywhere}.cup.p58{width:48mm;font-size:11.5px}
+.cup *{color:#000}.cup .c{text-align:center}.cup .loja{font-weight:700;font-size:1.15em}.cup .num{font:900 2.1em/1.15 Archivo,Arial,sans-serif}.cup .tipo{font-weight:800;font-size:1.35em}
+.cup hr{border:0;border-top:1.5px dashed #000;margin:2mm 0}.cup .l{display:flex;justify-content:space-between;gap:2mm}.cup .l>span:last-child{white-space:nowrap}.cup .it{margin:0 0 1.8mm;break-inside:avoid}.cup .it .l{font-weight:700;font-size:1.12em}.cup .sb{padding-left:4mm}.cup .ob{font-weight:700;border:1.5px solid #000;padding:.6mm 1.5mm;margin-top:.8mm}.cup .tt{font-weight:800;font-size:1.4em}
 /* aviso de pedido novo: fica no topo de qualquer tela do painel até alguém ver */
 .alm{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0 2px;padding:10px 12px;border-radius:16px;background:var(--warnSoft);color:var(--warnInk);border:2px solid var(--warn)}
 .alm[hidden]{display:none}.almI{font-size:26px;line-height:1}.almT{flex:1 1 180px;min-width:0;display:grid}.almT b{font-size:17px}.almT span{font-size:14px;overflow-wrap:anywhere}
@@ -704,6 +711,7 @@ body.cli #h1Adm,body.gate .pular,body.gate #h1Adm{display:none}
 <div class="acct" id="acct" role="menu" aria-label="Sua conta" hidden></div>
 <div class="tip" id="tip" hidden></div>
 <div class="nuvPop" id="nuvPop" role="status" aria-live="polite"></div>
+<div id="cup" aria-hidden="true"></div>
 <div class="toast" id="toast" role="status" hidden><span id="toastTxt"></span><button id="toastUndo" type="button">Desfazer</button></div>
 
 <script>
@@ -1713,6 +1721,23 @@ function abrirSacola(){if(enviando)return;
 
 /* ---------- painel de pedidos ---------- */
 function comanda(o){return `PEDIDO #${o.n} · ${tipoTxt[o.tipo]}${o.mesa?' '+o.mesa:''} · ${hm(o.t)}\nCliente: ${o.cli}${o.tel?' · '+o.tel:''}\n${o.end?'Endereço: '+o.end+' – '+o.bairro+'\n':''}${o.ref?'Referência: '+o.ref+'\n':''}${o.loc?'Localização: '+mapaUrl(o.loc)+'\n':''}${o.itens.map(i=>`${i.q}x ${i.nome}${incl(i).map(([n,x])=>`\n   - ${n*i.q} ${x}`).join('')}${xt(i).length?' ('+xt(i).join(' · ')+')':''}${i.obs?' — '+i.obs:''}  ${brl(i.preco*i.q)}`).join('\n')}\n${o.taxa?'Entrega: '+brl(o.taxa)+(o.km?' ('+kmTxt(o.km)+')':'')+'\n':''}${o.desc?'Desconto: −'+brl(o.desc)+'\n':''}TOTAL: ${brl(total(o))} · ${o.pag}`}
+/* ---------- comanda em papel ----------
+   Usa a impressão do próprio navegador, na largura da bobina. O papel escolhido é de cada aparelho. */
+let papel=80;try{if(localStorage.getItem('balcao-bobina')==='58')papel=58}catch(e){}
+function cupomHtml(o){const L=(a,b,c='')=>`<div class="l ${c}"><span>${a}</span><span>${b}</span></div>`;
+ return `<div class="cup ${papel===58?'p58':''}"><div class="c loja">${esc(S.loja.nome)}</div><div class="c num">#${esc(o.n)}</div><div class="c tipo">${tipoTxt[o.tipo]||''}${o.mesa?' '+esc(o.mesa):''}</div><div class="c">${ddmm(o.t)} às ${hm(o.t)}</div><hr>
+ <div><b>${esc(o.cli)}</b></div>${o.tel?`<div>${esc(o.tel)}</div>`:''}${o.end?`<div>${esc(o.end)}${o.bairro?' – '+esc(o.bairro):''}</div>`:''}${o.ref?`<div>Referência: ${esc(o.ref)}</div>`:''}${o.km?`<div>Distância: ${kmTxt(o.km)}</div>`:''}<hr>
+ ${o.itens.map(i=>`<div class="it">${L(`${esc(i.q)}x ${esc(i.nome)}`,brl(i.preco*i.q))}${incl(i).map(([n,x])=>`<div class="sb">${n*i.q} ${esc(x)}</div>`).join('')}${xt(i).map(x=>`<div class="sb">${esc(x)}</div>`).join('')}${i.obs?`<div class="ob">Obs.: ${esc(i.obs)}</div>`:''}</div>`).join('')}${o.obs?`<div class="ob">Obs. do pedido: ${esc(o.obs)}</div>`:''}<hr>
+ ${o.taxa||o.desc?L('Itens',brl(sub(o))):''}${o.taxa?L('Entrega',brl(o.taxa)):''}${o.desc?L('Desconto'+(o.cupom?' ('+esc(o.cupom)+')':''),'−'+brl(o.desc)):''}${L('Total',brl(total(o)),'tt')}<div>Pagamento: <b>${esc(o.pag)}</b></div>${o.conf?`<div class="ob">Conferir: ${esc(o.conf)}</div>`:''}
+ <hr><div class="c">Não é documento fiscal</div></div>`}
+async function imprime(o){const c=$('cup');c.innerHTML=cupomHtml(o);
+ /* mede a altura fora da tela, para a folha sair do tamanho do pedido e não sobrar papel */
+ c.style.cssText='display:block;position:absolute;left:-9999px;top:0';try{await document.fonts?.ready}catch(e){}
+ const mm=Math.max(50,Math.ceil(c.firstElementChild.getBoundingClientRect().height*25.4/96)+3);c.style.cssText='';
+ let st=$('cupPg');if(!st){st=document.createElement('style');st.id='cupPg';document.head.append(st)}st.textContent=`@page{size:${papel}mm ${mm}mm;margin:0}`;
+ document.documentElement.classList.add('imp');try{window.print()}catch(e){toast('Este navegador não abriu a impressão. Use Copiar comanda.')}}
+/* limpa só no próximo toque ou tecla: no celular a folha é montada depois que print() volta, e às vezes depois do afterprint */
+for(const ev of ['pointerdown','keydown'])addEventListener(ev,()=>{const h=document.documentElement;if(!h.classList.contains('imp'))return;h.classList.remove('imp');$('cupPg')?.remove();$('cup').innerHTML=''},true);
 let pedFoco=null,verCanc=false;
 /* Excluir um pedido do link apaga também a cópia que o cliente enviou. Fica anotado em ADM.exc até o banco confirmar:
    sem internet ou com a página fechada, tenta de novo depois. Os primeiros segundos são o tempo do Desfazer. */
@@ -1733,7 +1758,7 @@ function cardOrd(o){
  <div>${o.itens.map(i=>`<b>${esc(i.q)}× ${esc(i.nome)}</b>${incl(i).length?`<ul class="inc">${incl(i).map(([n,x])=>`<li>${n*i.q} ${esc(x)}</li>`).join('')}</ul>`:''}${xt(i).length?` <span class="note">${xt(i).map(esc).join(' · ')}</span>`:''}`).join('<br>')}</div>${o.itens.filter(i=>i.obs).map(i=>`<div class="obsx">“${esc(i.obs)}”${o.itens.length>1?` <small>(${esc(i.nome)})</small>`:''}</div>`).join('')}${o.obs?`<div class="obsx">“${esc(o.obs)}”</div>`:''}
  ${o.end?`<div class="note">${esc(o.end)} – ${esc(o.bairro)}${o.km?' · '+kmTxt(o.km):''}</div>`:''}${locHtml(o)}${o.conf?`<div class="obsx confv">⚠ ${esc(o.conf)}</div>`:''}<div class="note">${o.pag?pgIco(o.pag)+' ':''}${esc(o.pag)}${o.cupom?' · cupom '+esc(o.cupom):''}</div>
  ${o.status==='cancelado'&&o.mot?`<div class="note">Motivo: ${esc(o.mot)}</div>`:''}${pv?`<div class="pvl"><span>${o.prev?`Previsão <b>${hBr(o.prev)}</b>`:'Sem hora marcada'}</span><button type="button" class="g" data-prev="${esc(o.id)}" aria-label="${o.prev?'Mudar':'Marcar'} a previsão do pedido ${esc(o.n)}">${o.prev?'Mudar':'Marcar hora'}</button></div>`:''}
- <div class="acts">${nx.map(a=>`<button type="button" class="${a[2]}" data-st="${a[0]}" data-o="${esc(o.id)}">${a[1]}</button>`).join('')}${o.status==='concluido'&&!pode('pedidos_excluir')?'':`<button type="button" class="g" data-aj-o="${esc(o.id)}">Ajustar</button>`}<button type="button" class="g" data-copy="${esc(o.id)}">Copiar comanda</button>${waCli(o)?`<a class="btn wa" href="${esc(waCli(o))}" target="_blank" rel="noopener">${em3('💬')} Avisar no WhatsApp</a>`:''}${['novo','preparo'].includes(o.status)?`<button type="button" class="g" data-st="cancelado" data-o="${esc(o.id)}">Cancelar</button>`:''}${o.status==='cancelado'?`<button type="button" class="g" data-st="novo" data-o="${esc(o.id)}">Reabrir pedido</button>${pode('pedidos_excluir')?`<button type="button" class="g del" data-del-o="${esc(o.id)}">Excluir pedido</button>`:''}`:''}</div></article>`;
+ <div class="acts">${nx.map(a=>`<button type="button" class="${a[2]}" data-st="${a[0]}" data-o="${esc(o.id)}">${a[1]}</button>`).join('')}${o.status==='concluido'&&!pode('pedidos_excluir')?'':`<button type="button" class="g" data-aj-o="${esc(o.id)}">Ajustar</button>`}<button type="button" class="g" data-imp="${esc(o.id)}">Imprimir</button><button type="button" class="g" data-copy="${esc(o.id)}">Copiar comanda</button>${waCli(o)?`<a class="btn wa" href="${esc(waCli(o))}" target="_blank" rel="noopener">${em3('💬')} Avisar no WhatsApp</a>`:''}${['novo','preparo'].includes(o.status)?`<button type="button" class="g" data-st="cancelado" data-o="${esc(o.id)}">Cancelar</button>`:''}${o.status==='cancelado'?`<button type="button" class="g" data-st="novo" data-o="${esc(o.id)}">Reabrir pedido</button>${pode('pedidos_excluir')?`<button type="button" class="g del" data-del-o="${esc(o.id)}">Excluir pedido</button>`:''}`:''}</div></article>`;
 }
 function resumoDia(dia=Date.now(),rot='hoje'){const hoje=dayKey(dia),hj=S.orders.filter(o=>dayKey(o.t)===hoje&&o.status!=='cancelado'),fat=hj.reduce((a,o)=>a+total(o),0);
  const pr=hj.map(o=>{const a=o.ts?.preparo||o.t,f=o.ts?.pronto||o.ts?.saiu;return f?(f-a)/6e4:null}).filter(x=>x!=null&&x>0&&x<240);
@@ -1756,6 +1781,7 @@ function vPedidos(){
   <select id="filtro" aria-label="Filtrar por tipo" style="width:auto">${[['todos','Todos os tipos'],['balcao','Balcão'],['entrega','Entrega'],['retirada','Retirada'],['mesa','Mesa']].map(f=>`<option value="${f[0]}" ${f[0]===filtro?'selected':''}>${f[1]}</option>`).join('')}</select>
   ${dono()?`<label class="sw"><input type="checkbox" id="autoAc" ${S.loja.auto?'checked':''}> Aceitar sozinho</label>`:''}
   <label class="sw"><input type="checkbox" id="somLiga" ${almLiga?'checked':''}> <span id="somTxt">Som de pedido novo</span></label>
+  <select id="bobina" aria-label="Largura do papel da impressora" style="width:auto">${[80,58].map(x=>`<option value="${x}" ${papel===x?'selected':''}>Papel de ${x} mm</option>`).join('')}</select>
   <button type="button" class="p" id="colar">Colar pedido do WhatsApp</button></div></div>
  ${outro?`<div class="card diaBar" role="status"><span>Você está vendo os pedidos de <b>${rot==='ontem'?'ontem, '+ddmm(dia):ddmm(dia)}</b>.${abertosHoje?` <b class="diaNovo">Hoje há ${abertosHoje} pedido${abertosHoje>1?'s':''} em andamento.</b>`:''}</span><button type="button" class="p" data-pdia="">Voltar para hoje</button></div>`:''}
  ${resumoDia(dia,rot)}<div class="board" tabindex="0" role="region" aria-label="Pedidos por etapa">${cols.map(([t,sts])=>{const l=os.filter(o=>sts.includes(o.status)&&(t!=='Concluídos hoje'||dayKey(o.t)===dk)).sort((a,b)=>t===tC?b.t-a.t:a.t-b.t);
@@ -2438,7 +2464,7 @@ const GUIA=[
   p:['Toque nos produtos: cada toque soma 1. Use a busca para achar rápido.','Escolha Retirada no balcão (escreva o nome) ou Delivery (nome, endereço e bairro: a taxa entra pelo bairro, ou toque em Calcular entrega se você cobra por km).','Ajuste quantidades com − e + e escreva uma observação, se precisar.','Toque em Enviar para a cozinha. O pedido aparece em Pedidos, já em preparo.','Na mesa, os itens também entram na conta da mesa. Feche em Mesas quando o cliente pedir a conta.'],
   dica:'Chame o cliente pelo nome quando o pedido ficar pronto: o nome aparece grande no painel.'},
  {v:'pedidos',t:'Cuidar dos pedidos',d:'Cada pedido anda da esquerda para a direita, coluna por coluna.',
-  p:['Pedido do link toca um som até alguém ver. Deixe o painel aberto e a tela ligada para ouvir. A chave Som de pedido novo vale só para aquele aparelho.','Em Novos, confira os itens, toque em Aceitar e escolha em quanto tempo fica pronto ou chega. O cliente vê a hora na tela do pedido, e você muda quando quiser.','Precisou cancelar? Escolha o motivo: ele aparece para o cliente.','Em Em preparo, quando ficar pronto, toque em Saiu para entrega (ou Pronto, na retirada).','Quando o cliente receber, toque em Entregue ou Retirado.','Errou? Use Desfazer na mensagem que aparece embaixo.','Copiar comanda copia o pedido inteiro para colar e imprimir ou mandar ao motoboy.'],
+  p:['Pedido do link toca um som até alguém ver. Deixe o painel aberto e a tela ligada para ouvir. A chave Som de pedido novo vale só para aquele aparelho.','Em Novos, confira os itens, toque em Aceitar e escolha em quanto tempo fica pronto ou chega. O cliente vê a hora na tela do pedido, e você muda quando quiser.','Precisou cancelar? Escolha o motivo: ele aparece para o cliente.','Em Em preparo, quando ficar pronto, toque em Saiu para entrega (ou Pronto, na retirada).','Quando o cliente receber, toque em Entregue ou Retirado.','Errou? Use Desfazer na mensagem que aparece embaixo.','Imprimir abre a impressão do aparelho com a comanda na largura da bobina. Escolha antes o papel, 80 ou 58 mm, no alto da tela.','Copiar comanda copia o pedido inteiro para mandar ao motoboy.'],
   dica:'Cada etapa manda uma mensagem automática para o cliente no WhatsApp. Ligue "Aceitar sozinho" nos horários de pico.'},
  {v:'whatsapp',t:'Atender pelo WhatsApp',d:'O robô responde as perguntas mais comuns por você.',
   p:['Escolha uma conversa na lista (ou toque em Nova conversa de teste).','Escreva como cliente: "oi", "2" (onde está meu pedido), "3" (horário e taxas) ou "4" (falar com uma pessoa).','Quando o cliente pede uma pessoa, o robô para de responder. Troque "Cliente" por "Equipe" para responder você.','Para o robô voltar, o cliente manda "menu".'],
@@ -2698,6 +2724,7 @@ $('main').addEventListener('click',e=>{
  else if(b.id==='sbSair')sbSair();
  else if(b.id==='cpCli')navigator.clipboard?.writeText(ART+'#cliente').then(()=>toast('Link do cliente copiado')).catch(()=>{const r=document.createRange();r.selectNodeContents($('urlCli')||document.body);getSelection().removeAllRanges();getSelection().addRange(r);toast('Link selecionado: copie com o dedo')});
  else if(d.st){const o=S.orders.find(x=>x.id===d.o);if(o){if(o.tipo!=='mesa'&&o.status==='novo'&&d.st==='preparo')abrePrev(o);else if(o.tipo!=='mesa'&&d.st==='cancelado')abreCanc(o);else mudar(o,d.st)}}
+ else if(d.imp){const o=S.orders.find(x=>x.id===d.imp);if(o)imprime(o)}
  else if(d.prev){const o=S.orders.find(x=>x.id===d.prev);if(o)abrePrev(o)}
  else if(d.copy){const o=S.orders.find(x=>x.id===d.copy);navigator.clipboard?.writeText(comanda(o)).then(()=>toast('Comanda copiada')).catch(()=>toast('Não deu para copiar'))}
  else if(b.id==='simular')simular();
@@ -2775,6 +2802,7 @@ $('main').addEventListener('change',e=>{
  else if(ENTC[t.id])entMuda(t)
  else if(t.id==='pdvTel'){pdv().tel=t.value;save()}
  else if(t.id==='pdvEnd'){pdv().end=t.value;save()}
+ else if(t.id==='bobina'){papel=t.value==='58'?58:80;try{localStorage.setItem('balcao-bobina',papel)}catch(e){}toast(`Este aparelho imprime em papel de ${papel} mm`)}
  else if(t.id==='somLiga'){almLiga=t.checked;try{localStorage.setItem('balcao-som',almLiga?'1':'0')}catch(e){}if(almLiga){const c=almAudio();c?.resume?.().then(()=>{if(!almNovos().length)almToca(1);alarme()}).catch(()=>{})}alarme()}
  else if(t.id==='autoAc'){S.loja.auto=t.checked;save()}
  else if(d.adn!==undefined){const a=S.adics[+d.adn],n=t.value.trim();if(!n||S.adics.some(x=>x!==a&&norm(x.nome)===norm(n))){toast(n?n+' já está na lista':'O ingrediente precisa de um nome');t.value=a.nome;return}a.nome=n;save()}
