@@ -31,4 +31,11 @@ O dono cria os logins em **Atendentes**, no painel, e escolhe o que cada pessoa 
 - Configuração nova no painel (`ADM.x`, linha `c:x`) nasce fechada para atendente. Para liberar, inclua em `privado.atendente_le`.
 - Para publicar em outro projeto: primeiro a migração, depois a função, por último o site.
 
+## Privacidade, termos e dados da empresa
+
+- Os textos ficam em `LEGTXT`, no `index.html`, e abrem em `#privacidade`, `#termos` e `#trocas`. Se o site passar a guardar ou enviar outro dado, mude o texto e a data (`LEG_DATA`) junto.
+- Nome, CNPJ ou CPF, endereço e e-mail são preenchidos pelo dono em **Minha loja → Dados legais** e aparecem no fim do cardápio.
+- O cardápio não usa cookies nem ferramentas de rastreamento. Se um dia usar, é preciso pedir consentimento antes.
+- As fontes Inter e Archivo ficam em `fonts/` (licença SIL OFL 1.1), sem depender do Google.
+
 Ilustrações: Fluent Emoji 3D, © Microsoft, licença MIT. Foto do hambúrguer: Renee Comet, National Cancer Institute (domínio público).
