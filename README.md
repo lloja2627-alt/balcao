@@ -28,7 +28,17 @@ O dono cria os logins em **Atendentes**, no painel, e escolhe o que cada pessoa 
 
 - Quem barra o acesso é o banco (tabela `atendentes` e as regras em `supabase/migrations/20261222210000_atendentes.sql`). O painel só esconde o que a pessoa não pode usar.
 - Criar login, trocar senha e excluir passam pela função `supabase/functions/atendentes`, que só aceita o dono.
+- Só Balcão ou Mesas: vê os pedidos que a própria pessoa lançou e os das mesas. Os outros clientes e os cupons ficam com quem tem Pedidos.
+- O banco aceita no máximo 15 pedidos do link por minuto (`privado.limite_de_pedidos`).
+- O que vem do banco passa por `formLinha` antes de entrar no painel. Campo novo com número ou texto deve entrar lá também.
 - Configuração nova no painel (`ADM.x`, linha `c:x`) nasce fechada para atendente. Para liberar, inclua em `privado.atendente_le`.
 - Para publicar em outro projeto: primeiro a migração, depois a função, por último o site.
+
+## Privacidade, termos e dados da empresa
+
+- Os textos ficam em `LEGTXT`, no `index.html`, e abrem em `#privacidade`, `#termos` e `#trocas`. Se o site passar a guardar ou enviar outro dado, mude o texto e a data (`LEG_DATA`) junto.
+- Nome, CNPJ ou CPF, endereço e e-mail são preenchidos pelo dono em **Minha loja → Dados legais** e aparecem no fim do cardápio.
+- O cardápio não usa cookies nem ferramentas de rastreamento. Se um dia usar, é preciso pedir consentimento antes.
+- As fontes Inter e Archivo ficam em `fonts/` (licença SIL OFL 1.1), sem depender do Google.
 
 Ilustrações: Fluent Emoji 3D, © Microsoft, licença MIT. Foto do hambúrguer: Renee Comet, National Cancer Institute (domínio público).
