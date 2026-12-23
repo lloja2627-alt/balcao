@@ -65,7 +65,7 @@ main{padding:20px max(16px,4vw) 120px;max-width:1240px;margin:auto}
 .cathd{display:flex;gap:6px;align-items:center}.cathd input{font-family:Archivo;font-weight:800;font-size:18px}.cathd button{flex:none;width:44px;padding:0}
 .pitem{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
 .pitem svg,.pitem img{width:56px;height:56px;border-radius:12px;background:var(--red2);object-fit:cover}
-.agS{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px}.agS select{width:100%;min-height:48px}.esco{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px}.esco button{display:grid;gap:2px;justify-items:start;text-align:left;min-height:56px;padding:10px 14px;background:var(--card);color:var(--ink);border:1.5px solid var(--line)}.esco small{font-weight:400;color:var(--mut);font-size:14px}.pvl{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px}.pvl button{min-height:44px;padding:6px 12px;font-size:14px}
+.cupD summary{cursor:pointer;line-height:1.4;padding:11px 0;font-weight:600}#addCupom.salva::before{display:none}.cupS{border:0;padding:0;margin:10px 0;display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.cupS legend{padding:0;margin-bottom:6px}.cupS label{position:relative;display:grid;place-items:center;min-height:44px;margin:0;border:1.5px solid var(--line);border-radius:12px;font-size:13px;cursor:pointer}.cupS input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}.cupS label:has(:checked){background:var(--red2);border-color:var(--red);color:var(--redInk);font-weight:700}.cupS label:has(:focus-visible){outline:3px solid var(--red);outline-offset:2px}.cupV{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.agS{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px}.agS select{width:100%;min-height:48px}.esco{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px}.esco button{display:grid;gap:2px;justify-items:start;text-align:left;min-height:56px;padding:10px 14px;background:var(--card);color:var(--ink);border:1.5px solid var(--line)}.esco small{font-weight:400;color:var(--mut);font-size:14px}.pvl{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px}.pvl button{min-height:44px;padding:6px 12px;font-size:14px}
 .pitem.off>:not(.pact,.volta){opacity:.55}.volta{grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap;align-items:end;padding:4px 0 10px}.volta label{flex:0 1 auto}.volta select,.volta input{min-height:44px;width:auto;max-width:100%}.volta .note{align-self:center;flex:1 1 180px}.pact{display:flex;gap:6px;flex-wrap:wrap;justify-content:end;align-items:center}.pact button{min-height:40px;padding:6px 10px;font-size:14px}
 @media(max-width:640px){.pitem{grid-template-columns:56px minmax(0,1fr)}.pact{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.pact label{grid-column:1/-1}}
 .opts{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr))}
@@ -819,6 +819,9 @@ function formProd(v){if(!ehObj(v)||!idOk(v.id))return null;const p={...v};p.nome
 function formGasto(v){if(!ehObj(v)||!idOk(v.id))return null;const g={...v};poeNum(g,['t','v']);poeTxt(g,['item','cat','pag']);return g}
 const formAdic=v=>{if(!ehObj(v)||!idOk(v.id))return null;const a={...v};poeNum(a,['v']);poeTxt(a,['nome']);poeLista(a,['cats'],ehTxt);return a};
 const formMesa=v=>{if(!ehObj(v)||!Number.isFinite(v.n))return null;const m={...v,itens:(Array.isArray(v.itens)?v.itens:[]).filter(ehObj).map(formItem)};poeNum(m,['pessoas']);return m};
+/* validade, dias e limite de usos são opcionais: o que vem com formato errado some, e o cupom continua valendo sem aquela regra */
+const formCupom=v=>{if(!ehObj(v)||!ehTxt(v.cod))return null;const c={...v};if(c.ate!==undefined&&!/^\d{4}-\d\d-\d\d$/.test(c.ate))delete c.ate;
+ if(c.dias!==undefined){c.dias=(Array.isArray(c.dias)?c.dias:[]).filter(d=>Number.isInteger(d)&&d>=0&&d<7);if(!c.dias.length)delete c.dias}if(c.max!==undefined&&!(Number.isInteger(c.max)&&c.max>0))delete c.max;return c};
 const formBairro=b=>Array.isArray(b)&&ehTxt(b[0])?[b[0],Number.isFinite(+b[1])?+b[1]:0]:null;
 const lista=(v,f)=>Array.isArray(v)?v.map(f).filter(Boolean):undefined;
 /* uma linha da tabela "painel"; undefined = formato errado, ignora */
@@ -828,7 +831,7 @@ function formLinha(k,v){const id=k.slice(2),t=k[0];
  if(t==='g'){const g=formGasto(v);return g&&g.id===id?g:undefined}
  if(t!=='c'||!/^[A-Za-z0-9]{1,40}$/.test(id))return undefined;
  if(id==='ordem')return lista(v,x=>idOk(x)?x:null);if(id==='adics')return lista(v,formAdic);if(id==='mesas')return lista(v,formMesa);if(id==='bairros')return lista(v,formBairro);
- if(id==='catOrd'||id==='gcats')return lista(v,x=>ehTxt(x)?x:null);if(id==='cupons')return lista(v,c=>ehObj(c)&&ehTxt(c.cod)?c:null);if(id==='socios')return Array.isArray(v)?v:undefined;
+ if(id==='catOrd'||id==='gcats')return lista(v,x=>ehTxt(x)?x:null);if(id==='cupons')return lista(v,formCupom);if(id==='socios')return Array.isArray(v)?v:undefined;
  if(id==='loja')return ehObj(v)?v:undefined;return v}
 const seedState=()=>{
  const prods=QUERO.map((x,i)=>({id:'q'+(i+1),cat:x[0],nome:x[1],desc:x[2],preco:x[3],ic:x[4],on:true,ad:[],tipo:x[0]==='Combos'?'combo':'produto',grupos:[],inclui:parseInc(x[5]||'')}));
@@ -1074,10 +1077,18 @@ const limpaItem=i=>{const p=ADM.prods.find(p=>p.id===i.pid),L=x=>Array.isArray(x
 const cupomBase=(c,itens)=>itens.reduce((s,i)=>s+(!c.pid||i.pid===c.pid?i.preco*i.q:0),0);
 const cupomDesc=(c,itens,taxa)=>{const b=cupomBase(c,itens);return !b?0:c.tipo==='frete'?taxa:Math.max(0,Math.min(b,c.tipo==='%'?b*c.v/100:c.v))};
 const cupomItem=c=>c.pid?S.prods.find(p=>p.id===c.pid)?.nome||'':'';
+/* c.ate (AAAA-MM-DD, vale o dia todo), c.dias (0 = domingo) e c.max (total de usos). Vale o dia em que o pedido é entregue, na hora de Brasília.
+   O banco confere as mesmas regras quando o pedido entra (confere_regras_cupom). */
+const cupUsos=c=>ADM.orders.filter(o=>o.sbId&&o.status!=='cancelado'&&(o.cupom||'').trim().toUpperCase()===c.cod).length;
+const cupAcabou=c=>!!c.acabou||(S===ADM&&c.max>0&&cupUsos(c)>=c.max);
+const diaBr=t=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).format(t);
+const cupAte=c=>c.ate.slice(8)+'/'+c.ate.slice(5,7);
+const cupDias=c=>{const L=[1,2,3,4,5,6,0].filter(d=>c.dias.includes(d)).map(d=>DIAS[d]);return L.length>1?L.slice(0,-1).join(', ')+' e '+L.at(-1):L[0]};
+const cupFora=(c,t)=>c.ate&&diaBr(t)>c.ate?`Este cupom valia até ${cupAte(c)}.`:c.dias&&!c.dias.includes(Math.floor(horW(t)/1440))?`Este cupom vale só para pedidos de ${cupDias(c)}.`:'';
 /* total pelo cardápio deste painel; avisa quando o pedido chega mais barato */
 function valorCardapio(o){let s=0;const its=[];for(const i of o.itens){const p=ADM.prods.find(p=>p.id===i.pid);if(!p)return null;const la=adDe(p,1);const preco=+p.preco+i.ad.reduce((t,a)=>t+(+la.find(x=>x[0]===a[0])?.[1]||0),0);s+=preco*i.q;its.push({pid:i.pid,q:i.q,preco})}
  const ek=entKm(ADM),taxa=o.tipo!=='entrega'?0:ek?(o.km?taxaKm(ek,o.km):0):+(ADM.bairros.find(b=>b[0]===o.bairro)?.[1]||0),c=ADM.cupons.find(c=>c.cod===o.cupom.trim().toUpperCase());
- return Math.max(0,s+taxa-(c&&s>=c.min?cupomDesc(c,its,taxa):0))}
+ return Math.max(0,s+taxa-(c&&s>=c.min&&!cupFora(c,o.t)?cupomDesc(c,its,taxa):0))}
 function confEntrega(o){const e=entKm(ADM);if(!e||o.tipo!=='entrega')return '';if(!o.km)return 'Taxa de entrega não calculada. Combine com o cliente e toque em Ajustar.';
  const p=coordDe(o.loc),lr=p?reta(e,p):0;if(lr>o.km+.3)return `Confira a taxa: a localização enviada fica a mais de ${kmTxt(lr)} da loja, e o pedido veio com ${kmTxt(o.km)}.`;
  return +e.max>0&&o.km>+e.max?`Fora da sua área de entrega: ${kmTxt(o.km)}.`:''}
@@ -1092,7 +1103,7 @@ function confPedido(o){const R=[],vc=valorCardapio(o);
  const cod=o.cupom.trim().toUpperCase();if(cod){const tel=waNum(o.tel),n=tel?ADM.orders.filter(x=>x!==o&&x.status!=='cancelado'&&(x.cupom||'').trim().toUpperCase()===cod&&waNum(x.tel)===tel).length:0;
   if(n)R.push(`Cupom ${cod} já usado ${n===1?'1 vez':n+' vezes'} por este WhatsApp.`);else if(!tel)R.push(`Cupom ${cod} sem WhatsApp: não dá para saber se o cliente já usou.`)}
  const ce=confEntrega(o);if(ce)R.push(ce);return R.join(' ')}
-async function sbCupom(cod){const sb=await sbP();if(!sb||!LOJA_ID)throw 0;const {data,error}=await sb.rpc('cupom_da_loja',{p_loja:LOJA_ID,p_cod:cod});if(error)throw error;return data||null}
+async function sbCupom(cod){const sb=await sbP();if(!sb||!LOJA_ID)throw 0;const {data,error}=await sb.rpc('cupom_da_loja',{p_loja:LOJA_ID,p_cod:cod});if(error)throw error;return data?formCupom(data):null}
 /* O código do pedido nasce uma vez por sacola e só muda depois que a loja recebe. Se a resposta se perder e o cliente
    tocar de novo, o banco recusa o código repetido: o pedido não entra duas vezes. */
 let envio=null;const ENVMAX=20000;
@@ -1650,13 +1661,15 @@ function abrirSacola(){if(enviando)return;
  /* no link do cliente, o código é conferido no banco: a lista de cupons não fica na página */
  const cupLink=S!==ADM&&SB_ON,cupCod=()=>f.cupom.trim().toUpperCase();let ck={};
  const cupUsado=()=>!!ck.usado&&ck.cod===cupCod()&&ck.usado===waNum(f.tel);
- const confere=async()=>{const cod=cupCod();if(!cupLink||!cod||(ck.cod===cod&&!ck.erro))return;const x=ck={cod,calc:1};try{x.c=await sbCupom(cod)}catch(e){x.erro=1}x.calc=0;if(ck===x&&$('cCupom')){keep();reTaxa()}};
+ /* nao: o banco acabou de recusar o código */
+ const quandoT=()=>agLig()&&f.ag||Date.now();
+ const confere=async nao=>{const cod=cupCod();if(!cupLink||!cod||(ck.cod===cod&&!ck.erro))return;const x=ck={cod,calc:1};try{x.c=await sbCupom(cod)}catch(e){x.erro=1}x.calc=0;if(nao&&x.c&&!cupAcabou(x.c)&&!cupFora(x.c,quandoT()))x.c=null;if(ck===x&&$('cCupom')){keep();reTaxa()}};
  /* pedido agendado: com a loja fechada, é a única forma de pedir */
  const agLig=()=>agHoras(S.loja).length>0&&(!aberta(S.loja)||f.qd==='ag'),podePedir=()=>aberta(S.loja)||agHoras(S.loja).length>0;
  const draw=()=>{
   const ek=f.tipo==='entrega'&&entKm(S),o={itens:cart,taxa:f.tipo!=='entrega'?0:ek?(f.ent?.km?f.ent.taxa:0):(S.bairros.find(b=>b[0]===f.bairro)||[0,0])[1],desc:0};if(ek){if(f.ent?.km)o.km=f.ent.km;else o.semTaxa=1}if(agLig()&&f.ag)o.ag=f.ag;
   const cod=cupCod(),usado=cupUsado(),c=cupLink?(ck.cod===cod&&!usado?ck.c:null):S.cupons.find(c=>c.cod===cod);let cupMsg='';
-  if(cod){if(cupLink&&(ck.cod!==cod||ck.calc))cupMsg='Conferindo o cupom…';else if(ck.erro&&cupLink)cupMsg='Não deu para conferir o cupom agora. Confira a internet e tente de novo.';else if(usado)cupMsg='Você já usou este cupom. Cada cliente usa 1 vez. O pedido segue sem o desconto.';else if(!c)cupMsg='Cupom não encontrado.';else if(sub(o)<c.min)cupMsg=`Vale para pedidos a partir de ${brl(c.min)}.`;else if(!cupomBase(c,cart))cupMsg=cupomItem(c)?`Este cupom vale só para ${cupomItem(c)}. Coloque esse item na sacola para usar.`:'Este cupom vale para um item que saiu do cardápio.';
+  if(cod){if(cupLink&&(ck.cod!==cod||ck.calc))cupMsg='Conferindo o cupom…';else if(ck.erro&&cupLink)cupMsg='Não deu para conferir o cupom agora. Confira a internet e tente de novo.';else if(usado)cupMsg='Você já usou este cupom. Cada cliente usa 1 vez. O pedido segue sem o desconto.';else if(!c)cupMsg='Cupom não encontrado.';else if(cupFora(c,o.ag||Date.now()))cupMsg=cupFora(c,o.ag||Date.now())+' O pedido segue sem o desconto.';else if(cupAcabou(c))cupMsg='Este cupom já acabou. O pedido segue sem o desconto.';else if(sub(o)<c.min)cupMsg=`Vale para pedidos a partir de ${brl(c.min)}.`;else if(!cupomBase(c,cart))cupMsg=cupomItem(c)?`Este cupom vale só para ${cupomItem(c)}. Coloque esse item na sacola para usar.`:'Este cupom vale para um item que saiu do cardápio.';
    else{o.desc=cupomDesc(c,cart,o.taxa);cupMsg=`Cupom aplicado${c.pid&&c.tipo!=='frete'?' em '+cupomItem(c):''}: −${brl(o.desc)}`}}
   return{o,cupMsg};
  };
@@ -1723,8 +1736,8 @@ function abrirSacola(){if(enviando)return;
    if(tx){erroEnv(tx);if($('enviar'))$('enviar').textContent='Fazer pedido';return}
    const foi=[...cart],itens=foi.map(i=>({...i})),ped={cli:f.nome.trim(),tel:(f.tel||'').trim(),tipo:f.tipo,itens,pag:f.pag+(f.pag==='Dinheiro'&&f.troco?` (troco p/ ${f.troco})`:''),bairro:f.tipo==='entrega'?f.bairro:'',end:f.tipo==='entrega'?f.end.trim():'',ref:f.tipo==='entrega'?(f.ref||'').trim():'',loc:f.tipo==='entrega'?(f.loc||''):'',taxa:o.taxa,...(o.km?{km:o.km}:{}),...(o.ag?{ag:o.ag}:{}),desc:o.desc,cupom:o.desc?f.cupom.trim().toUpperCase():''};
    const totP=total({...o,itens});R=R||await sbEnviar(ped);const {id,cupom}=R;
-   if(!id&&cupom){if(cupom==='cupom_usado')ck.usado=waNum(ped.tel);else if(cupom==='cupom_invalido')ck={cod:cupCod(),c:null};
-    erroEnv(cupom==='cupom_usado'?'Você já usou este cupom. Tiramos o desconto: confira o total e toque de novo em Fazer pedido.':cupom==='cupom_sem_whatsapp'?'Para usar o cupom, preencha seu WhatsApp com DDD.':'Este cupom não vale mais. Confira o total e toque de novo em Fazer pedido.');if($('enviar'))$('enviar').textContent='Fazer pedido';return}
+   if(!id&&cupom){if(cupom==='cupom_usado')ck.usado=waNum(ped.tel);else if(cupom==='cupom_invalido')ck={};
+    erroEnv(cupom==='cupom_usado'?'Você já usou este cupom. Tiramos o desconto: confira o total e toque de novo em Fazer pedido.':cupom==='cupom_sem_whatsapp'?'Para usar o cupom, preencha seu WhatsApp com DDD.':'Este cupom não vale mais. Confira o total e toque de novo em Fazer pedido.');if($('enviar'))$('enviar').textContent='Fazer pedido';if(cupom==='cupom_invalido')confere(true);return}
    if(!id){if(R.cheio)return erroEnv('A loja está recebendo muitos pedidos agora. Espere 1 minuto e tente de novo.');
     if(R.fechou&&ped.ag){await sbCliente();f.ag=0;if($('cAgH'))$('cAgH').value='';return erroEnv(AGFOI)}
     if(R.fechou){if(await sbCliente()){if(horOk(S.loja))S.loja.man={v:false,ate:Date.now()+6e4};else S.loja.aberto=false}erroEnv(FECHOU);return} /* a regra do banco só recusa assim com a loja fechada */
@@ -1742,6 +1755,7 @@ function abrirSacola(){if(enviando)return;
   if(e.target.name==='cPag')re();
   else if(entKm(S)&&['cEnd','cBairro'].includes(id))adia(()=>{if(!coordDe(f.loc)&&f.entK!==entCh())calcula()});
   else if(id==='cAgD'){f.ag=0;re()}
+  else if(id==='cAgH')adia(reTaxa);
   else if(['cBairro','cCupom','cTel'].includes(id))adia(()=>{reTaxa();if(id==='cCupom'&&cupCod())confere()})};
  $('dlgBody').onclick=e=>{const b=e.target.closest('button');if(!b||enviando)return;keep();
   if(b.dataset.rm){cart.splice(+b.dataset.rm,1);renderCart();if(!cart.length){$('dlg').close();return}re()}
@@ -2479,8 +2493,8 @@ function vLoja(){
  <div class="grid">
  ${vHor()}
  ${vEntrega()}
- <div class="card grid"><h3>Cupons</h3><p class="note" style="margin:0">Cada cliente usa cada cupom 1 vez, contado pelo WhatsApp. Cada pedido aceita 1 cupom. Se você cancelar o pedido, o cliente pode usar de novo.</p>${S.cupons.map((c,i)=>`<div class="li"><span><b>${esc(c.cod)}</b> · ${c.tipo==='%'?esc(c.v)+'% off':c.tipo==='frete'?'frete grátis':brl(c.v)+' off'} · mínimo ${brl(c.min)}<br><span class="note">${c.pid?(cupomItem(c)?'Só para '+esc(cupomItem(c)):'O item deste cupom foi excluído: ele não dá mais desconto'):'Pedido todo'}</span></span><button type="button" class="g" data-crm="${i}" style="min-height:36px;padding:4px 10px">×</button></div>`).join('')}
-  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(110px,1fr));align-items:end"><label>Código<input id="cpCod"></label><label>Tipo<select id="cpTipo"><option value="%">% de desconto</option><option value="R$">Valor em R$</option><option value="frete">Frete grátis</option></select></label><label>Valor<input id="cpV" type="number" min="0" step="any" inputmode="decimal" value="10"></label><label>Pedido mínimo<input id="cpMin" type="number" min="0" step="any" inputmode="decimal" value="30"></label><label style="grid-column:1/-1">Vale para<select id="cpItem"><option value="">Pedido todo (geral)</option>${cats().map(k=>[k,S.prods.filter(p=>p.cat===k)]).filter(x=>x[1].length).map(([k,l])=>`<optgroup label="${esc(k)}">${l.map(p=>`<option value="${esc(p.id)}">${esc(p.nome)}</option>`).join('')}</optgroup>`).join('')}</select></label><button type="button" class="p" id="addCupom">Criar</button></div></div>
+ <div class="card grid"><h3>Cupons</h3><p class="note" style="margin:0">Cada cliente usa cada cupom 1 vez, contado pelo WhatsApp. Cada pedido aceita 1 cupom. Se você cancelar o pedido, o cliente pode usar de novo.</p>${S.cupons.map((c,i)=>`<div class="li"><span><b>${esc(c.cod)}</b> · ${c.tipo==='%'?esc(c.v)+'% off':c.tipo==='frete'?'frete grátis':brl(c.v)+' off'} · mínimo ${brl(c.min)}<br><span class="note">${c.pid?(cupomItem(c)?'Só para '+esc(cupomItem(c)):'O item deste cupom foi excluído: ele não dá mais desconto'):'Pedido todo'}${cupRegra(c)}</span></span><span style="display:flex;gap:6px;flex:none"><button type="button" class="g" data-ced="${esc(c.cod)}" aria-label="Mudar o cupom ${esc(c.cod)}" style="min-height:44px">Mudar</button><button type="button" class="g" data-crm="${i}" aria-label="Apagar o cupom ${esc(c.cod)}" style="min-height:44px;min-width:44px;padding:4px 10px">×</button></span></div>`).join('')}
+  ${cupForm()}</div>
  </div></div>`;
 }
 const LI={"ini": "<rect x=\"3\" y=\"3\" width=\"7\" height=\"8\" rx=\"2\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"5\" rx=\"2\"/><rect x=\"14\" y=\"12\" width=\"7\" height=\"9\" rx=\"2\"/><rect x=\"3\" y=\"15\" width=\"7\" height=\"6\" rx=\"2\"/>", "ped": "<rect x=\"5\" y=\"4\" width=\"14\" height=\"17\" rx=\"2\"/><path d=\"M9 4V3h6v1M9 10h6M9 14h6M9 18h3\"/>", "bal": "<path d=\"M3 10h18v3H3zM5 13v8M19 13v8M7 10l1-6h8l1 6\"/>", "mes": "<path d=\"M3 9h18M5 9v11M19 9v11M8 9V5h8v4\"/>", "car": "<path d=\"M6 3v7a2 2 0 0 0 4 0V3M8 10v11M16 3c-2 1-3 4-3 7h3v11\"/>", "rel": "<path d=\"M4 20h16M7 16v-5M12 16V6M17 16v-8\"/>", "loj": "<path d=\"M4 9l1.5-5h13L20 9M4 9h16v2a3 3 0 0 1-5.3 1.9A3 3 0 0 1 12 14a3 3 0 0 1-2.7-1.1A3 3 0 0 1 4 11zM5 13v8h14v-8M10 21v-5h4v5\"/>", "aju": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7M12 17.5v.1\"/>", "shr": "<circle cx=\"18\" cy=\"5\" r=\"2.5\"/><circle cx=\"6\" cy=\"12\" r=\"2.5\"/><circle cx=\"18\" cy=\"19\" r=\"2.5\"/><path d=\"M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4\"/>", "ext": "<path d=\"M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5\"/>", "arr": "<path d=\"M7 17L17 7M9 7h8v8\"/>", "chev": "<path d=\"M9 6l6 6-6 6\"/>", "bag": "<path d=\"M5 8h14l-1 13H6zM9 8V6a3 3 0 0 1 6 0v2\"/><path d=\"M9 12a3 3 0 0 0 6 0\"/>", "chef": "<path d=\"M7 18h10v3H7zM7 18v-4a4 4 0 1 1 2.5-7.4 4 4 0 0 1 5 0A4 4 0 1 1 17 14v4\"/>", "cash": "<rect x=\"3\" y=\"6\" width=\"18\" height=\"12\" rx=\"2\"/><circle cx=\"12\" cy=\"12\" r=\"2.5\"/><path d=\"M6 9.5v.01M18 14.5v.01\"/>", "chk": "<path d=\"M2 13l4 4 8-9M10 15l2 2 8-9\"/>", "fogo": "<path d=\"M12 21c4 0 6-2.7 6-6 0-4-3-6-4-9-1 2-2 3-3 3 0-2-1-3-2-4-1 4-3 6-3 10 0 3.3 2 6 6 6z\"/>"};
@@ -2819,6 +2833,23 @@ function vHor(){const D=horD(),on=!!horOk(S.loja),pri=[1,2,3,4,5,6,0].filter(i=>
  <p class="note" style="margin:0">${on?'O cliente pede agora e marca a hora de receber, mesmo com a loja fechada.':'Para aceitar pedido agendado, ligue antes o Abrir e fechar sozinha.'}</p>
  ${agOk(S.loja)?`<div class="agS"><label>Antecedência<select id="agDias">${AGDIAS.map(([v,t])=>`<option value="${v}" ${v===agOk(S.loja).dias?'selected':''}>${t}</option>`).join('')}</select></label><label>Tempo de preparo<select id="agMin">${AGMIN.map(([v,t])=>`<option value="${v}" ${v===agOk(S.loja).min?'selected':''}>${t}</option>`).join('')}</select></label></div>`:''}
  <p class="note" style="margin:0">O botão Loja aberta continua funcionando: se você fechar ou abrir por ele, vale até a próxima troca do horário.</p></div></details>`}
+/* cupom: a mesma ficha cria e muda. cupEd é o código que está sendo mudado */
+let cupEd='';
+const cupRegra=c=>{const u=cupUsos(c),L=[];if(c.ate)L.push(diaBr(Date.now())>c.ate?`<b style="color:var(--red)">Venceu em ${cupAte(c)}</b>`:'Até '+cupAte(c));if(c.dias)L.push('Só '+cupDias(c));
+ if(c.max)L.push(u>=c.max?`<b style="color:var(--red)">Acabou: ${u} de ${c.max} usos</b>`:`${u} de ${c.max} usos`);else if(u)L.push(u+(u===1?' uso':' usos'));return L.map(x=>' · '+x).join('')};
+function cupForm(){const c=S.cupons.find(x=>x.cod===cupEd)||null;if(!c)cupEd='';const D=c?.dias,t=c?.tipo||'%',op=(v,n)=>`<option value="${v}" ${t===v?'selected':''}>${n}</option>`;
+ return `<div class="grid" id="cupF" style="grid-template-columns:repeat(auto-fit,minmax(110px,1fr));align-items:end"><label>Código<input id="cpCod" maxlength="30" value="${esc(c?.cod||'')}" ${c?'readonly':''}></label><label>Tipo<select id="cpTipo">${op('%','% de desconto')}${op('R$','Valor em R$')}${op('frete','Frete grátis')}</select></label><label>Valor<input id="cpV" type="number" min="0" step="any" inputmode="decimal" value="${esc(c?c.v:10)}"></label><label>Pedido mínimo<input id="cpMin" type="number" min="0" step="any" inputmode="decimal" value="${esc(c?c.min:30)}"></label><label style="grid-column:1/-1">Vale para<select id="cpItem"><option value="">Pedido todo (geral)</option>${c?.pid&&!cupomItem(c)?`<option value="${esc(c.pid)}" selected>Item excluído</option>`:''}${cats().map(k=>[k,S.prods.filter(p=>p.cat===k)]).filter(x=>x[1].length).map(([k,l])=>`<optgroup label="${esc(k)}">${l.map(p=>`<option value="${esc(p.id)}" ${c?.pid===p.id?'selected':''}>${esc(p.nome)}</option>`).join('')}</optgroup>`).join('')}</select></label>
+ <details class="cupD" style="grid-column:1/-1" ${c&&(c.ate||D||c.max)?'open':''}><summary>Validade, dias e limite de usos (opcional)</summary><div class="agS"><label>Vale até o fim do dia<input id="cpAte" type="date" value="${esc(c?.ate||'')}"></label><label>Total de usos<input id="cpMax" type="number" min="1" step="1" inputmode="numeric" placeholder="Sem limite" value="${esc(c?.max||'')}"></label></div>
+ <fieldset class="cupS"><legend>Dias em que vale</legend>${[1,2,3,4,5,6,0].map(d=>`<label><input type="checkbox" data-cpd="${d}" ${!D||D.includes(d)?'checked':''}><span aria-hidden="true">${DIAS[d].slice(0,3)}</span><span class="cupV">${DIAS[d]}</span></label>`).join('')}</fieldset><p class="note" style="margin:0">No pedido agendado, conta o dia da entrega.</p></details>
+ <div class="note" id="cpErr" role="alert" style="grid-column:1/-1;color:var(--red)"></div>${c?'<button type="button" class="g" id="cupX">Voltar</button>':''}<button type="button" class="p ${c?'salva':''}" id="addCupom">${c?'Salvar':'Criar'}</button></div>`}
+function cupSalva(){const g=i=>$(i),err=(id,m)=>{const d=g(id)?.closest('details');if(d)d.open=true;g('cpErr').textContent=m;g(id)?.focus()},cod=g('cpCod').value.trim().toUpperCase(),i=cupEd?S.cupons.findIndex(c=>c.cod===cupEd):-1;
+ if(!cod)return err('cpCod','Escreva o código do cupom (ex.: BEMVINDO).');if(i<0&&S.cupons.some(c=>c.cod===cod))return err('cpCod','Já existe um cupom '+cod+'. Use outro código ou toque em Mudar no que já existe.');
+ const pid=g('cpItem').value,tipo=g('cpTipo').value,v=tipo==='frete'?0:+g('cpV').value||0,min=+g('cpMin').value||0,ate=g('cpAte').value,mx=g('cpMax').value.trim(),max=+mx,dias=[...document.querySelectorAll('[data-cpd]')].filter(x=>x.checked).map(x=>+x.dataset.cpd).sort();
+ if(tipo==='%'&&!(v>0&&v<=100))return err('cpV','A porcentagem do cupom vai de 1 a 100.');if(tipo==='R$'&&!(v>0))return err('cpV','Escreva o valor do desconto, maior que zero.');if(min<0||!g('cpMin').validity.valid)return err('cpMin','O pedido mínimo não pode ser negativo. Use 0 para não ter mínimo.');
+ if(!g('cpAte').validity.valid)return err('cpAte','Essa data não existe. Confira o dia e o mês.');if(ate&&ate<diaBr(Date.now())&&ate!==S.cupons[i]?.ate)return err('cpAte','Essa data já passou. Escolha hoje ou um dia mais para a frente.');
+ if(!g('cpMax').validity.valid||(mx&&!(Number.isInteger(max)&&max>0)))return err('cpMax','O total de usos é um número inteiro, de 1 para cima. Deixe vazio para não ter limite.');if(!dias.length)return err('cpAte','Marque pelo menos um dia da semana.');
+ const n={cod,tipo,v,min,...(pid?{pid}:{}),...(ate?{ate}:{}),...(dias.length<7?{dias}:{}),...(max?{max}:{})},era=S.cupons[i];if(i<0)S.cupons.push(n);else S.cupons[i]=n;cupEd='';save();render();
+ toast('Cupom '+cod+(i<0?' criado':' mudado'),()=>{const k=S.cupons.findIndex(c=>c.cod===cod);if(k<0)return;if(era)S.cupons[k]=era;else S.cupons.splice(k,1)})}
 function horPoe(d,on){const l=S.loja,era=!!horOk(l),ab=aberta(l);horErr='';if(on&&!d.some(Boolean)){on=false;horErr=era?'Sem nenhum dia marcado, o horário automático foi desligado. A loja ficou só no botão.':'Marque pelo menos um dia antes de ligar.'}
  l.hor={on,d};if(!on){if(era)l.aberto=ab;delete l.man}else{l.aberto=true;if(l.man)delete l.man}save();render()}
 function horMuda(t){const d=t.dataset,D=horD(),on=S.loja.hor?.on===true;
@@ -2911,9 +2942,9 @@ $('main').addEventListener('click',e=>{
  else if(b.id==='pdvCalc')pdvCalcula();
  else if(b.id==='addBairro'){S.bairros.push(['Novo bairro',7]);save();render()}
  else if(d.crm){const [x]=S.cupons.splice(+d.crm,1);save();render();toast('Cupom '+x.cod+' apagado',()=>S.cupons.splice(+d.crm,0,x))}
- else if(b.id==='addCupom'){const cod=$('cpCod').value.trim().toUpperCase();if(!cod){$('cpCod').focus();toast('Escreva o código do cupom (ex.: BEMVINDO)');return}if(S.cupons.some(c=>c.cod===cod)){$('cpCod').focus();toast('Já existe um cupom '+cod+'. Use outro código ou apague o antigo.');return}const pid=$('cpItem').value,tipo=$('cpTipo').value,v=tipo==='frete'?0:+$('cpV').value||0,min=+$('cpMin').value||0;
-  if(tipo==='%'&&!(v>0&&v<=100)){$('cpV').focus();toast('A porcentagem do cupom vai de 1 a 100');return}if(tipo==='R$'&&!(v>0)){$('cpV').focus();toast('Escreva o valor do desconto, maior que zero');return}if(min<0||!$('cpMin').validity.valid){$('cpMin').focus();toast('O pedido mínimo não pode ser negativo. Use 0 para não ter mínimo.');return}
-  S.cupons.push({cod,tipo,v,min,...(pid?{pid}:{})});save();render();toast('Cupom '+cod+' criado')}
+ else if(b.id==='addCupom')cupSalva();
+ else if(b.id==='cupX'){cupEd='';render()}
+ else if(d.ced!==undefined){cupEd=d.ced;render();$('cupF').scrollIntoView({block:'center'});$('cpV').focus({preventScroll:true})}
 });
 $('main').addEventListener('change',e=>{
  const t=e.target,d=t.dataset;
