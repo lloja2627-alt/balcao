@@ -65,7 +65,7 @@ main{padding:20px max(16px,4vw) 120px;max-width:1240px;margin:auto}
 .cathd{display:flex;gap:6px;align-items:center}.cathd input{font-family:Archivo;font-weight:800;font-size:18px}.cathd button{flex:none;width:44px;padding:0}
 .pitem{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
 .pitem svg,.pitem img{width:56px;height:56px;border-radius:12px;background:var(--red2);object-fit:cover}
-.pitem.off{opacity:.55}.pact{display:flex;gap:6px;flex-wrap:wrap;justify-content:end;align-items:center}.pact button{min-height:40px;padding:6px 10px;font-size:14px}
+.pitem.off>:not(.pact,.volta){opacity:.55}.volta{grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap;align-items:end;padding:4px 0 10px}.volta label{flex:0 1 auto}.volta select,.volta input{min-height:44px;width:auto;max-width:100%}.volta .note{align-self:center;flex:1 1 180px}.pact{display:flex;gap:6px;flex-wrap:wrap;justify-content:end;align-items:center}.pact button{min-height:40px;padding:6px 10px;font-size:14px}
 @media(max-width:640px){.pitem{grid-template-columns:56px minmax(0,1fr)}.pact{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.pact label{grid-column:1/-1}}
 .opts{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr))}
 .opts button{display:grid;gap:6px;justify-items:center;text-align:center;padding:12px;background:var(--card);border:2px solid var(--line);font-weight:600}
@@ -797,7 +797,7 @@ const formItem=v=>{const i={...v};i.q=i.q??1;i.preco=i.preco??0;poeNum(i,['q','p
 function formPedido(v){if(!ehObj(v)||!idOk(v.id)||(v.sbId!=null&&!idOk(v.sbId))||!Array.isArray(v.itens)||!Object.hasOwn(STATUS,v.status))return null;
  const o={...v,itens:v.itens.filter(ehObj).map(formItem)};o.taxa=o.taxa??0;o.desc=o.desc??0;if(!Object.hasOwn(tipoTxt,o.tipo))o.tipo='balcao';
  poeNum(o,['n','t','taxa','desc','km','mesa']);poeTxt(o,['cli','tel','pag','bairro','end','ref','loc','cupom','conf','obs','origem']);if(o.ts!==undefined){o.ts=ehObj(o.ts)?{...o.ts}:{};poeNum(o.ts,Object.keys(o.ts))}return o}
-function formProd(v){if(!ehObj(v)||!idOk(v.id))return null;const p={...v};p.nome=p.nome??'';p.preco=p.preco??0;poeNum(p,['preco','ord']);poeTxt(p,['nome','desc','cat','ic','ilu','tipo','foto','fotoUrl','fotoId']);
+function formProd(v){if(!ehObj(v)||!idOk(v.id))return null;const p={...v};p.nome=p.nome??'';p.preco=p.preco??0;poeNum(p,['preco','ord']);if(p.volta!==undefined&&!(Number.isFinite(p.volta)&&p.volta>0))delete p.volta;poeTxt(p,['nome','desc','cat','ic','ilu','tipo','foto','fotoUrl','fotoId']);
  poeLista(p,['ad'],ehAd);poeLista(p,['inclui'],ehInc);poeLista(p,['grupos'],g=>ehObj(g)&&ehTxt(g.nome)&&Array.isArray(g.ops)&&g.ops.every(ehTxt));return p}
 function formGasto(v){if(!ehObj(v)||!idOk(v.id))return null;const g={...v};poeNum(g,['t','v']);poeTxt(g,['item','cat','pag']);return g}
 const formAdic=v=>{if(!ehObj(v)||!idOk(v.id))return null;const a={...v};poeNum(a,['v']);poeTxt(a,['nome']);poeLista(a,['cats'],ehTxt);return a};
@@ -876,12 +876,22 @@ const hMin=m=>Math.floor(m/60)+'h'+(m%60?String(m%60).padStart(2,'0'):'');
 const horQuando=(t,ag=Date.now())=>{const w=horW(t),d=Math.floor(w/1440),h0=Math.floor(horW(ag)/1440),n=(d-h0+7)%7,longe=t-ag>6*864e5;return(n===0&&!longe?'hoje':n===1&&!longe?'amanhã':['domingo','sábado'].includes(DIAS[d])?'no '+DIAS[d]:'na '+DIAS[d])+' às '+hMin(w%1440)};
 /* frase curta para o cliente e para o painel */
 const horFrase=l=>{const x=lojaTroca(l);if(x===null)return'';return aberta(l)?'Aberto até '+hMin(horW(x)%1440):'Abre '+horQuando(x)};
-/* o que a tela está mostrando agora sobre aberto/fechado */
-let abVisto='';const abAgora=()=>aberta(S.loja)+horFrase(S.loja);
+/* ---------- Esgotado que volta sozinho ----------
+   p.on=false tira o produto de venda. p.volta (milissegundos) é quando ele volta; sem p.volta, só quando alguém ligar.
+   Ninguém precisa estar com o painel aberto: cada tela confere a hora com vende(). */
+const VOLTA0=300; /* "Só hoje" acaba às 5h da manhã, para não voltar no meio da noite de quem fecha depois da meia-noite */
+const vende=(p,t=Date.now())=>!!p&&(!!p.on||+p.volta>0&&t>=+p.volta);
+/* a próxima vez que o relógio de Brasília marca m minutos */
+const proxHora=(m,t=Date.now())=>Math.floor(t/6e4)*6e4+(((m-horW(t)%1440+1440)%1440)||1440)*6e4;
+const voltaTipo=p=>!(+p.volta>0)?'nao':horW(+p.volta)%1440===VOLTA0?'hoje':'hora';
+/* o que o cliente lê no lugar do preço */
+const esgTxt=p=>({nao:'Esgotado',hoje:'Esgotado hoje',hora:'Volta '+(+p.volta>0?horQuando(+p.volta):'')})[voltaTipo(p)];
+/* o que a tela está mostrando agora sobre aberto/fechado e sobre o que está esgotado */
+let abVisto='';const abAgora=()=>aberta(S.loja)+horFrase(S.loja)+S.prods.map(p=>vende(p)?1:esgTxt(p)).join();
 const horPub=l=>{const h=horOk(l);return h?{hor:h,...(l.man?{man:l.man}:{})}:{}};
 const hashOf=o=>{const t=JSON.stringify(o);let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return h};
 const pubObj=()=>({loja:{nome:ADM.loja.nome,tel:ADM.loja.tel||'',tempo:ADM.loja.tempo,minimo:ADM.loja.minimo,atende:atende(),ramo:ADM.loja.ramo||'',...Object.fromEntries(['razao','doc','endereco','email'].filter(k=>ADM.loja[k]).map(k=>[k,ADM.loja[k]])),...(entKm(ADM)?{ent:entPub(ADM.loja.ent)}:{}),...horPub(ADM.loja)},
- prods:ADM.prods.map((p,i)=>({id:p.id,top:p.id===topId(ADM),cat:p.cat,nome:p.nome,desc:p.desc||'',preco:p.preco,ic:p.ic,on:!!p.on,ad:p.ad||[],...(p.semAd?{semAd:true}:{}),tipo:p.tipo||'produto',grupos:p.grupos||[],inclui:p.inclui||[],ilu:p.ilu||'',fotoUrl:p.fotoUrl||'',ord:i})),
+ prods:ADM.prods.map((p,i)=>({id:p.id,top:p.id===topId(ADM),cat:p.cat,nome:p.nome,desc:p.desc||'',preco:p.preco,ic:p.ic,on:!!p.on,...(!p.on&&+p.volta>0?{volta:+p.volta}:{}),ad:p.ad||[],...(p.semAd?{semAd:true}:{}),tipo:p.tipo||'produto',grupos:p.grupos||[],inclui:p.inclui||[],ilu:p.ilu||'',fotoUrl:p.fotoUrl||'',ord:i})),
  catOrd:cats(),bairros:ADM.bairros,...(SB_ON?{}:{cupons:ADM.cupons}),adics:ADM.adics||[]});
 const topId=st=>{const c={};(st.orders||[]).forEach(o=>{if(o.status!=='cancelado')(o.itens||[]).forEach(i=>{if(i.pid)c[i.pid]=(c[i.pid]||0)+i.q})});let b=null,m=2;for(const k in c)if(c[k]>m&&st.prods.some(p=>p.id===k&&p.tipo!=='combo')){m=c[k];b=k}return b};
 const ehTop=p=>S===ADM?p.id===topId(ADM):!!p.top;
@@ -962,7 +972,7 @@ async function sbCliente(){const sb=await sbP();if(!sb)return false;
    tira o que acabou e acerta o preço. Devolve o aviso para o cliente, ou '' se nada mudou. */
 let cartAviso='';
 function cartConfere(){const sai=[],muda=[];
- cart=(Array.isArray(cart)?cart:[]).filter(i=>{const p=S.prods.find(p=>p.id===i.pid&&p.on);if(!p){sai.push(txtL(i.nome,80));return false}
+ cart=(Array.isArray(cart)?cart:[]).filter(i=>{const p=S.prods.find(p=>p.id===i.pid&&vende(p));if(!p){sai.push(txtL(i.nome,80));return false}
   const la=adDe(p),ops=(p.grupos||[]).flatMap(g=>g.ops.map(x=>g.nome+': '+x)),ad=(i.ad||[]).map(a=>la.find(x=>x[0]===a[0]));
   if(ad.includes(undefined)||(i.esco||[]).some(x=>!ops.includes(x))||(i.esco||[]).length!==(p.grupos||[]).length){sai.push(p.nome);return false}
   const v=Math.round((p.preco+ad.reduce((t,a)=>t+a[1],0))*100)/100;if(Math.abs(v-i.preco)>.004)muda.push(`${p.nome} agora custa ${brl(v)}`);
@@ -1023,7 +1033,7 @@ function confPedido(o){const R=[],vc=valorCardapio(o);
  if(vc===null)R.push('Tem item que não está no cardápio. Confira o valor antes de aceitar.');else if(total(o)<vc-.01)R.push(`Confira o valor: pelo cardápio daria ${brl(vc)}.`);
  const est=[];for(const i of o.itens){const p=ADM.prods.find(p=>p.id===i.pid);if(!p)continue;const la=adDe(p,1),ops=(p.grupos||[]).flatMap(g=>g.ops.map(x=>txtL(g.nome+': '+x,120)));
   i.ad.forEach(a=>{if(!la.some(x=>txtL(x[0],60)===a[0]))est.push(a[0])});i.esco.forEach(x=>{if(!ops.includes(x))est.push(x)})}
- const fora=o.itens.filter(i=>ADM.prods.find(p=>p.id===i.pid)?.on===false).map(i=>i.nome);if(fora.length)R.push(`Está desligado no cardápio: ${[...new Set(fora)].slice(0,3).join(', ')}. Confira se ainda tem.`);
+ const fora=o.itens.filter(i=>{const p=ADM.prods.find(p=>p.id===i.pid);return p&&!vende(p)}).map(i=>i.nome);if(fora.length)R.push(`Está desligado no cardápio: ${[...new Set(fora)].slice(0,3).join(', ')}. Confira se ainda tem.`);
  if(est.length)R.push(`Não está no cardápio: ${[...new Set(est)].slice(0,3).join(', ')}. Confira o valor antes de aceitar.`);
  const cod=o.cupom.trim().toUpperCase();if(cod){const tel=waNum(o.tel),n=tel?ADM.orders.filter(x=>x!==o&&x.status!=='cancelado'&&(x.cupom||'').trim().toUpperCase()===cod&&waNum(x.tel)===tel).length:0;
   if(n)R.push(`Cupom ${cod} já usado ${n===1?'1 vez':n+' vezes'} por este WhatsApp.`);else if(!tel)R.push(`Cupom ${cod} sem WhatsApp: não dá para saber se o cliente já usou.`)}
@@ -1511,11 +1521,11 @@ function vCardapio(){
   <path d="M120 120 L200 120 A80 80 0 0 0 176 63Z" fill="#000" opacity=".08"/>
   <path d="M232 70 h44 l-6 80 h-32Z" fill="#d93a22"/><path d="M234 92 h40 l-2 22 h-36Z" fill="#fff"/><rect x="252" y="46" width="5" height="28" rx="2" fill="#1d1410"/><path d="M262 70 l-5 80 h8 l7-80Z" fill="#000" opacity=".12"/></svg>`}</section>
  <div class="chips" role="group" aria-label="Categorias do cardápio">${['Todas',...cs].map(c=>`<button type="button" data-cat="${esc(c)}" class="${c===catSel?'on':''}" aria-pressed="${c===catSel}">${esc(c)}</button>`).join('')}</div>
- ${grupos.map(c=>{const it=list.filter(p=>p.cat===c),big=temFotos()&&it.every(p=>p.tipo==='combo');return `<h3 class="cat-t">${esc(c)}</h3><div class="prods${big?' big':''}${big&&catSel==='Todas'?' rail':''}">${it.map(p=>`<button type="button" class="prod ${p.on?'':'off'}" data-prod="${esc(p.id)}" ${p.on?'':'aria-disabled="true"'}><div>${p.on&&ehTop(p)?'<span class="ptop">★ Mais pedido</span>':''}<h3>${esc(p.nome)}</h3>${descDe(p)?`<p>${esc(descDe(p))}</p>`:''}<div class="pbot"><strong>${p.on?brl(p.preco):'Esgotado hoje'}</strong>${p.on?'<span class="padd" aria-hidden="true">+</span>':''}</div></div>${thumb(p)}</button>`).join('')}</div>`}).join('')||`<div class="card empty"><h3>Seu cardápio ainda está vazio</h3><p>Cadastre o que você vende e ele aparece aqui para o cliente.</p><button type="button" class="p" data-ir="editar">Cadastrar produtos</button></div>`}
+ ${grupos.map(c=>{const it=list.filter(p=>p.cat===c),big=temFotos()&&it.every(p=>p.tipo==='combo');return `<h3 class="cat-t">${esc(c)}</h3><div class="prods${big?' big':''}${big&&catSel==='Todas'?' rail':''}">${it.map(p=>`<button type="button" class="prod ${vende(p)?'':'off'}" data-prod="${esc(p.id)}" ${vende(p)?'':'aria-disabled="true"'}><div>${vende(p)&&ehTop(p)?'<span class="ptop">★ Mais pedido</span>':''}<h3>${esc(p.nome)}</h3>${descDe(p)?`<p>${esc(descDe(p))}</p>`:''}<div class="pbot"><strong>${vende(p)?brl(p.preco):esgTxt(p)}</strong>${vende(p)?'<span class="padd" aria-hidden="true">+</span>':''}</div></div>${thumb(p)}</button>`).join('')}</div>`}).join('')||`<div class="card empty"><h3>Seu cardápio ainda está vazio</h3><p>Cadastre o que você vende e ele aparece aqui para o cliente.</p><button type="button" class="p" data-ir="editar">Cadastrar produtos</button></div>`}
  ${S!==ADM?'':S.loja.exemplo||!S.cadastro?(S.loja.exemplo?'<p class="note">Os produtos são exemplos do seu ramo. Troque em "Cardápio e ajustes".</p>':''):''}`;
 }
 function abrirProduto(id,alvo,q0){if(enviando)return;
- const p=S.prods.find(x=>x.id===id);if(!p||!p.on)return;
+ const p=S.prods.find(x=>x.id===id);if(!vende(p))return;
  let q=q0||1;const la=adDe(p),ct=la.map(()=>0);
  const calc=()=>{const ad=la.flatMap((a,i)=>Array(ct[i]).fill([a[0],a[1]]));return{ad,v:(p.preco+ad.reduce((s,a)=>s+a[1],0))*q}};
  $('dlgBody').innerHTML=`<div class="mb"><div style="display:flex;gap:12px;align-items:center">${thumb(p)}<div><h2>${esc(p.nome)}</h2>${descDe(p)?`<p class="note">${esc(descDe(p))}</p>`:''}</div></div>
@@ -1591,7 +1601,7 @@ function abrirSacola(){if(enviando)return;
   <fieldset class="pays"><legend>Como você vai pagar?</legend>${[['Pix','Rápido e prático'],['Cartão','Crédito ou débito na entrega'],['Dinheiro','Pode pedir troco']].map(([p,d])=>`<label class="payo${p===f.pag?' on':''}"><input type="radio" name="cPag" value="${p}" ${p===f.pag?'checked':''}><i class="pico">${pgIco(p)}</i><span><b>${p}</b><small>${d}</small></span></label>`).join('')}</fieldset>
   ${f.pag==='Dinheiro'?`<label>Troco para quanto?<input id="cTroco" inputmode="decimal" value="${esc(f.troco||'')}"></label>`:''}
   <label>Cupom<input id="cCupom" value="${esc(f.cupom)}" placeholder="Ex.: BEMVINDO"></label><div class="note" id="cCupMsg" role="status">${esc(cupMsg)}</div>
-  ${!cart.some(i=>S.prods.find(p=>p.id===i.pid)?.cat==='Bebidas')&&S.prods.some(p=>p.cat==='Bebidas'&&p.on)?'<button type="button" class="y" data-bebsug="1">Que tal uma bebida? Ver bebidas</button>':''}
+  ${!cart.some(i=>S.prods.find(p=>p.id===i.pid)?.cat==='Bebidas')&&S.prods.some(p=>p.cat==='Bebidas'&&vende(p))?'<button type="button" class="y" data-bebsug="1">Que tal uma bebida? Ver bebidas</button>':''}
   <div id="cTotais">${totais(o)}</div>
   ${falta>0?`<div class="note">Faltam ${brl(falta)} para o pedido mínimo.</div>`:''}${aberta(S.loja)?'':'<div class="note">A loja está fechada agora.'+(horFrase(S.loja)?' '+horFrase(S.loja)+'.':'')+'</div>'}<div class="note" id="cErr" role="alert"></div>
   <p class="note lgpd" style="margin:0">Usamos seus dados só para preparar, entregar e avisar sobre este pedido. Ao pedir, você concorda com os <a href="#termos" target="_blank">Termos de uso</a>. Veja também a <a href="#privacidade" target="_blank">Política de privacidade</a>.</p></div>
@@ -1725,7 +1735,7 @@ function vPedidos(){
 }
 const NOMES=['Carla','Diego','Fernanda','Gustavo','Helena','Igor','Luana','Mateus','Natália','Otávio'];
 function simular(){
- const on=S.prods.filter(p=>p.on),pick=()=>on[Math.floor(Math.random()*on.length)];
+ const on=S.prods.filter(p=>vende(p)),pick=()=>on[Math.floor(Math.random()*on.length)];
  const itens=[pick(),pick()].map(p=>({pid:p.id,nome:p.nome,q:1+Math.floor(Math.random()*2),ad:[],preco:p.preco}));
  const tipo=Math.random()<.65?'entrega':'retirada',b=S.bairros[Math.floor(Math.random()*S.bairros.length)];
  const nm=NOMES[Math.floor(Math.random()*NOMES.length)],tel='11 95555-0'+(200+Math.floor(Math.random()*99));
@@ -1749,7 +1759,7 @@ function pdvCalcula(){const P=pdv(),e=entKm(S);if(!e)return;const d={end:P.end||
 const pdvTaxa=()=>{const P=pdv();if(entKm(S))return Math.max(0,+P.taxa||0);const b=S.bairros.find(x=>x[0]===(P.bairro||S.bairros[0]?.[0]));return b?+b[1]||0:0};
 function vBalcao(){
  const P=pdv(),q=pdvBusca.toLowerCase();
- const list=S.prods.filter(p=>p.on&&(pdvCat==='Todas'||p.cat===pdvCat)&&(!q||p.nome.toLowerCase().includes(q)));
+ const list=S.prods.filter(p=>vende(p)&&(pdvCat==='Todas'||p.cat===pdvCat)&&(!q||p.nome.toLowerCase().includes(q)));
  const qtd=id=>P.itens.filter(i=>i.pid===id).reduce((s,i)=>s+i.q,0);
  const tot=P.itens.reduce((s,i)=>s+i.preco*i.q,0);
  const mesaAt=P.tipo==='mesa'&&+P.mesa?S.mesas.find(m=>m.n===+P.mesa):null;
@@ -1838,7 +1848,7 @@ function vMesas(){
  <div class="two"><div class="mesas">${S.mesas.map(x=>`<button type="button" class="mesa ${x.conta?'ct':x.itens.length?'oc':''}" data-mesa="${esc(x.n)}" aria-pressed="${x.n===mesaSel}"><b>${x.n}</b><span>${x.conta?'Pediu a conta':x.itens.length?brl(subM(x)):'Livre'}</span></button>`).join('')}</div>
  <div class="card">${m?`<h3 style="font-size:24px">Mesa ${m.n}</h3>
   <div class="grid" style="grid-template-columns:minmax(0,1fr) 90px auto;align-items:end;margin:12px 0">
-   <label>Produto<select id="mProd">${S.prods.filter(p=>p.on).map(p=>`<option value="${esc(p.id)}">${esc(p.nome)} – ${brl(p.preco)}</option>`).join('')}</select></label>
+   <label>Produto<select id="mProd">${S.prods.filter(p=>vende(p)).map(p=>`<option value="${esc(p.id)}">${esc(p.nome)} – ${brl(p.preco)}</option>`).join('')}</select></label>
    <label>Qtd.<input id="mQtd" type="number" min="1" value="1" inputmode="numeric"></label><button type="button" class="p" id="mAdd">Lançar</button></div>
   ${m.itens.map((i,k)=>`<div class="li"><span>${i.q}× ${esc(i.nome)}${i.ad?.length?` <span class="note">+${adJunta(i.ad).map(esc).join(', +')}</span>`:''}${i.env?'':' <span class="tag y">não enviado</span>'}</span><span>${brl(i.preco*i.q)} <button type="button" class="g" data-mrm="${k}" style="min-height:36px;padding:4px 10px" aria-label="Tirar ${esc(i.nome)}">×</button></span></div>`).join('')||'<div class="empty"><img class="e3" src="img/emoji/1f37d-fe0f.webp" alt="" onerror="this.remove()">Mesa livre. Lance o primeiro item.</div>'}
   ${m.itens.length?`<div class="li"><span>Serviço 10%</span><span>${brl(subM(m)*.1)}</span></div><div class="tot"><span>Total</span><span>${brl(subM(m)*1.1)}</span></div>
@@ -2196,7 +2206,7 @@ function copiarExcel(){
  navigator.clipboard?.writeText(t).then(()=>toast(`${rows.length-1} pedidos copiados: abra o Excel e cole (Ctrl+V)`)).catch(()=>toast('Não deu para copiar'));
 }
 function simular30(){
- const on=S.prods.filter(p=>p.on);if(!on.length){toast('Cadastre produtos primeiro');return}
+ const on=S.prods.filter(p=>vende(p));if(!on.length){toast('Cadastre produtos primeiro');return}
  const tipos=[...atende().filter(t=>t!=='mesa'),'balcao'],pags=['Pix','Pix','Cartão','Cartão','Dinheiro'],now=Date.now(),hrs=[11,12,12,13,13,14,17,18,19,19,20,20,20,21,21,22];
  const rnd=a=>a[Math.floor(Math.random()*a.length)];let n=0;
  for(let d=29;d>=0;d--){const dia=d0()-d*D1,wd=new Date(dia).getDay(),qt=3+Math.floor(Math.random()*6)+(wd===5||wd===6||wd===0?5:0);
@@ -2216,9 +2226,9 @@ function vEditar(){
    <div class="pubst"><i class="${pend?'pend':''}"></i>${pend?(!(ADM.loja.tel||'').trim()?'Falta o WhatsApp da loja (em Minha loja)':pubAutoOff?'Mudou o cardápio: toque em Atualizar agora':'Atualizando…'):'Atualizado '+ddmm(ADM.pubEm)+' às '+hm(ADM.pubEm)}</div></div>
  <div class="h2row"><h2>Cardápio</h2><div class="tools"><button type="button" class="p" id="novoProd">Novo produto</button><button type="button" class="y" id="novoCombo">Novo combo</button></div></div>
  <div class="card" style="margin-bottom:16px"><div class="h2row" style="margin-top:0"><h3>Seu cardápio</h3><span class="note">${S.prods.length} itens · ${S.prods.filter(p=>p.tipo==='combo').length} combos</span></div>
- ${cats().map((c,ci,arr)=>{const l=S.prods.filter(p=>p.cat===c);const nOn=l.filter(p=>p.on).length;return `<details class="catbox catacc" data-cacc="${esc(c)}" ${catAb.has(c)?'open':''}><summary><b>${esc(c)}</b><span class="note">${l.length?`${l.length} ${l.length>1?'itens':'item'}${l.length>nOn?`, ${l.length-nOn} esgotado${l.length-nOn>1?'s':''}`:''}`:'vazia'}</span></summary><div class="cathd"><input data-catren="${esc(c)}" value="${esc(c)}" aria-label="Nome da categoria"><button type="button" class="g" data-cmv="${ci}" data-dir="-1" aria-label="Subir categoria" ${ci?'':'disabled'}>↑</button><button type="button" class="g" data-cmv="${ci}" data-dir="1" aria-label="Descer categoria" ${ci<arr.length-1?'':'disabled'}>↓</button></div>
-  ${l.map(p=>`<div class="pitem ${p.on?'':'off'}">${thumb(p)}<div><b>${esc(p.nome)}</b> ${p.tipo==='combo'?'<span class="tag y">Combo</span>':''}<div class="note">${brl(p.preco)}${descDe(p)?' · '+esc(descDe(p)):''}</div></div>
-   <div class="pact"><label class="sw"><input type="checkbox" data-on="${esc(p.id)}" ${p.on?'checked':''}> ${p.on?'Disponível':'Esgotado'}</label><button type="button" class="g" data-foto="${esc(p.id)}">Foto</button><button type="button" class="g" data-ed="${esc(p.id)}">Editar</button><button type="button" class="g" data-del="${esc(p.id)}">Excluir</button></div></div>`).join('')||`<div class="note">Categoria vazia. <button type="button" class="g" data-catdel="${esc(c)}" style="min-height:36px;padding:4px 10px">Apagar categoria</button></div>`}
+ ${cats().map((c,ci,arr)=>{const l=S.prods.filter(p=>p.cat===c);const nOn=l.filter(p=>vende(p)).length;return `<details class="catbox catacc" data-cacc="${esc(c)}" ${catAb.has(c)?'open':''}><summary><b>${esc(c)}</b><span class="note">${l.length?`${l.length} ${l.length>1?'itens':'item'}${l.length>nOn?`, ${l.length-nOn} esgotado${l.length-nOn>1?'s':''}`:''}`:'vazia'}</span></summary><div class="cathd"><input data-catren="${esc(c)}" value="${esc(c)}" aria-label="Nome da categoria"><button type="button" class="g" data-cmv="${ci}" data-dir="-1" aria-label="Subir categoria" ${ci?'':'disabled'}>↑</button><button type="button" class="g" data-cmv="${ci}" data-dir="1" aria-label="Descer categoria" ${ci<arr.length-1?'':'disabled'}>↓</button></div>
+  ${l.map(p=>`<div class="pitem ${vende(p)?'':'off'}">${thumb(p)}<div><b>${esc(p.nome)}</b> ${p.tipo==='combo'?'<span class="tag y">Combo</span>':''}<div class="note">${brl(p.preco)}${descDe(p)?' · '+esc(descDe(p)):''}</div></div>
+   <div class="pact"><label class="sw"><input type="checkbox" data-on="${esc(p.id)}" ${vende(p)?'checked':''}> ${vende(p)?'Disponível':'Esgotado'}</label><button type="button" class="g" data-foto="${esc(p.id)}">Foto</button><button type="button" class="g" data-ed="${esc(p.id)}">Editar</button><button type="button" class="g" data-del="${esc(p.id)}">Excluir</button></div>${vende(p)?'':voltaHtml(p)}</div>`).join('')||`<div class="note">Categoria vazia. <button type="button" class="g" data-catdel="${esc(c)}" style="min-height:36px;padding:4px 10px">Apagar categoria</button></div>`}
   ${formCat(c,ci)}</details>`}).join('')||'<div class="empty"><img class="e3" src="img/emoji/1f354.webp" alt="" onerror="this.remove()">Nenhum produto ainda. Comece criando uma categoria ou um produto.</div>'}
  <div class="tools"><input id="novaCat" placeholder="Nova categoria (ex.: Porções)" style="flex:1 1 200px"><button type="button" class="g" id="addCat">Criar categoria</button></div>
  ${SUGC.filter(c=>!cats().includes(c)).length?`<div class="tools" style="margin-top:8px"><span class="note">Sugestões:</span>${SUGC.filter(c=>!cats().includes(c)).map(c=>`<button type="button" class="g" data-sugcat="${esc(c)}" style="min-height:36px;padding:4px 10px;font-size:14px">+ ${esc(c)}</button>`).join('')}</div>`:''}</div>
@@ -2226,6 +2236,8 @@ function vEditar(){
  ${cardAdics()}
  `;
 }
+/* escolha de quando o esgotado volta, embaixo do produto */
+function voltaHtml(p){const k=voltaTipo(p),n=esc(p.nome);return `<div class="volta"><label>Volta a vender<select data-volta="${esc(p.id)}" aria-label="Quando ${n} volta a vender">${[['hoje','Amanhã cedo'],['hora','Na hora que eu marcar'],['nao','Só quando eu ligar']].map(([v,t])=>`<option value="${v}" ${v===k?'selected':''}>${t}</option>`).join('')}</select></label>${k==='hora'?`<label>Hora<input type="time" data-voltah="${esc(p.id)}" value="${horTxt(horW(+p.volta)%1440)}" aria-label="Hora em que ${n} volta a vender"></label>`:''}<span class="note" role="status">${k==='nao'?'O cliente vê "Esgotado" até você ligar.':'Volta sozinho '+horQuando(+p.volta)+'.'}</span></div>`}
 let adAberto=true;const catAb=new Set();
 function cardAdics(){const l=S.adics||[],on=l.filter(a=>a.on).length,cs=cats().filter(c=>c!=='Bebidas');
  return `<details class="card adcard" id="adCard" ${adAberto?'open':''}><summary><h3>Adicionais</h3><span class="note">${l.length?`${on} à venda${l.length>on?` · ${l.length-on} desligado${l.length-on>1?'s':''}`:''}`:'Nenhum cadastrado'}</span></summary>
@@ -2408,7 +2420,7 @@ const GUIA=[
   p:['Escolha Hoje, Ontem, 7 dias, 30 dias ou Tudo. Cada número mostra se subiu ▲ ou caiu ▼ em relação ao período anterior.','Os indicadores: faturamento, pedidos, ticket médio (quanto cada pedido gasta em média), itens vendidos, tempo de preparo, vendas em combos, cancelamentos e clientes que voltaram.','Gráficos: faturamento por dia, produtos mais vendidos, receita por categoria, tipo de pedido, pagamento, horários de pico e melhores clientes. Toque numa barra para ver o valor.','Baixar relatório em Excel gera uma planilha com várias abas (resumo, pedidos, itens, produtos, por dia...). Ou copie os pedidos e cole no Excel.'],
   dica:'Para o tempo de preparo funcionar, marque Pronto no painel quando o pedido sair da cozinha. Quer ver o painel cheio? Use Simular 30 dias de vendas.'},
  {v:'editar',t:'Ajustar cardápio e loja',d:'Tudo o que o cliente vê sai daqui.',
-  p:['Novo produto: foto, nome, descrição, categoria e preço.','Em Adicionais, no alto da tela, ficam os ingredientes extras (bacon, ovo, cheddar): troque o preço, desligue o que acabou e escolha em quais categorias cada um aparece.','Novo combo: dê um preço e diga o que o cliente escolhe (ex.: Lanche: X-Burger, X-Salada · Bebida: Coca, Guaraná). O app mostra quanto ele economiza.','Cada categoria (Lanches, Porções, Bebidas, Combos...) tem o seu cadastro rápido: nome, descrição ou tamanho, preço e Adicionar. Em Bebidas há sugestões prontas, como Refrigerante lata 350 ml.','Crie novas categorias pelas sugestões (Sobremesas, Pastéis, Açaí...) ou escrevendo o nome.','Use Duplicar para criar um item parecido rapidinho. Renomeie e reordene as categorias com ↑ ↓.','Acabou um item? Desmarque Vendendo: ele aparece como "Esgotado hoje".','Em Minha loja, Horário de funcionamento, marque os dias e as horas para a loja abrir e fechar sozinha.','Troque nome da loja, tempo de entrega, pedido mínimo e a mensagem do robô.','Cadastre os bairros com a taxa de cada um.','Crie cupons: % de desconto, valor em reais ou frete grátis, com valor mínimo. Em Vale para, escolha o pedido todo ou um item só.'],
+  p:['Novo produto: foto, nome, descrição, categoria e preço.','Em Adicionais, no alto da tela, ficam os ingredientes extras (bacon, ovo, cheddar): troque o preço, desligue o que acabou e escolha em quais categorias cada um aparece.','Novo combo: dê um preço e diga o que o cliente escolhe (ex.: Lanche: X-Burger, X-Salada · Bebida: Coca, Guaraná). O app mostra quanto ele economiza.','Cada categoria (Lanches, Porções, Bebidas, Combos...) tem o seu cadastro rápido: nome, descrição ou tamanho, preço e Adicionar. Em Bebidas há sugestões prontas, como Refrigerante lata 350 ml.','Crie novas categorias pelas sugestões (Sobremesas, Pastéis, Açaí...) ou escrevendo o nome.','Use Duplicar para criar um item parecido rapidinho. Renomeie e reordene as categorias com ↑ ↓.','Acabou um item? Desligue a chave Disponível: ele aparece como "Esgotado hoje" e volta sozinho amanhã cedo. Embaixo dele você marca outra hora, ou deixa até você ligar.','Em Minha loja, Horário de funcionamento, marque os dias e as horas para a loja abrir e fechar sozinha.','Troque nome da loja, tempo de entrega, pedido mínimo e a mensagem do robô.','Cadastre os bairros com a taxa de cada um.','Crie cupons: % de desconto, valor em reais ou frete grátis, com valor mínimo. Em Vale para, escolha o pedido todo ou um item só.'],
   dica:'Mudou de ramo ou quer começar de novo? Toque em Refazer cadastro da loja. O botão Aberto/Fechado no topo liga e desliga os pedidos na hora.'}
 ];
 const TOUR=[
@@ -2737,7 +2749,13 @@ $('main').addEventListener('change',e=>{
  else if(d.adn!==undefined){const a=S.adics[+d.adn],n=t.value.trim();if(!n||S.adics.some(x=>x!==a&&norm(x.nome)===norm(n))){toast(n?n+' já está na lista':'O ingrediente precisa de um nome');t.value=a.nome;return}a.nome=n;save()}
  else if(d.adv!==undefined){const a=S.adics[+d.adv],v=adValor(t.value);if(v===null)toast('Escreva o preço, como 3 ou 3,50');else{a.v=v;save()}t.value=(+a.v||0).toFixed(2).replace('.',',')}
  else if(d.adon!==undefined){S.adics[+d.adon].on=t.checked;save();render();document.querySelector(`[data-adon="${d.adon}"]`)?.focus()}
- else if(d.on){const p=S.prods.find(x=>x.id===d.on);p.on=t.checked;save();render()}
+ else if(d.on){const p=S.prods.find(x=>x.id===d.on),era={on:p.on,volta:p.volta},liga=t.checked;p.on=liga;if(liga)delete p.volta;else p.volta=proxHora(VOLTA0);save();render();document.querySelector(`[data-on="${CSS.escape(p.id)}"]`)?.focus();
+  toast(liga?p.nome+' voltou a vender':`${p.nome} esgotado. Volta sozinho ${horQuando(p.volta)}.`,()=>{p.on=era.on;if(era.volta===undefined)delete p.volta;else p.volta=era.volta})}
+ else if(d.volta!==undefined||d.voltah!==undefined){const id=d.volta??d.voltah,p=S.prods.find(x=>x.id===id);if(!p)return;$('toast').hidden=true;const h=/^(\d\d):(\d\d)/.exec(t.value);
+  if(d.voltah!==undefined){if(!h)return render();p.volta=proxHora(+h[1]*60+ +h[2])}
+  else if(t.value==='nao')delete p.volta;else p.volta=proxHora(t.value==='hoje'?VOLTA0:(Math.floor(horW(Date.now())%1440/60)+2)%24*60);
+  if(t.value==='hora'&&voltaTipo(p)==='hoje')p.volta+=36e5; /* 5h em ponto é o "Amanhã cedo" */
+  save();render();document.querySelector(`[${d.volta!==undefined?'data-volta':'data-voltah'}="${CSS.escape(id)}"]`)?.focus()}
  else if(d.catren!==undefined){const a=d.catren,n=t.value.trim();if(!n||n===a){t.value=a;return}S.prods.forEach(p=>{if(p.cat===a)p.cat=n});(S.adics||[]).forEach(x=>x.cats=[...new Set((x.cats||[]).map(c=>c===a?n:c))]);S.catOrd=cats().map(c=>c===a?n:c);S.catOrd=[...new Set(S.catOrd)];if(catSel===a)catSel='Todas';save();render();toast('Categoria renomeada')}
  else if(d.lat){const l=atende();S.loja.atende=t.checked?[...new Set([...l,d.lat])]:l.filter(x=>x!==d.lat);save();render()}
  else if(t.id==='mPes'){const m=S.mesas.find(x=>x.n===mesaSel);m.pessoas=Math.max(1,+t.value||1);save();render()}

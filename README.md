@@ -14,6 +14,7 @@ Cardápio digital e painel de pedidos para lanchonete. Funciona no celular.
 - A chave que aparece no `index.html` é a chave pública (anon) do Supabase. Ela foi feita para ficar na página: quem não está logado só consegue ler o cardápio e criar pedido. Nunca coloque aqui a chave `service_role`.
 - Este repositório é público: nunca suba senha, planilha preenchida ou dados de clientes.
 - Quando o dono muda o cardápio (preço, foto, produto, loja aberta/fechada), o link do cliente se atualiza sozinho, sem mudar o endereço.
+- Produto esgotado (`on:false`) pode ter `volta`, a data e hora em que ele volta a vender. Quem confere a hora é cada tela, em `vende()`; o painel não precisa estar aberto. Para saber se um produto está à venda, use `vende(p)`, nunca `p.on`.
 - Pedidos, gastos, cardápio e dados da loja ficam salvos na tabela `painel`. Quem entra com o mesmo login em outro aparelho vê tudo igual, e cada mudança aparece nos outros sozinha. Sem internet, a mudança fica no aparelho e é enviada quando a conexão volta.
 
 ## Primeiro acesso do dono
