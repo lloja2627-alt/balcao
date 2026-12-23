@@ -634,6 +634,10 @@ body:not(.cli) .chips button.on{background:var(--ink);color:#fffdf9;border-color
 .lojac[hidden]{display:none!important}#abertoBtn:disabled{opacity:1;cursor:default}
 .eqL{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px}
 .eq{display:grid;gap:12px;align-content:start}.eq h3{font-size:20px;overflow-wrap:anywhere}.eqH{display:flex;justify-content:space-between;align-items:start;gap:10px}.eqH .note{overflow-wrap:anywhere}
+/* aviso de pedido novo: fica no topo de qualquer tela do painel até alguém ver */
+.alm{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0 2px;padding:10px 12px;border-radius:16px;background:var(--warnSoft);color:var(--warnInk);border:2px solid var(--warn)}
+.alm[hidden]{display:none}.almI{font-size:26px;line-height:1}.almT{flex:1 1 180px;min-width:0;display:grid}.almT b{font-size:17px}.almT span{font-size:14px;overflow-wrap:anywhere}
+.almB{display:flex;gap:8px;flex-wrap:wrap}.almB button{min-height:44px}@media(max-width:560px){.almB{width:100%}.almB button{flex:1}}
 .eqO .sw,.eqH .sw{min-width:0;width:auto;flex:none}.eqP{display:flex;flex-wrap:wrap;gap:6px}.eq.off .eqP{opacity:.55}
 .eqF{border:0;padding:0;margin:0;display:grid;gap:0;min-width:0}.eqF legend{font-weight:700;padding:0;margin-bottom:4px}
 .eqO{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:52px;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer}.eqO>span{display:grid;gap:2px;font-weight:600}.eqO small{font-weight:400;color:var(--mut);font-size:13.5px;line-height:1.4}.eqO.sub{padding-left:18px}
@@ -684,6 +688,7 @@ body.cli #h1Adm,body.gate .pular,body.gate #h1Adm{display:none}
   <button class="pill" id="abertoBtn" type="button"><span class="dot" id="abertoDot"></span><span id="abertoTxt">Aberto</span></button>
   <div class="tacts"><button type="button" class="sq nuv" id="nuvem" hidden></button><button type="button" class="sq" data-share="1" aria-label="Compartilhar o link do cliente" title="Compartilhar o link do cliente"><svg class="lic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg></button><button type="button" class="av" id="avatar" aria-label="Sua conta" aria-haspopup="menu" aria-expanded="false" title="Sua conta">B</button></div>
  </div>
+ <div class="alm" id="alm" hidden><span class="almI" aria-hidden="true">🔔</span><div class="almT" role="alert"><b id="almTit"></b><span id="almSub"></span></div><div class="almB"><button type="button" class="p" id="almVer">Ver pedido</button><button type="button" class="g" id="almPara">Parar o som</button></div></div>
 </header>
 <!-- Foto do hambúrguer: Renee Comet, National Cancer Institute (NIH), domínio público, via Wikimedia Commons. Ilustrações: Fluent Emoji 3D, Copyright (c) Microsoft Corporation, licença MIT (pacote @lobehub/fluent-emoji-3d, MIT). Permission is hereby granted, free of charge, to any person obtaining a copy of this software... THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND. -->
 <main id="main" tabindex="-1"></main>
@@ -1032,6 +1037,53 @@ async function sbMudou(o){if(!o?.sbId||!pode('pedidos'))return;const sb=await sb
  try{const {error}=await sb.from('pedidos').update({status:o.status}).eq('id',o.sbId);
   /* reabrir um pedido cancelado não pode dar o mesmo cupom duas vezes */
   if(error&&/cupom_usado/.test(error.message||'')&&o.status!=='cancelado'){o.status='cancelado';save();if(S===ADM)render();toast(`O pedido #${o.n} continua cancelado: este cliente já usou o cupom ${o.cupom||''} em outro pedido. Se precisar, anote um pedido novo no Balcão.`)}}catch(e){}}
+/* ---------- Som de pedido novo ----------
+   Toca em repetição enquanto houver pedido do link em "Novos" que ninguém viu neste aparelho.
+   Para ao tocar em Ver pedido ou Parar o som, ou quando alguém aceita ou cancela (em qualquer aparelho).
+   Ligar/desligar e "já visto" são de cada aparelho, por isso ficam só no localStorage. */
+const ALMMAX=12*36e5;
+let almLiga=true,almVistos=[],almCtx=null,almBuf=null,almSrc=null,almTimer=null,almBase='';
+try{almLiga=localStorage.getItem('balcao-som')!=='0';const v=JSON.parse(localStorage.getItem('balcao-vistos')||'[]');if(Array.isArray(v))almVistos=v}catch(e){}
+const almViu=ids=>{const n=ids.filter(i=>!almVistos.includes(i));if(!n.length)return;almVistos=[...almVistos,...n].slice(-300);try{localStorage.setItem('balcao-vistos',JSON.stringify(almVistos))}catch(e){}};
+const almAtivo=()=>S===ADM&&!gated()&&pode('pedidos');
+/* do link e recentes: o que ficou parado de outro dia não volta a tocar */
+const almDoLink=()=>ADM.orders.filter(o=>o.sbId&&Date.now()-o.t<ALMMAX);
+const almNovos=()=>almDoLink().filter(o=>o.status==='novo'&&!almVistos.includes(o.sbId)).sort((a,b)=>a.t-b.t);
+function almAudio(){if(almCtx)return almCtx;const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;
+ /* no iPhone, faz o som sair mesmo com a chave lateral no silencioso */
+ try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+ try{almCtx=new A();almCtx.onstatechange=()=>alarme()}catch(e){almCtx=null}return almCtx}
+/* sino de duas notas, duas vezes, e uma pausa. O laço é do próprio áudio: segue tocando com a aba em segundo plano */
+function almSom(c){if(almBuf)return almBuf;const tx=c.sampleRate,b=c.createBuffer(1,Math.floor(tx*2.6),tx),d=b.getChannelData(0);
+ for(const [ini,f] of [[0,880],[.18,1174.7],[.62,880],[.8,1174.7]]){const a=Math.floor(ini*tx),n=Math.floor(.55*tx);
+  for(let i=0;i<n;i++){const t=i/tx,e=Math.min(1,t/.006)*Math.exp(-t*7)*Math.min(1,(.55-t)/.05);d[a+i]+=e*.42*(Math.sin(6.2832*f*t)+.45*Math.sin(6.2832*2*f*t)+.2*Math.sin(6.2832*3*f*t))}}
+ for(let i=0;i<d.length;i++)d[i]=Math.max(-1,Math.min(1,d[i]));return almBuf=b}
+const almPronto=()=>!!almCtx&&almCtx.state==='running';
+function almToca(vezes){const c=almAudio();if(!c)return;if(c.state!=='running'){c.resume?.().catch(()=>{});if(vezes)return}if(almSrc&&!vezes)return;
+ const n=c.createBufferSource();n.buffer=almSom(c);n.connect(c.destination);if(vezes){n.start();return}n.loop=true;n.start();almSrc=n}
+function almCala(){if(!almSrc)return;try{almSrc.stop()}catch(e){}almSrc=null}
+const almBloq=()=>almLiga&&almAtivo()&&!almPronto();
+function alarme(){const el=$('alm');if(!el)return;
+ /* já saiu de Novos: conta como visto, para não tocar de novo se alguém desfizer */
+ if(almAtivo())almViu(almDoLink().filter(o=>o.status!=='novo').map(o=>o.sbId));
+ const L=almAtivo()?almNovos():[],n=L.length;
+ if(!n){almCala();el.hidden=true;if(almTimer){clearInterval(almTimer);almTimer=null;document.title=almBase}}
+ else{const tit=n===1?'Pedido novo':n+' pedidos novos',sub=(n===1?`#${L[0].n} de ${L[0].cli}, ${brl(total(L[0]))}`:L.slice(0,3).map(o=>`#${o.n} ${o.cli}`).join(', ')+(n>3?` e mais ${n-3}`:''))+(almBloq()?'. O navegador segurou o som: toque em qualquer lugar da tela para ouvir.':'');
+  if($('almTit').textContent!==tit)$('almTit').textContent=tit;if($('almSub').textContent!==sub)$('almSub').textContent=sub;
+  $('almPara').textContent=almLiga?'Parar o som':'Já vi';$('almVer').textContent=n===1?'Ver pedido':'Ver pedidos';el.hidden=false;
+  if(almLiga)almToca();else almCala();
+  if(!almTimer){almBase=document.title;almTimer=setInterval(()=>{document.title=document.title===almBase?'🔔 Pedido novo!':almBase},1000)}}
+ const s=$('somTxt');if(s)s.textContent=almBloq()?'Som de pedido novo (toque na tela para ligar)':'Som de pedido novo'}
+/* o navegador só deixa tocar depois do primeiro toque ou tecla na página */
+for(const ev of ['pointerup','keydown'])document.addEventListener(ev,()=>{if(almLiga&&almAtivo()&&!almPronto()){const c=almAudio();c?.resume?.().then(alarme).catch(()=>{})}},true);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&almLiga&&almCtx&&!almPronto())almCtx.resume?.().catch(()=>{})});
+/* com "Aceitar sozinho" o pedido não passa por Novos: toca uma vez só. O texto não repete o que o aviso do topo já diz */
+function almChegou(L){alarme();if(!$('alm').hidden||!L.length)return;
+ if(almLiga&&almAtivo()&&L.some(o=>o.status==='preparo'&&Date.now()-o.t<ALMMAX))almToca(1);
+ toast(L.length===1?`Novo pedido #${L[0].n} de ${L[0].cli} pelo link`:L.length+' pedidos novos chegaram pelo link')}
+$('almPara').onclick=()=>{almViu(almNovos().map(o=>o.sbId));alarme()};
+$('almVer').onclick=()=>{const L=almNovos();if(!L.length)return alarme();almViu(L.map(o=>o.sbId));pedFoco=L[0].id;pedDia='';filtro='todos';if(location.hash==='#pedidos')render();else location.hash='pedidos'};
+setInterval(()=>alarme(),5000);
 /* ---------- Sincronia: o que muda no painel vai para o banco e aparece nos outros aparelhos do mesmo login ----------
    Cada informação é uma linha da tabela "painel": o:<pedido>, g:<gasto>, p:<produto>, c:<configuração>.
    ADM.sync.base guarda a "impressão" do que já está igual ao banco; o que difere dela é o que falta enviar. */
@@ -1167,8 +1219,8 @@ async function sbPuxaLink(){const sb=SBC,loja=LOJA_ID;if(!sb||!SB_USER||!loja||!
      continuar depois de uma leitura completa do painel, feita depois que ela apareceu. */
   const dif=new Map();data.forEach(r=>{const o=tem.has(r.id)&&ADM.orders.find(o=>o.sbId===r.id);if(!o||o.status===r.status)return;const a=etapaDif.get(r.id),v=r.status+'>'+o.status;
    if(a?.v===v&&syLeu>a.t)sbMudou(o);else dif.set(r.id,a?.v===v?a:{v,t:Date.now()})});etapaDif=dif;
-  let k=0;for(let i=0;i<falta.length;i+=100){const {data:rows}=await sb.from('pedidos').select('id,criado,status,dados').in('id',falta.slice(i,i+100)).order('criado',{ascending:true});(rows||[]).forEach(rw=>{if(sbTenta(rw))k++})}
-  if(k){save();if(S===ADM)syRender();toast(k===1?'1 pedido novo chegou pelo link':k+' pedidos novos chegaram pelo link')}return k}catch(e){return 0}}
+  let k=0;const ch=[];for(let i=0;i<falta.length;i+=100){const {data:rows}=await sb.from('pedidos').select('id,criado,status,dados').in('id',falta.slice(i,i+100)).order('criado',{ascending:true});(rows||[]).forEach(rw=>{const o=sbTenta(rw);if(o){k++;ch.push(o)}})}
+  if(k){save();if(S===ADM)syRender();almChegou(ch)}return k}catch(e){return 0}}
 async function sbAdmin(){const sb=await sbP();if(!sb)return;
  const {data:{session}}=await sb.auth.getSession();SB_USER=session?.user||null;SB_CHK=true;if(!SB_USER){PAPEL=null;render();return}
  const uid=SB_USER.id,c=papelSalvo();if(PAPEL?.uid!==uid){PAPEL=null;if(c?.uid===uid)poePapel(c)}render();
@@ -1182,7 +1234,7 @@ async function sbAdmin(){const sb=await sbP();if(!sb)return;
  if(syP)await syP;poePapel(p);
  LOJA_ID=p.loja;render();await syForca();if(!SB_USER)return;
  if(S===ADM)render();
- if(!sbCanal)sbCanal=sb.channel('pedidos-'+LOJA_ID).on('postgres_changes',{event:'INSERT',schema:'public',table:'pedidos',filter:'loja_id=eq.'+LOJA_ID},pl=>{const o=sbTenta(pl.new);if(!o)return;save();if(S===ADM)render();toast(`Novo pedido #${o.n} de ${o.cli} pelo link`);try{navigator.vibrate?.(200)}catch(e){}}).on('postgres_changes',{event:'*',schema:'public',table:'painel',filter:'loja_id=eq.'+LOJA_ID},()=>syAgenda(300)).subscribe(st=>{if(st==='SUBSCRIBED'){syAgenda(300);sbPuxaLink()}});
+ if(!sbCanal)sbCanal=sb.channel('pedidos-'+LOJA_ID).on('postgres_changes',{event:'INSERT',schema:'public',table:'pedidos',filter:'loja_id=eq.'+LOJA_ID},pl=>{const o=sbTenta(pl.new);if(!o)return;save();if(S===ADM)render();almChegou([o]);try{navigator.vibrate?.(200)}catch(e){}}).on('postgres_changes',{event:'*',schema:'public',table:'painel',filter:'loja_id=eq.'+LOJA_ID},()=>syAgenda(300)).subscribe(st=>{if(st==='SUBSCRIBED'){syAgenda(300);sbPuxaLink()}});
  if(ADM.pubHash!==pubSig())pubAgenda()}
 async function sbPublicar(){const sb=await sbP();if(!sb||!SB_USER||!LOJA_ID)return false;
  /* nunca publica um cardápio antigo deste aparelho: primeiro iguala com o banco */
@@ -1639,6 +1691,7 @@ function vPedidos(){
   <div class="seg" role="group" aria-label="Escolher o dia"><button type="button" class="g" data-pdia="" aria-pressed="${!outro}">Hoje</button><button type="button" class="g" data-pdia="${ontemI}" aria-pressed="${pedDia===ontemI}">Ontem</button><input type="date" id="pedDia" aria-label="Escolher outra data" max="${hojeI}" value="${pedDia||hojeI}" style="width:auto"></div>
   <select id="filtro" aria-label="Filtrar por tipo" style="width:auto">${[['todos','Todos os tipos'],['balcao','Balcão'],['entrega','Entrega'],['retirada','Retirada'],['mesa','Mesa']].map(f=>`<option value="${f[0]}" ${f[0]===filtro?'selected':''}>${f[1]}</option>`).join('')}</select>
   ${dono()?`<label class="sw"><input type="checkbox" id="autoAc" ${S.loja.auto?'checked':''}> Aceitar sozinho</label>`:''}
+  <label class="sw"><input type="checkbox" id="somLiga" ${almLiga?'checked':''}> <span id="somTxt">Som de pedido novo</span></label>
   <button type="button" class="p" id="colar">Colar pedido do WhatsApp</button></div></div>
  ${outro?`<div class="card diaBar" role="status"><span>Você está vendo os pedidos de <b>${rot==='ontem'?'ontem, '+ddmm(dia):ddmm(dia)}</b>.${abertosHoje?` <b class="diaNovo">Hoje há ${abertosHoje} pedido${abertosHoje>1?'s':''} em andamento.</b>`:''}</span><button type="button" class="p" data-pdia="">Voltar para hoje</button></div>`:''}
  ${resumoDia(dia,rot)}<div class="board" tabindex="0" role="region" aria-label="Pedidos por etapa">${cols.map(([t,sts])=>{const l=os.filter(o=>sts.includes(o.status)&&(t!=='Concluídos hoje'||dayKey(o.t)===dk)).sort((a,b)=>t===tC?b.t-a.t:a.t-b.t);
@@ -2318,7 +2371,7 @@ const GUIA=[
   p:['Toque nos produtos: cada toque soma 1. Use a busca para achar rápido.','Escolha Retirada no balcão (escreva o nome) ou Delivery (nome, endereço e bairro: a taxa entra pelo bairro, ou toque em Calcular entrega se você cobra por km).','Ajuste quantidades com − e + e escreva uma observação, se precisar.','Toque em Enviar para a cozinha. O pedido aparece em Pedidos, já em preparo.','Na mesa, os itens também entram na conta da mesa. Feche em Mesas quando o cliente pedir a conta.'],
   dica:'Chame o cliente pelo nome quando o pedido ficar pronto: o nome aparece grande no painel.'},
  {v:'pedidos',t:'Cuidar dos pedidos',d:'Cada pedido anda da esquerda para a direita, coluna por coluna.',
-  p:['Em Novos, confira os itens e toque em Aceitar.','Em Em preparo, quando ficar pronto, toque em Saiu para entrega (ou Pronto, na retirada).','Quando o cliente receber, toque em Entregue ou Retirado.','Errou? Use Desfazer na mensagem que aparece embaixo.','Copiar comanda copia o pedido inteiro para colar e imprimir ou mandar ao motoboy.'],
+  p:['Pedido do link toca um som até alguém ver. Deixe o painel aberto e a tela ligada para ouvir. A chave Som de pedido novo vale só para aquele aparelho.','Em Novos, confira os itens e toque em Aceitar.','Em Em preparo, quando ficar pronto, toque em Saiu para entrega (ou Pronto, na retirada).','Quando o cliente receber, toque em Entregue ou Retirado.','Errou? Use Desfazer na mensagem que aparece embaixo.','Copiar comanda copia o pedido inteiro para colar e imprimir ou mandar ao motoboy.'],
   dica:'Cada etapa manda uma mensagem automática para o cliente no WhatsApp. Ligue "Aceitar sozinho" nos horários de pico.'},
  {v:'whatsapp',t:'Atender pelo WhatsApp',d:'O robô responde as perguntas mais comuns por você.',
   p:['Escolha uma conversa na lista (ou toque em Nova conversa de teste).','Escreva como cliente: "oi", "2" (onde está meu pedido), "3" (horário e taxas) ou "4" (falar com uma pessoa).','Quando o cliente pede uma pessoa, o robô para de responder. Troque "Cliente" por "Equipe" para responder você.','Para o robô voltar, o cliente manda "menu".'],
@@ -2511,6 +2564,7 @@ function render(){nuvem();
  const nn=S.orders.filter(o=>o.status==='novo').length;$('nNovos').hidden=!nn;$('nNovos').textContent=nn;
  $('nomeLoja').textContent=S.loja.nome;$('crumbV').textContent=TIT[view]||'';$('sideLoja').textContent=S.loja.nome||'Minha loja';$('avatar').innerHTML=esc((ADM.loja.nome||'B').trim().charAt(0).toUpperCase())+(SB_USER?'<span class="ok" aria-hidden="true"></span>':'');$('avatar').setAttribute('aria-label',SB_USER?'Sua conta (conectado)':'Sua conta');$('abertoTxt').textContent=S.loja.aberto?'Loja aberta':'Loja fechada';$('abertoBtn').classList.toggle('fech',!S.loja.aberto);$('abertoDot').classList.toggle('off',!S.loja.aberto);
  $('h1Adm').textContent=TIT[view]||'Balcão';document.title=S===ADM?(TIT[view]||'Painel')+' · Balcão de pedidos':view==='cardapio'?S.loja.nome+' · Cardápio e pedidos':LEGAIS[view]+' · '+S.loja.nome;if(S!==ADM)$('rodape').innerHTML=rodapeHtml(S.loja);
+ almBase=document.title;alarme();
  if(view==='whatsapp'){const m=$('msgs');if(m)m.scrollTop=m.scrollHeight}
  renderCart();
  if(tI>=0)setTimeout(tourShow,30);
@@ -2626,6 +2680,7 @@ $('main').addEventListener('change',e=>{
  else if(ENTC[t.id])entMuda(t)
  else if(t.id==='pdvTel'){pdv().tel=t.value;save()}
  else if(t.id==='pdvEnd'){pdv().end=t.value;save()}
+ else if(t.id==='somLiga'){almLiga=t.checked;try{localStorage.setItem('balcao-som',almLiga?'1':'0')}catch(e){}if(almLiga){const c=almAudio();c?.resume?.().then(()=>{if(!almNovos().length)almToca(1);alarme()}).catch(()=>{})}alarme()}
  else if(t.id==='autoAc'){S.loja.auto=t.checked;save()}
  else if(d.adn!==undefined){const a=S.adics[+d.adn],n=t.value.trim();if(!n||S.adics.some(x=>x!==a&&norm(x.nome)===norm(n))){toast(n?n+' já está na lista':'O ingrediente precisa de um nome');t.value=a.nome;return}a.nome=n;save()}
  else if(d.adv!==undefined){const a=S.adics[+d.adv],v=adValor(t.value);if(v===null)toast('Escreva o preço, como 3 ou 3,50');else{a.v=v;save()}t.value=(+a.v||0).toFixed(2).replace('.',',')}
