@@ -639,6 +639,11 @@ body:not(.cli) .chips button.on{background:var(--ink);color:#fffdf9;border-color
 .horL{padding:4px 0;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;min-height:48px;border-bottom:1px solid var(--line)}.horL .opt{margin:0!important;padding:0!important;border:0!important;min-width:92px;min-height:44px}.horT{display:flex;align-items:center;gap:8px}.horT input{width:auto;min-width:88px;min-height:44px;padding:6px 8px!important}
 .his{display:grid;gap:4px;margin:14px 0;padding:12px 14px}.hisL{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0}.hisL>div{min-width:0;display:grid;gap:2px}.hisL b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:600}.hisL button{flex:none;min-height:44px}
 .his summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;font-size:14px}.his .lnk{background:none;border:0;box-shadow:none;color:var(--mut);text-decoration:underline;font-size:13px;font-weight:500;min-height:44px;padding:0;justify-self:start;text-align:left}
+.cxF{display:grid;gap:12px}.cxF>button[type=submit]{justify-self:start;min-height:48px}.cxE{color:var(--red);font-size:14px}.cxE:empty,.cxR:empty{display:none}.cxR{font-size:20px}
+.cxB{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px;font-weight:600}.cxB b{font-size:30px}
+.cxL>div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line)}.cxL b{white-space:nowrap}.cxL.cxT{border-top:2px solid var(--line)}
+.cxS{margin-bottom:14px}.cxP{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line);margin-top:8px}.cxP button{min-height:44px}
+.cxG{display:flex!important;align-items:center;gap:10px;min-height:44px;border-top:1px solid var(--line)}.cxG input{width:22px;height:22px;flex:none}.cxG b{margin-left:auto}
 /* comanda em papel: só aparece na impressão, e na impressão só ela aparece */
 #cup{display:none}
 @media print{html.imp,html.imp body{background:#fff!important;height:auto!important;margin:0!important;padding:0!important}html.imp body>*{display:none!important}html.imp body>#cup{display:block!important}}
@@ -683,6 +688,7 @@ body.cli #h1Adm,body.gate .pular,body.gate #h1Adm{display:none}
   <a href="#editar" data-v="editar"><svg class="lic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v7a2 2 0 0 0 4 0V3M8 10v11M16 3c-2 1-3 4-3 7h3v11"/></svg><span>Cardápio</span></a>
   <a href="#relatorios" data-v="relatorios"><svg class="lic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M7 16v-5M12 16V6M17 16v-8"/></svg><span>Relatórios</span></a>
   <a href="#gastos" data-v="gastos"><svg class="lic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg><span>Gastos</span></a>
+  <a href="#caixa" data-v="caixa"><svg class="lic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16v8H4zM6 12l1.5-7h9L18 12M10 16h4M10 8h4"/></svg><span>Caixa</span></a>
   <a href="#loja" data-v="loja"><svg class="lic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9l1.5-5h13L20 9M4 9h16v2a3 3 0 0 1-5.3 1.9A3 3 0 0 1 12 14a3 3 0 0 1-2.7-1.1A3 3 0 0 1 4 11zM5 13v8h14v-8M10 21v-5h4v5"/></svg><span>Minha loja</span></a>
   <a href="#equipe" data-v="equipe"><svg class="lic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.5c2.2.8 3.5 2.8 3.5 5.5"/></svg><span>Atendentes</span></a>
   <a href="#como-usar" data-v="como-usar" data-also="whatsapp"><svg class="lic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7M12 17.5v.1"/></svg><span>Ajuda</span></a>
@@ -2055,7 +2061,7 @@ async function gExcel(){try{await carregaX()}catch(e){toast('Não deu para prepa
  const u=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})),a=document.createElement('a');a.href=u;a.download=nome;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Gastos baixados em Excel')}
 function gLancar(){const o=gLe('g'),d=$('gData').value||hojeISO(),pag=$('gPag').value,er=gProblema(o,d);
  if(er){$('gErr').textContent=er[0];$('g'+er[1]).focus();return}
- const g={id:uid(),t:isoT(d,new Date().setHours(12,0,0,0)),item:o.item,v:o.v,cat:o.cat,pag,...gSoQt(o),...gAutor()};gastos().push(g);gDraft={...gVazio(),d:d===hojeISO()?'':d,pag};save();render();
+ const g={id:uid(),t:isoT(d,new Date().setHours(12,0,0,0)),item:o.item,v:o.v,cat:o.cat,pag,cr:Date.now(),...gSoQt(o),...gAutor()};gastos().push(g);gDraft={...gVazio(),d:d===hojeISO()?'':d,pag};save();render();
  toast(`${g.item}: ${brl(g.v)} lançado em ${ddmm(g.t)}`,()=>{ADM.gastos=gastos().filter(x=>x.id!==g.id);save();render()});setTimeout(()=>$('gItem')?.focus(),0)}
 const gAutor=()=>dono()?{}:{por:PAPEL.uid,quem:PAPEL.nome};
 /* tira os ouvintes da janela anterior: cada tela da janela liga os seus no próprio formulário */
@@ -2134,7 +2140,7 @@ function gConfere(I,fora){const ler=x=>({item:x.item.trim(),v:Math.round(numBR(x
  F.onsubmit=e=>{e.preventDefault();const l=I.filter(x=>x.on);if(!l.length)return;
   for(const x of l){const er=gProblema(ler(x),x.d);if(er){const i=I.indexOf(x),c=$('gi'+i+'_'+er[1]);for(let d=c.closest('details');d;d=d.parentElement.closest('details'))d.open=true;$('giErr').textContent=`${x.item.trim()||'Item sem nome'}: ${er[0]}`;c.focus();return}}
   const pag=$('giPag').value,ids=new Set(),agora=new Date().setHours(12,0,0,0);
-  l.forEach(x=>{const o=ler(x),g={id:uid(),t:isoT(x.d,agora),item:o.item.slice(0,80),v:o.v,cat:o.cat,pag,...gSoQt(o),...(x.loja?{loja:x.loja}:{}),imp:x.imp,...gAutor()};gastos().push(g);ids.add(g.id);const d=new Date(g.t);acAb.add('mes:'+MESES[d.getMonth()]+' de '+d.getFullYear())});
+  l.forEach(x=>{const o=ler(x),g={id:uid(),t:isoT(x.d,agora),item:o.item.slice(0,80),v:o.v,cat:o.cat,pag,cr:Date.now(),...gSoQt(o),...(x.loja?{loja:x.loja}:{}),imp:x.imp,...gAutor()};gastos().push(g);ids.add(g.id);const d=new Date(g.t);acAb.add('mes:'+MESES[d.getMonth()]+' de '+d.getFullYear())});
   $('dlg').close();save();render();toast(`${l.length} ${l.length===1?'gasto lançado':'gastos lançados'}`,()=>{ADM.gastos=gastos().filter(x=>!ids.has(x.id));save();render()})}}
 $('main').addEventListener('keydown',e=>{if(e.target.id!=='gcN')return;if(e.key==='Enter'){e.preventDefault();gCatAdd()}else if(e.key==='Escape'){gNova=false;gCatRe();$('gCat').focus()}});
 $('main').addEventListener('submit',e=>{if(e.target.id==='gAdd'){e.preventDefault();gLancar()}});
@@ -2143,6 +2149,59 @@ $('main').addEventListener('change',e=>{const t=e.target;if(t.id!=='gS1'&&t.id!=
 $('main').addEventListener('change',e=>{if(e.target.id!=='gImpArq')return;const f=e.target.files[0];e.target.value='';gImporta(f)});
 $('main').addEventListener('click',e=>{if(e.target.closest('#gXls')){gExcel();return}if(e.target.id==='gImp'){$('gImpArq').click();return}const ed=e.target.closest('[data-ged]');if(ed){gEditar(ed.dataset.ged);return}if(e.target.id==='gcOk'){gCatAdd();return}if(e.target.id==='gcX'){gNova=false;gCatRe();$('gCat').focus();return}const rc=e.target.closest('[data-gcrm]');if(rc){gCatTira(+rc.dataset.gcrm);return}const b=e.target.closest('[data-gdel]');if(!b)return;const g=gastos().find(x=>x.id===b.dataset.gdel);if(!g)return;
  ADM.gastos=gastos().filter(x=>x!==g);save();render();toast(`${g.item} apagado`,()=>{gastos().push(g);save();render()})});
+
+/* ---------- fechamento de caixa ----------
+   ADM.caixa = caixa aberto {de,ini,mov:[{id,t,tp:'e'|'s',v,m}],fora:[ids de gastos que não saíram da gaveta]}; ADM.caixas = fechamentos.
+   Só o dono vê. Entra na conta o pedido em dinheiro CONCLUÍDO com o caixa aberto: vale a hora em que foi concluído, não a do pedido. */
+const CXMAX=400,cent=v=>Math.round(v*100)/100,caixas=()=>ADM.caixas||(ADM.caixas=[]);
+let cxD={ini:'',cont:'',obs:'',v:'',m:'',tp:'s'};
+const cxPag=o=>/^dinheiro/i.test(o.pag||'')?'d':/^pix/i.test(o.pag||'')?'p':/^cart/i.test(o.pag||'')?'c':'';
+function cxConta(c,ate=Infinity){const V=ADM.orders.filter(o=>!o.naoConta&&!o.demo&&o.status!=='cancelado'),
+ ok=V.filter(o=>{const q=o.ts?.concluido||o.t;return o.status==='concluido'&&q>=c.de&&q<=ate}),so=(L,k)=>cent(L.filter(o=>cxPag(o)===k).reduce((s,o)=>s+total(o),0));
+ const dia=new Date(c.de).setHours(0,0,0,0),gs=gastos().filter(g=>g.pag==='Caixa'&&g.cr>=c.de&&g.cr<=ate&&g.t>=dia),fora=c.fora||[],mv=c.mov||[],sm=k=>cent(mv.filter(m=>m.tp===k).reduce((s,m)=>s+m.v,0));
+ const R={din:so(ok,'d'),pix:so(ok,'p'),cart:so(ok,'c'),n:ok.length,sem:ok.filter(o=>!cxPag(o)),and:V.filter(o=>o.status!=='concluido'&&o.t>=c.de-D1&&o.t<d0()+D1&&cxPag(o)==='d'),ent:sm('e'),sai:sm('s'),gs,gas:cent(gs.filter(g=>!fora.includes(g.id)).reduce((s,g)=>s+g.v,0))};
+ R.esp=cent(c.ini+R.din+R.ent-R.sai-R.gas);return R}
+const cxDif=d=>Math.abs(d)<.005?'Bateu certinho':d<0?`Faltam ${brl(-d)}`:`Sobram ${brl(d)}`,cxCor=d=>Math.abs(d)<.005?'#1f7a45':d<0?'var(--red)':'var(--ink)';
+/* aceita só número de verdade; vazio não vira zero sem querer */
+const cxNum=x=>{x=String(x||'').trim();if(!/^(R\$)?\s*[\d.,]+$/.test(x)||!/\d/.test(x))return null;const v=cent(numBR(x));return Number.isFinite(v)&&v>=0&&v<1e6?v:null};
+const cxQd=t=>ddmm(t)+' às '+hm(t);
+const cxLin=(a,b,x='')=>`<div><span>${a}${x?`<small class="gmeta">${x}</small>`:''}</span><b>${b}</b></div>`;
+function cxResumo(ini,R){return `<div class="cxL">${cxLin('Troco inicial',brl(ini))}${cxLin('Vendas em dinheiro','+ '+brl(R.din))}${R.ent?cxLin('Dinheiro colocado','+ '+brl(R.ent)):''}${R.sai?cxLin('Dinheiro retirado','− '+brl(R.sai)):''}${R.gas?cxLin('Gastos pagos com o caixa','− '+brl(R.gas)):''}</div>`}
+function vCaixa(){const c=ADM.caixa,H=[...caixas()].sort((a,b)=>b.ate-a.ate),ult=H[0];
+ const hist=H.length?`<h3 style="margin:22px 0 0">Fechamentos anteriores</h3>${H.slice(0,60).map(x=>`<details class="card gacc" ${acAt('cx:'+x.id)}><summary><h3>${ddmm(x.ate)}</h3><span class="note">fechado às ${hm(x.ate)}</span><b style="color:${cxCor(x.dif)}">${cxDif(x.dif)}</b></summary>${cxResumo(x.ini,x)}
+  <div class="cxL cxT">${cxLin('Devia ter',brl(x.esp))}${cxLin('Foi contado',brl(x.cont))}</div><p class="note">Aberto em ${cxQd(x.de)}. ${x.n} pedido${x.n===1?'':'s'}. Fora da gaveta: Pix ${brl(x.pix)}, cartão ${brl(x.cart)}.${x.sem?` ${x.sem} pedido${x.sem===1?' ficou':'s ficaram'} sem forma de pagamento.`:''}${x.obs?`<br>Observação: ${esc(x.obs)}`:''}</p></details>`).join('')}`:'';
+ if(!c)return `<h2>Caixa</h2><p class="note" style="margin:6px 0 14px">Confira no fim do dia se o dinheiro da gaveta bate com as vendas.</p>
+ <form class="card cxF" id="cxAbre" novalidate><h3 style="margin:0">Abrir o caixa</h3><label>Quanto tem na gaveta agora?<input id="cxIni" inputmode="decimal" placeholder="0,00" autocomplete="off" value="${esc(cxD.ini)}" aria-describedby="cxErr"></label>
+ <p class="note" style="margin:0">${ult?`No último fechamento foram contados ${brl(ult.cont)}. Se tirou dinheiro depois, conte de novo.`:'É o troco que fica para começar o dia. Se a gaveta está vazia, escreva 0.'}</p><div id="cxErr" role="alert" class="cxE"></div><button type="submit" class="p">Abrir caixa</button></form>${hist}`;
+ const R=cxConta(c),ct=cxNum(cxD.cont);
+ return `<h2>Caixa</h2><p class="note" style="margin:6px 0 14px">Aberto em ${cxQd(c.de)}.</p>
+ ${R.sem.length?`<div class="card cxS"><h3 style="margin:0">Como estes pedidos foram pagos?</h3><p class="note" style="margin:4px 0 0">Sem isso, o dinheiro deles não entra na conta.</p>${R.sem.map(o=>`<div class="cxP"><span><b>#${o.n} ${esc(o.cli)}</b><small class="gmeta">${brl(total(o))}</small></span><span class="gact">${['Dinheiro','Pix','Cartão'].map(p=>`<button type="button" class="g" data-cxpg="${p}" data-o="${esc(o.id)}" aria-label="Pedido ${o.n} pago com ${p}">${p}</button>`).join('')}</span></div>`).join('')}</div>`:''}
+ <div class="card"><div class="cxB"><span>Deve ter na gaveta</span><b id="cxEsp">${brl(R.esp)}</b></div>${cxResumo(c.ini,R)}
+  <p class="note" style="margin:8px 0 0">Fora da gaveta: Pix ${brl(R.pix)}, cartão ${brl(R.cart)}.${R.and.length?` Ainda falta concluir ${R.and.length} pedido${R.and.length===1?'':'s'} em dinheiro (${brl(R.and.reduce((s,o)=>s+total(o),0))}). ${R.and.length===1?'Ele só entra':'Eles só entram'} na conta quando você <a href="#pedidos">concluir</a>.`:''}</p></div>
+ <details class="card gacc" ${acAt('cxmov')}><summary><h3>Colocar ou tirar dinheiro</h3>${(c.mov||[]).length?`<b>${c.mov.length}</b>`:''}</summary>
+  <form class="cxF" id="cxMov" novalidate style="margin-top:8px"><div class="seg" role="group" aria-label="O que você fez">${[['s','Tirei'],['e','Coloquei']].map(([k,t])=>`<button type="button" data-cxtp="${k}" aria-pressed="${cxD.tp===k}">${t}</button>`).join('')}</div>
+  <label>Valor (R$)<input id="cxV" inputmode="decimal" placeholder="0,00" autocomplete="off" value="${esc(cxD.v)}" aria-describedby="cxMErr"></label><label>Motivo (opcional)<input id="cxM" maxlength="60" placeholder="Ex.: levei para o banco" autocomplete="off" value="${esc(cxD.m)}"></label><div id="cxMErr" role="alert" class="cxE"></div><button type="submit" class="y">Anotar</button></form>
+  ${(c.mov||[]).length?`<div class="glist">${[...c.mov].reverse().map(m=>`<div><span class="gd">${hm(m.t)}</span><span>${m.tp==='e'?'Colocou':'Tirou'}${m.m?`<small class="gmeta">${esc(m.m)}</small>`:''}</span><b>${brl(m.v)}</b><span class="gact"><button type="button" class="g" data-cxdel="${esc(m.id)}" aria-label="Apagar ${brl(m.v)}">Apagar</button></span></div>`).join('')}</div>`:''}</details>
+ ${R.gs.length?`<details class="card gacc" ${acAt('cxgas')}><summary><h3>Gastos pagos com o caixa</h3><b>${brl(R.gas)}</b></summary><p class="note" style="margin:6px 0 0">Desmarque o que não saiu da gaveta, como uma compra paga no Pix da loja.</p>${R.gs.map(g=>`<label class="cxG"><input type="checkbox" data-cxg="${esc(g.id)}" ${(c.fora||[]).includes(g.id)?'':'checked'}><span>${esc(g.item)}</span><b>${brl(g.v)}</b></label>`).join('')}</details>`:''}
+ <form class="card cxF" id="cxFecha" novalidate style="margin-top:14px"><h3 style="margin:0">Fechar o caixa</h3><label>Conte a gaveta. Quanto tem?<input id="cxCont" inputmode="decimal" placeholder="0,00" autocomplete="off" value="${esc(cxD.cont)}" aria-describedby="cxErr"></label>
+  <output id="cxRes" class="cxR" for="cxCont">${ct===null?'':`<b style="color:${cxCor(cent(ct-R.esp))}">${cxDif(cent(ct-R.esp))}</b>`}</output><label>Observação (opcional)<input id="cxObs" maxlength="120" autocomplete="off" value="${esc(cxD.obs)}"></label><div id="cxErr" role="alert" class="cxE"></div><button type="submit" class="p">Fechar caixa</button></form>${hist}`}
+$('main').addEventListener('input',e=>{const k={cxIni:'ini',cxCont:'cont',cxObs:'obs',cxV:'v',cxM:'m'}[e.target.id];if(!k)return;cxD[k]=e.target.value;
+ if(k==='cont'&&ADM.caixa){const v=cxNum(cxD.cont),d=v===null?0:cent(v-cxConta(ADM.caixa).esp);$('cxRes').innerHTML=v===null?'':`<b style="color:${cxCor(d)}">${cxDif(d)}</b>`}});
+$('main').addEventListener('change',e=>{const id=e.target.dataset?.cxg,c=ADM.caixa;if(!id||!c)return;c.fora=(c.fora||[]).filter(x=>x!==id);if(!e.target.checked)c.fora.push(id);save();render();document.querySelector(`[data-cxg="${CSS.escape(id)}"]`)?.focus()});
+$('main').addEventListener('submit',e=>{const f=e.target.id;if(!['cxAbre','cxMov','cxFecha'].includes(f))return;e.preventDefault();if(!dono())return;
+ const erro=(i,er,m)=>{$(er).textContent=m;$(i).setAttribute('aria-invalid','true');$(i).focus()};
+ if(f==='cxAbre'){if(ADM.caixa){render();toast('O caixa já foi aberto em outro aparelho');return}
+  const v=cxNum($('cxIni').value);if(v===null)return erro('cxIni','cxErr','Escreva só o valor, como 50,00. Se a gaveta está vazia, escreva 0.');ADM.caixa={de:Date.now(),ini:v,mov:[],fora:[]};cxD.ini='';save();render();toast(`Caixa aberto com ${brl(v)}`,()=>{ADM.caixa=null});return}
+ const c=ADM.caixa;if(!c){render();toast('O caixa já foi fechado em outro aparelho');return}
+ if(f==='cxMov'){const v=cxNum($('cxV').value);if(!v)return erro('cxV','cxMErr','Escreva o valor, como 20,00.');
+  const m={id:uid(),t:Date.now(),tp:cxD.tp,v,m:$('cxM').value.trim()};(c.mov=c.mov||[]).push(m);cxD.v=cxD.m='';acAb.add('cxmov');save();render();toast(`${m.tp==='e'?'Colocou':'Tirou'} ${brl(v)}`,()=>{const k=ADM.caixa;if(k)k.mov=(k.mov||[]).filter(x=>x.id!==m.id)});return}
+ const v=cxNum($('cxCont').value);if(v===null)return erro('cxCont','cxErr','Conte o dinheiro e escreva o total, como 180,50. Se não tem nada, escreva 0.');
+ const ate=Date.now(),{sem,and,gs,...R}=cxConta(c,ate),x={id:uid(),de:c.de,ate,ini:c.ini,...R,sem:sem.length,cont:v,dif:cent(v-R.esp),obs:$('cxObs').value.trim()},bk=[...caixas()];
+ ADM.caixas=[...bk,x].slice(-CXMAX);ADM.caixa=null;cxD.cont=cxD.obs='';save();render();scrollTo(0,0);toast(`Caixa fechado. ${cxDif(x.dif)}.`,()=>{ADM.caixas=bk;ADM.caixa=c})});
+$('main').addEventListener('click',e=>{const b=e.target.closest('[data-cxpg],[data-cxdel],[data-cxtp]'),c=ADM.caixa;if(!b||!c)return;const d=b.dataset;
+ if(d.cxtp){cxD.tp=d.cxtp;render();document.querySelector(`[data-cxtp="${d.cxtp}"]`)?.focus()}
+ else if(d.cxdel){const bk=c.mov;c.mov=bk.filter(m=>m.id!==d.cxdel);save();render();toast('Anotação apagada',()=>{if(ADM.caixa)ADM.caixa.mov=bk})}
+ else{const o=ADM.orders.find(o=>o.id===d.o);if(!o)return;const an=o.pag;o.pag=d.cxpg;save();render();toast(`Pedido #${o.n} pago com ${d.cxpg}`,()=>{const x=ADM.orders.find(x=>x.id===d.o);if(x)x.pag=an})}});
 
 /* ---------- relatórios ---------- */
 let periodo='7',DL=null,rel=null;
@@ -2535,6 +2594,9 @@ const GUIA=[
  {v:'relatorios',t:'Ver como foram as vendas',d:'Os números se atualizam sozinhos a cada pedido concluído.',
   p:['Escolha Hoje, Ontem, 7 dias, 30 dias ou Tudo. Cada número mostra se subiu ▲ ou caiu ▼ em relação ao período anterior.','Os indicadores: faturamento, pedidos, ticket médio (quanto cada pedido gasta em média), itens vendidos, tempo de preparo, vendas em combos, cancelamentos e clientes que voltaram.','Gráficos: faturamento por dia, produtos mais vendidos, receita por categoria, tipo de pedido, pagamento, horários de pico e melhores clientes. Toque numa barra para ver o valor.','Baixar relatório em Excel gera uma planilha com várias abas (resumo, pedidos, itens, produtos, por dia...). Ou copie os pedidos e cole no Excel.'],
   dica:'Para o tempo de preparo funcionar, marque Pronto no painel quando o pedido sair da cozinha. Quer ver o painel cheio? Use Simular 30 dias de vendas.'},
+ {v:'caixa',t:'Fechar o caixa',d:'Confira se o dinheiro da gaveta bate com as vendas.',
+  p:['No começo do dia, toque em Abrir caixa e escreva quanto tem na gaveta.','Venda normalmente. Pedido em dinheiro entra na conta quando você marca como concluído.','Se tirar ou colocar dinheiro, anote em Colocar ou tirar dinheiro.','No fim do dia, conte a gaveta, escreva o total e toque em Fechar caixa. O painel mostra se bateu, faltou ou sobrou.'],
+  dica:'Compra lançada em Gastos com "Caixa" é descontada. Se não saiu da gaveta, desmarque na tela do caixa.'},
  {v:'editar',t:'Ajustar cardápio e loja',d:'Tudo o que o cliente vê sai daqui.',
   p:['Novo produto: foto, nome, descrição, categoria e preço.','Em Adicionais, no alto da tela, ficam os ingredientes extras (bacon, ovo, cheddar): troque o preço, desligue o que acabou e escolha em quais categorias cada um aparece.','Novo combo: dê um preço e diga o que o cliente escolhe (ex.: Lanche: X-Burger, X-Salada · Bebida: Coca, Guaraná). O app mostra quanto ele economiza.','Cada categoria (Lanches, Porções, Bebidas, Combos...) tem o seu cadastro rápido: nome, descrição ou tamanho, preço e Adicionar. Em Bebidas há sugestões prontas, como Refrigerante lata 350 ml.','Crie novas categorias pelas sugestões (Sobremesas, Pastéis, Açaí...) ou escrevendo o nome.','Use Duplicar para criar um item parecido rapidinho. Renomeie e reordene as categorias com ↑ ↓.','Acabou um item? Desligue a chave Disponível: ele aparece como "Esgotado hoje" e volta sozinho amanhã cedo. Embaixo dele você marca outra hora, ou deixa até você ligar.','Em Minha loja, Horário de funcionamento, marque os dias e as horas para a loja abrir e fechar sozinha.','Troque nome da loja, tempo de entrega, pedido mínimo e a mensagem do robô.','Cadastre os bairros com a taxa de cada um.','Crie cupons: % de desconto, valor em reais ou frete grátis, com valor mínimo. Em Vale para, escolha o pedido todo ou um item só.'],
   dica:'Mudou de ramo ou quer começar de novo? Toque em Refazer cadastro da loja. O botão Aberto/Fechado no topo liga e desliga os pedidos na hora.'}
@@ -2706,8 +2768,8 @@ const rodapeHtml=l=>`<div><p><b>${esc(l.razao||l.nome)}</b>${l.doc?`<br>${l.doc.
  <nav aria-label="Informações legais">${Object.entries(LEGAIS).map(([k,t])=>`<a href="#${k}"${view===k?' aria-current="page"':''}>${t}</a>`).join('')}</nav>
  <p>Fotos ilustrativas. Tem alergia? Fale com a loja antes de pedir.</p>
  <p>Ilustrações: Fluent Emoji 3D, © Microsoft, licença MIT. Foto do hambúrguer: Renee Comet, National Cancer Institute (domínio público). Fotos de bebidas: <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.pt-br" target="_blank" rel="noopener">CC BY-SA 3.0</a>, com fundo recortado. Fotos de porções: Adobe Stock.</p></div>`;
-const TIT={...LEGAIS,inicio:'Início',pedidos:'Pedidos',balcao:'Balcão',mesas:'Mesas',editar:'Cardápio',cardapio:'Cardápio',relatorios:'Relatórios',gastos:'Gastos',loja:'Minha loja',equipe:'Atendentes',whatsapp:'WhatsApp','como-usar':'Ajuda'};
-const VIEWS={privacidade:vLegal,termos:vLegal,trocas:vLegal,inicio:vInicio,loja:vLoja,cardapio:vCardapio,balcao:vBalcao,pedidos:vPedidos,whatsapp:vWhats,mesas:vMesas,relatorios:vRel,gastos:vGastos,equipe:vEquipe,editar:vEditar,'como-usar':vComo};
+const TIT={...LEGAIS,inicio:'Início',pedidos:'Pedidos',balcao:'Balcão',mesas:'Mesas',editar:'Cardápio',cardapio:'Cardápio',relatorios:'Relatórios',gastos:'Gastos',caixa:'Caixa',loja:'Minha loja',equipe:'Atendentes',whatsapp:'WhatsApp','como-usar':'Ajuda'};
+const VIEWS={privacidade:vLegal,termos:vLegal,trocas:vLegal,inicio:vInicio,loja:vLoja,cardapio:vCardapio,balcao:vBalcao,pedidos:vPedidos,whatsapp:vWhats,mesas:vMesas,relatorios:vRel,gastos:vGastos,caixa:vCaixa,equipe:vEquipe,editar:vEditar,'como-usar':vComo};
 function render(){nuvem();
  gate();const fora=gated();
  if(S===ADM&&!fora&&!veTela(view)){view=telaInicial();history.replaceState(null,'','#'+view)}
