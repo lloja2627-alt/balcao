@@ -634,6 +634,7 @@ body:not(.cli) .chips button.on{background:var(--ink);color:#fffdf9;border-color
 .lojac[hidden]{display:none!important}#abertoBtn:disabled{opacity:1;cursor:default}
 .eqL{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px}
 .eq{display:grid;gap:12px;align-content:start}.eq h3{font-size:20px;overflow-wrap:anywhere}.eqH{display:flex;justify-content:space-between;align-items:start;gap:10px}.eqH .note{overflow-wrap:anywhere}
+.horL{padding:4px 0;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;min-height:48px;border-bottom:1px solid var(--line)}.horL .opt{margin:0!important;padding:0!important;border:0!important;min-width:92px;min-height:44px}.horT{display:flex;align-items:center;gap:8px}.horT input{width:auto;min-width:88px;min-height:44px;padding:6px 8px!important}
 /* aviso de pedido novo: fica no topo de qualquer tela do painel até alguém ver */
 .alm{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0 2px;padding:10px 12px;border-radius:16px;background:var(--warnSoft);color:var(--warnInk);border:2px solid var(--warn)}
 .alm[hidden]{display:none}.almI{font-size:26px;line-height:1}.almT{flex:1 1 180px;min-width:0;display:grid}.almT b{font-size:17px}.almT span{font-size:14px;overflow-wrap:anywhere}
@@ -855,8 +856,31 @@ const norm=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u03
 const waNum=t=>{const d=String(t||'').replace(/\D/g,'');return d.length===10||d.length===11?'55'+d:d};
 /* celular ou fixo do Brasil, com DDD: 55 + 10 ou 11 números */
 const telOk=t=>/^55[1-9]\d{9,10}$/.test(waNum(t))&&!/[a-z]/i.test(t),TELMSG='Esse número não está completo. Escreva com DDD, como (22) 99999-9999.';
+/* ---------- Horário automático ----------
+   loja.hor={on,d:[domingo…sábado]}, cada dia null ou [abre,fecha] em minutos; fecha<=abre passa da meia-noite.
+   loja.man={v,ate}: abriu ou fechou no botão, e vale até a próxima troca do horário.
+   Sempre na hora de Brasília. A regra do banco (loja_aberta) faz a mesma conta. */
+const DIAS=['domingo','segunda','terça','quarta','quinta','sexta','sábado'],SEM=10080;
+const horDia=x=>Array.isArray(x)&&x.length===2&&x.every(v=>Number.isInteger(v)&&v>=0&&v<1440);
+const horOk=l=>{const h=l?.hor;return h&&h.on===true&&Array.isArray(h.d)&&h.d.length===7&&h.d.every(x=>x===null||horDia(x))?h:null};
+const horW=t=>{const p={};new Intl.DateTimeFormat('en-US',{timeZone:'America/Sao_Paulo',weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(t).forEach(x=>p[x.type]=x.value);return['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(p.weekday)*1440+ +p.hour*60+ +p.minute};
+const horDentro=(h,w)=>{const d=Math.floor(w/1440),m=w%1440,x=h.d[d],o=h.d[(d+6)%7];return!!x&&m>=x[0]&&(x[1]<=x[0]||m<x[1])||!!o&&o[1]<=o[0]&&m<o[1]};
+const manVale=(l,t)=>l.man&&typeof l.man.v==='boolean'&&+l.man.ate>t;
+const aberta=(l,t=Date.now())=>{const h=horOk(l);return!h?l.aberto!==false:manVale(l,t)?l.man.v:horDentro(h,horW(t))};
+/* quando o horário marcado muda de aberto para fechado, ou o contrário, a partir de t (null = nunca muda) */
+const horTroca=(h,t)=>{const w=horW(t),a=horDentro(h,w),base=Math.floor(t/6e4)*6e4;for(let i=1;i<=SEM;i++)if(horDentro(h,(w+i)%SEM)!==a)return base+i*6e4;return null};
+/* próxima vez que a loja muda de verdade, contando o botão */
+const lojaTroca=(l,t=Date.now())=>{const h=horOk(l);if(!h)return null;const a=aberta(l,t);let x=t;
+ if(manVale(l,t)){x=+l.man.ate;if(horDentro(h,horW(x))!==a)return x}return horTroca(h,x)};
+const hMin=m=>Math.floor(m/60)+'h'+(m%60?String(m%60).padStart(2,'0'):'');
+const horQuando=(t,ag=Date.now())=>{const w=horW(t),d=Math.floor(w/1440),h0=Math.floor(horW(ag)/1440),n=(d-h0+7)%7,longe=t-ag>6*864e5;return(n===0&&!longe?'hoje':n===1&&!longe?'amanhã':['domingo','sábado'].includes(DIAS[d])?'no '+DIAS[d]:'na '+DIAS[d])+' às '+hMin(w%1440)};
+/* frase curta para o cliente e para o painel */
+const horFrase=l=>{const x=lojaTroca(l);if(x===null)return'';return aberta(l)?'Aberto até '+hMin(horW(x)%1440):'Abre '+horQuando(x)};
+/* o que a tela está mostrando agora sobre aberto/fechado */
+let abVisto='';const abAgora=()=>aberta(S.loja)+horFrase(S.loja);
+const horPub=l=>{const h=horOk(l);return h?{hor:h,...(l.man?{man:l.man}:{})}:{}};
 const hashOf=o=>{const t=JSON.stringify(o);let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return h};
-const pubObj=()=>({loja:{nome:ADM.loja.nome,tel:ADM.loja.tel||'',tempo:ADM.loja.tempo,minimo:ADM.loja.minimo,atende:atende(),ramo:ADM.loja.ramo||'',...Object.fromEntries(['razao','doc','endereco','email'].filter(k=>ADM.loja[k]).map(k=>[k,ADM.loja[k]])),...(entKm(ADM)?{ent:entPub(ADM.loja.ent)}:{})},
+const pubObj=()=>({loja:{nome:ADM.loja.nome,tel:ADM.loja.tel||'',tempo:ADM.loja.tempo,minimo:ADM.loja.minimo,atende:atende(),ramo:ADM.loja.ramo||'',...Object.fromEntries(['razao','doc','endereco','email'].filter(k=>ADM.loja[k]).map(k=>[k,ADM.loja[k]])),...(entKm(ADM)?{ent:entPub(ADM.loja.ent)}:{}),...horPub(ADM.loja)},
  prods:ADM.prods.map((p,i)=>({id:p.id,top:p.id===topId(ADM),cat:p.cat,nome:p.nome,desc:p.desc||'',preco:p.preco,ic:p.ic,on:!!p.on,ad:p.ad||[],...(p.semAd?{semAd:true}:{}),tipo:p.tipo||'produto',grupos:p.grupos||[],inclui:p.inclui||[],ilu:p.ilu||'',fotoUrl:p.fotoUrl||'',ord:i})),
  catOrd:cats(),bairros:ADM.bairros,...(SB_ON?{}:{cupons:ADM.cupons}),adics:ADM.adics||[]});
 const topId=st=>{const c={};(st.orders||[]).forEach(o=>{if(o.status!=='cancelado')(o.itens||[]).forEach(i=>{if(i.pid)c[i.pid]=(c[i.pid]||0)+i.q})});let b=null,m=2;for(const k in c)if(c[k]>m&&st.prods.some(p=>p.id===k&&p.tipo!=='combo')){m=c[k];b=k}return b};
@@ -1479,8 +1503,8 @@ function vCardapio(){
  const cs=cats(),list=S.prods.filter(p=>catSel==='Todas'||p.cat===catSel);
  const grupos=cs.filter(c=>list.some(p=>p.cat===c));
  return `${S===ADM?'<div class="cliban"><span>Modo teste: pedidos feitos aqui caem direto no seu painel.</span><a href="#editar">Voltar ao cardápio</a></div>':''}<section class="hero${temFotos()?' h2x':''}"><div>${temFotos()?'<span class="kick">Peça agora</span>':''}<h2>${esc(S.loja.nome)}</h2>
-  <p>${S.loja.aberto?(S!==ADM?(SB_ON?'Escolha, monte sua sacola e envie: o pedido chega na hora para a loja.':'Escolha, monte sua sacola e envie o pedido direto no WhatsApp da loja.'):'Peça aqui e acompanhe tudo pelo WhatsApp.'):'<strong>Fechado agora.</strong> Você pode olhar o cardápio, mas os pedidos voltam quando a loja abrir.'}</p>
-  <div class="facts">${atende().includes('entrega')?`<span>Entrega ${esc(S.loja.tempo)}</span>`:''}${S.loja.minimo>0?`<span>Pedido mínimo ${brl(S.loja.minimo)}</span>`:''}${S.loja.tel?`<span>${esc(S.loja.tel)}</span>`:''}${atende().includes('entrega')&&entKm(S)?`<span>Entrega ${brl(entKm(S).v)} por km</span>`:atende().includes('entrega')&&S.bairros.length&&Math.min(...S.bairros.map(b=>b[1]))>0?`<span>Taxa a partir de ${brl(Math.min(...S.bairros.map(b=>b[1])))}</span>`:''}${atende().includes('retirada')?'<span>Retirada no balcão</span>':''}</div></div>
+  <p>${aberta(S.loja)?(S!==ADM?(SB_ON?'Escolha, monte sua sacola e envie: o pedido chega na hora para a loja.':'Escolha, monte sua sacola e envie o pedido direto no WhatsApp da loja.'):'Peça aqui e acompanhe tudo pelo WhatsApp.'):`<strong>Fechado agora.${horFrase(S.loja)?' '+horFrase(S.loja)+'.':''}</strong> Você pode olhar o cardápio, mas os pedidos voltam quando a loja abrir.`}</p>
+  <div class="facts">${aberta(S.loja)&&horFrase(S.loja)?`<span>${horFrase(S.loja)}</span>`:''}${atende().includes('entrega')?`<span>Entrega ${esc(S.loja.tempo)}</span>`:''}${S.loja.minimo>0?`<span>Pedido mínimo ${brl(S.loja.minimo)}</span>`:''}${S.loja.tel?`<span>${esc(S.loja.tel)}</span>`:''}${atende().includes('entrega')&&entKm(S)?`<span>Entrega ${brl(entKm(S).v)} por km</span>`:atende().includes('entrega')&&S.bairros.length&&Math.min(...S.bairros.map(b=>b[1]))>0?`<span>Taxa a partir de ${brl(Math.min(...S.bairros.map(b=>b[1])))}</span>`:''}${atende().includes('retirada')?'<span>Retirada no balcão</span>':''}</div></div>
   ${temFotos()?'<img class="heroimg" src="img/hero.webp" alt="Hambúrguer, batata frita e copo de Ativ Plus">':S.loja.ramo&&S.loja.ramo!=='pizzaria'?`<img class="heroimg" src="${IMG[ICMAP[(RAMOS[S.loja.ramo]||RAMOS.outro).ic]==='hamb'||(RAMOS[S.loja.ramo]||{}).ic==='lanche'?'combo':ICMAP[(RAMOS[S.loja.ramo]||RAMOS.outro).ic]||'prato']}" alt="">`:`<svg viewBox="0 0 320 220" aria-hidden="true"><rect x="0" y="150" width="320" height="70" rx="16" fill="#8c4a26"/><rect x="0" y="150" width="320" height="10" fill="#6b351b"/>
   <ellipse cx="120" cy="150" rx="92" ry="22" fill="#000" opacity=".15"/><circle cx="120" cy="120" r="80" fill="#f2b34b"/><circle cx="120" cy="120" r="66" fill="#e8582f"/>
   <circle cx="95" cy="98" r="11" fill="#a8231a"/><circle cx="148" cy="132" r="11" fill="#a8231a"/><circle cx="110" cy="150" r="10" fill="#a8231a"/><circle cx="140" cy="92" r="9" fill="#fff3c4"/><circle cx="88" cy="134" r="9" fill="#fff3c4"/><path d="M103 116 q6 -8 12 0 q-6 6 -12 0Z" fill="#4c9a37"/><path d="M128 112 q6 -8 12 0 q-6 6 -12 0Z" fill="#4c9a37"/>
@@ -1544,7 +1568,7 @@ function abrirSacola(){if(enviando)return;
   if(x.fora)return `<b>Esse endereço fica a ${kmTxt(x.km)}.</b> A loja entrega até ${kmTxt(e.max)}. ${tipos.includes('retirada')?'Escolha Retirada para buscar no balcão.':'Confira o endereço.'}`;
   return `<b>${x.aprox?'Cerca de ':''}${kmTxt(x.km)} da loja: ${x.taxa?brl(x.taxa):'entrega grátis'}</b>${x.onde?`<br>Achamos: ${esc(x.onde)}. Não é aí? Toque em Enviar minha localização.`:''}`};
  const freteCls=()=>'frete'+(f.ent?.erro||f.ent?.fora?' frav':f.ent?.km?' frok':'');
- const trava=()=>enviando||S.loja.minimo-sub({itens:cart})>0||!S.loja.aberto||!cart.length||(f.tipo==='entrega'&&!!entKm(S)&&!!(f.ent?.calc||f.ent?.fora));
+ const trava=()=>enviando||S.loja.minimo-sub({itens:cart})>0||!aberta(S.loja)||!cart.length||(f.tipo==='entrega'&&!!entKm(S)&&!!(f.ent?.calc||f.ent?.fora));
  /* atualiza só a taxa e o total, sem tirar o cursor do campo que o cliente está preenchendo */
  const reTaxa=()=>{if(!$('cTotais'))return;const {o,cupMsg}=draw();if($('cFrete')){$('cFrete').innerHTML=frete();$('cFrete').className=freteCls()}$('cTotais').innerHTML=totais(o);$('cCupMsg').textContent=cupMsg;$('enviar').disabled=trava()};
  /* sair de um campo tocando num botão dispara a mudança no meio do toque: espera o toque terminar para mexer na tela */
@@ -1569,7 +1593,7 @@ function abrirSacola(){if(enviando)return;
   <label>Cupom<input id="cCupom" value="${esc(f.cupom)}" placeholder="Ex.: BEMVINDO"></label><div class="note" id="cCupMsg" role="status">${esc(cupMsg)}</div>
   ${!cart.some(i=>S.prods.find(p=>p.id===i.pid)?.cat==='Bebidas')&&S.prods.some(p=>p.cat==='Bebidas'&&p.on)?'<button type="button" class="y" data-bebsug="1">Que tal uma bebida? Ver bebidas</button>':''}
   <div id="cTotais">${totais(o)}</div>
-  ${falta>0?`<div class="note">Faltam ${brl(falta)} para o pedido mínimo.</div>`:''}${S.loja.aberto?'':'<div class="note">A loja está fechada agora.</div>'}<div class="note" id="cErr" role="alert"></div>
+  ${falta>0?`<div class="note">Faltam ${brl(falta)} para o pedido mínimo.</div>`:''}${aberta(S.loja)?'':'<div class="note">A loja está fechada agora.'+(horFrase(S.loja)?' '+horFrase(S.loja)+'.':'')+'</div>'}<div class="note" id="cErr" role="alert"></div>
   <p class="note lgpd" style="margin:0">Usamos seus dados só para preparar, entregar e avisar sobre este pedido. Ao pedir, você concorda com os <a href="#termos" target="_blank">Termos de uso</a>. Veja também a <a href="#privacidade" target="_blank">Política de privacidade</a>.</p></div>
   <div class="mf"><button type="button" class="g" id="dlgX">Continuar comprando</button><button type="button" class="p" id="enviar" ${trava()?'disabled':''}>Fazer pedido</button></div>`};
  const keep=()=>{const g=i=>$(i)?.value;f.nome=g('cNome')??f.nome;f.tel=g('cTel')??f.tel;f.end=g('cEnd')??f.end;f.ref=g('cRef')??f.ref;f.bairro=g('cBairro')??f.bairro;f.pag=document.querySelector('#dlg input[name=cPag]:checked')?.value??f.pag;f.troco=g('cTroco')??f.troco;f.cupom=g('cCupom')??f.cupom};
@@ -1584,7 +1608,7 @@ function abrirSacola(){if(enviando)return;
    if(!await sbCliente())return erroEnv('Não deu para enviar agora. Confira a internet e tente de novo.');
    acerta();if(f.ent?.km&&entKm(S)){const e=entKm(S);f.ent.taxa=taxaKm(e,f.ent.km);f.ent.fora=+e.max>0&&f.ent.km>+e.max}
    if(cartAviso)tx=cartAviso+' Confira o total e toque de novo em Fazer pedido.';
-   if(!S.loja.aberto)tx=FECHOU;
+   if(!aberta(S.loja))tx=FECHOU;
    o=draw().o;if(!tx&&Math.abs(total(o)-antes)>.004)tx=`O total mudou para ${brl(total(o))}. Confira e toque de novo em Fazer pedido.`;
    if(!tx&&S.loja.minimo-sub(o)>0)tx=`O pedido mínimo agora é ${brl(S.loja.minimo)}.`;
    if(!tx&&f.ent?.fora)tx='Esse endereço ficou fora da área de entrega da loja.';
@@ -1595,7 +1619,7 @@ function abrirSacola(){if(enviando)return;
    if(!id&&cupom){if(cupom==='cupom_usado')ck.usado=waNum(ped.tel);else if(cupom==='cupom_invalido')ck={cod:cupCod(),c:null};
     erroEnv(cupom==='cupom_usado'?'Você já usou este cupom. Tiramos o desconto: confira o total e toque de novo em Fazer pedido.':cupom==='cupom_sem_whatsapp'?'Para usar o cupom, preencha seu WhatsApp com DDD.':'Este cupom não vale mais. Confira o total e toque de novo em Fazer pedido.');if($('enviar'))$('enviar').textContent='Fazer pedido';return}
    if(!id){if(R.cheio)return erroEnv('A loja está recebendo muitos pedidos agora. Espere 1 minuto e tente de novo.');
-    if(R.fechou){if(await sbCliente())S.loja.aberto=false;erroEnv(FECHOU);return} /* a regra do banco só recusa assim com a loja fechada */
+    if(R.fechou){if(await sbCliente()){if(horOk(S.loja))S.loja.man={v:false,ate:Date.now()+6e4};else S.loja.aberto=false}erroEnv(FECHOU);return} /* a regra do banco só recusa assim com a loja fechada */
     return erroEnv(R.recusa?'A loja não aceitou o pedido. Confira os dados e tente de novo, ou chame a loja no WhatsApp.':'Não deu para confirmar o envio. Confira a internet e toque de novo: o pedido não vai repetido.')}
    /* sai da sacola só o que foi neste pedido */
    const txt=msgPedido(f,{...o,itens}),url='https://wa.me/'+waNum(S.loja.tel)+'?text='+encodeURIComponent(txt);cart=cart.filter(i=>!foi.includes(i));envio=null;envioGuarda();f.cupom='';f.troco='';enviando=false;renderCart();try{sessionStorage.setItem('balcao-ult',id)}catch(e){}
@@ -1778,7 +1802,7 @@ function responder(tel,txt){
  if(humano&&!/^(menu|robo)$/.test(t))return null;
  if(/^(1|pedir|pedido novo|cardapio|quero pedir)/.test(t))return `Monte seu pedido no nosso cardápio digital (aba "Cardápio do cliente"). Lá você escolhe, vê o total e paga como preferir.`;
  if(/^(2|status|meu pedido|onde|cade)/.test(t))return ult?`Pedido #${ult.n}: ${STATUS[ult.status]}.${ult.status==='preparo'?' Previsão: '+S.loja.tempo+'.':''}`:'Não achei pedido neste número. Quer fazer um? Responda 1.';
- if(/^(3|horario|taxa|entrega)/.test(t))return `Estamos ${S.loja.aberto?'abertos agora':'fechados agora'}. Entrega em ${S.loja.tempo}.\n${entKm(S)?`Taxa: ${brl(entKm(S).v)} por km${+entKm(S).min?', mínimo de '+brl(entKm(S).min):''}`:'Taxas: '+S.bairros.map(b=>b[0]+' '+brl(b[1])).join(' · ')}`;
+ if(/^(3|horario|taxa|entrega)/.test(t))return `Estamos ${aberta(S.loja)?'abertos agora':'fechados agora'}${horFrase(S.loja)?' ('+horFrase(S.loja).toLowerCase()+')':''}. Entrega em ${S.loja.tempo}.\n${entKm(S)?`Taxa: ${brl(entKm(S).v)} por km${+entKm(S).min?', mínimo de '+brl(entKm(S).min):''}`:'Taxas: '+S.bairros.map(b=>b[0]+' '+brl(b[1])).join(' · ')}`;
  if(/^(4|atendente|humano|pessoa)/.test(t)){chat.humano=true;return 'Certo! Uma pessoa da equipe vai responder por aqui. Para voltar ao menu automático, mande "menu".'}
  if(/^[1-5]$/.test(t)&&ult?.status==='concluido')return 'Obrigado pela nota! Ela ajuda muito a gente.';
  if(t==='menu'||t==='robo'){chat.humano=false}
@@ -2266,6 +2290,7 @@ function vLoja(){
   <label>E-mail de contato<input id="lEmail" type="email" maxlength="120" value="${esc(S.loja.email||'')}" autocomplete="off" aria-describedby="lEmailE"></label><div class="note" id="lEmailE" role="alert" style="color:var(--red)"></div></div></details>
 </div>
  <div class="grid">
+ ${vHor()}
  ${vEntrega()}
  <div class="card grid"><h3>Cupons</h3><p class="note" style="margin:0">Cada cliente usa cada cupom 1 vez, contado pelo WhatsApp. Cada pedido aceita 1 cupom. Se você cancelar o pedido, o cliente pode usar de novo.</p>${S.cupons.map((c,i)=>`<div class="li"><span><b>${esc(c.cod)}</b> · ${c.tipo==='%'?esc(c.v)+'% off':c.tipo==='frete'?'frete grátis':brl(c.v)+' off'} · mínimo ${brl(c.min)}<br><span class="note">${c.pid?(cupomItem(c)?'Só para '+esc(cupomItem(c)):'O item deste cupom foi excluído: ele não dá mais desconto'):'Pedido todo'}</span></span><button type="button" class="g" data-crm="${i}" style="min-height:36px;padding:4px 10px">×</button></div>`).join('')}
   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(110px,1fr));align-items:end"><label>Código<input id="cpCod"></label><label>Tipo<select id="cpTipo"><option value="%">% de desconto</option><option value="R$">Valor em R$</option><option value="frete">Frete grátis</option></select></label><label>Valor<input id="cpV" type="number" min="0" step="any" inputmode="decimal" value="10"></label><label>Pedido mínimo<input id="cpMin" type="number" min="0" step="any" inputmode="decimal" value="30"></label><label style="grid-column:1/-1">Vale para<select id="cpItem"><option value="">Pedido todo (geral)</option>${cats().map(k=>[k,S.prods.filter(p=>p.cat===k)]).filter(x=>x[1].length).map(([k,l])=>`<optgroup label="${esc(k)}">${l.map(p=>`<option value="${esc(p.id)}">${esc(p.nome)}</option>`).join('')}</optgroup>`).join('')}</select></label><button type="button" class="p" id="addCupom">Criar</button></div></div>
@@ -2383,7 +2408,7 @@ const GUIA=[
   p:['Escolha Hoje, Ontem, 7 dias, 30 dias ou Tudo. Cada número mostra se subiu ▲ ou caiu ▼ em relação ao período anterior.','Os indicadores: faturamento, pedidos, ticket médio (quanto cada pedido gasta em média), itens vendidos, tempo de preparo, vendas em combos, cancelamentos e clientes que voltaram.','Gráficos: faturamento por dia, produtos mais vendidos, receita por categoria, tipo de pedido, pagamento, horários de pico e melhores clientes. Toque numa barra para ver o valor.','Baixar relatório em Excel gera uma planilha com várias abas (resumo, pedidos, itens, produtos, por dia...). Ou copie os pedidos e cole no Excel.'],
   dica:'Para o tempo de preparo funcionar, marque Pronto no painel quando o pedido sair da cozinha. Quer ver o painel cheio? Use Simular 30 dias de vendas.'},
  {v:'editar',t:'Ajustar cardápio e loja',d:'Tudo o que o cliente vê sai daqui.',
-  p:['Novo produto: foto, nome, descrição, categoria e preço.','Em Adicionais, no alto da tela, ficam os ingredientes extras (bacon, ovo, cheddar): troque o preço, desligue o que acabou e escolha em quais categorias cada um aparece.','Novo combo: dê um preço e diga o que o cliente escolhe (ex.: Lanche: X-Burger, X-Salada · Bebida: Coca, Guaraná). O app mostra quanto ele economiza.','Cada categoria (Lanches, Porções, Bebidas, Combos...) tem o seu cadastro rápido: nome, descrição ou tamanho, preço e Adicionar. Em Bebidas há sugestões prontas, como Refrigerante lata 350 ml.','Crie novas categorias pelas sugestões (Sobremesas, Pastéis, Açaí...) ou escrevendo o nome.','Use Duplicar para criar um item parecido rapidinho. Renomeie e reordene as categorias com ↑ ↓.','Acabou um item? Desmarque Vendendo: ele aparece como "Esgotado hoje".','Troque nome da loja, tempo de entrega, pedido mínimo e a mensagem do robô.','Cadastre os bairros com a taxa de cada um.','Crie cupons: % de desconto, valor em reais ou frete grátis, com valor mínimo. Em Vale para, escolha o pedido todo ou um item só.'],
+  p:['Novo produto: foto, nome, descrição, categoria e preço.','Em Adicionais, no alto da tela, ficam os ingredientes extras (bacon, ovo, cheddar): troque o preço, desligue o que acabou e escolha em quais categorias cada um aparece.','Novo combo: dê um preço e diga o que o cliente escolhe (ex.: Lanche: X-Burger, X-Salada · Bebida: Coca, Guaraná). O app mostra quanto ele economiza.','Cada categoria (Lanches, Porções, Bebidas, Combos...) tem o seu cadastro rápido: nome, descrição ou tamanho, preço e Adicionar. Em Bebidas há sugestões prontas, como Refrigerante lata 350 ml.','Crie novas categorias pelas sugestões (Sobremesas, Pastéis, Açaí...) ou escrevendo o nome.','Use Duplicar para criar um item parecido rapidinho. Renomeie e reordene as categorias com ↑ ↓.','Acabou um item? Desmarque Vendendo: ele aparece como "Esgotado hoje".','Em Minha loja, Horário de funcionamento, marque os dias e as horas para a loja abrir e fechar sozinha.','Troque nome da loja, tempo de entrega, pedido mínimo e a mensagem do robô.','Cadastre os bairros com a taxa de cada um.','Crie cupons: % de desconto, valor em reais ou frete grátis, com valor mínimo. Em Vale para, escolha o pedido todo ou um item só.'],
   dica:'Mudou de ramo ou quer começar de novo? Toque em Refazer cadastro da loja. O botão Aberto/Fechado no topo liga e desliga os pedidos na hora.'}
 ];
 const TOUR=[
@@ -2562,9 +2587,9 @@ function render(){nuvem();
  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===view||a.dataset.also===view||(view==='cardapio'&&a.dataset.v==='editar')));
  document.querySelectorAll('#nav a').forEach(a=>a.hidden=S===ADM&&!veTela(a.dataset.v)||a.dataset.v==='mesas'&&!usaMesa()||a.dataset.v==='equipe'&&!SB_ON);document.querySelector('.lojac').hidden=!dono();$('abertoBtn').disabled=!dono();if(view==='mesas'&&S===ADM&&!usaMesa()){view='loja';$('main').innerHTML=VIEWS.loja()}
  const nn=S.orders.filter(o=>o.status==='novo').length;$('nNovos').hidden=!nn;$('nNovos').textContent=nn;
- $('nomeLoja').textContent=S.loja.nome;$('crumbV').textContent=TIT[view]||'';$('sideLoja').textContent=S.loja.nome||'Minha loja';$('avatar').innerHTML=esc((ADM.loja.nome||'B').trim().charAt(0).toUpperCase())+(SB_USER?'<span class="ok" aria-hidden="true"></span>':'');$('avatar').setAttribute('aria-label',SB_USER?'Sua conta (conectado)':'Sua conta');$('abertoTxt').textContent=S.loja.aberto?'Loja aberta':'Loja fechada';$('abertoBtn').classList.toggle('fech',!S.loja.aberto);$('abertoDot').classList.toggle('off',!S.loja.aberto);
+ $('nomeLoja').textContent=S.loja.nome;$('crumbV').textContent=TIT[view]||'';$('sideLoja').textContent=S.loja.nome||'Minha loja';$('avatar').innerHTML=esc((ADM.loja.nome||'B').trim().charAt(0).toUpperCase())+(SB_USER?'<span class="ok" aria-hidden="true"></span>':'');$('avatar').setAttribute('aria-label',SB_USER?'Sua conta (conectado)':'Sua conta');$('abertoTxt').textContent=aberta(S.loja)?'Loja aberta':'Loja fechada';$('abertoBtn').title=horFrase(S.loja);$('abertoBtn').classList.toggle('fech',!aberta(S.loja));$('abertoDot').classList.toggle('off',!aberta(S.loja));
  $('h1Adm').textContent=TIT[view]||'Balcão';document.title=S===ADM?(TIT[view]||'Painel')+' · Balcão de pedidos':view==='cardapio'?S.loja.nome+' · Cardápio e pedidos':LEGAIS[view]+' · '+S.loja.nome;if(S!==ADM)$('rodape').innerHTML=rodapeHtml(S.loja);
- almBase=document.title;alarme();
+ almBase=document.title;alarme();abVisto=abAgora();
  if(view==='whatsapp'){const m=$('msgs');if(m)m.scrollTop=m.scrollHeight}
  renderCart();
  if(tI>=0)setTimeout(tourShow,30);
@@ -2581,7 +2606,33 @@ new MutationObserver(()=>{const t=$('dlgBody').querySelector('h1,h2,h3')?.textCo
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pdia]');if(!b)return;pedDia=b.dataset.pdia;render();window.scrollTo({top:0,behavior:'smooth'})});
 const copiaCli=()=>navigator.clipboard?.writeText(ART+'#cliente').then(()=>toast('Link do cliente copiado. Cole no WhatsApp ou Instagram.')).catch(()=>toast('Link do cliente: '+ART+'#cliente'));
 document.addEventListener('click',e=>{if(e.target.closest('[data-share]'))copiaCli()});
-$('abertoBtn').onclick=()=>{if(S!==ADM||!dono())return;S.loja.aberto=!S.loja.aberto;save();render();pubAberto()};
+$('abertoBtn').onclick=()=>{if(S!==ADM||!dono())return;const l=S.loja,h=horOk(l),t=Date.now();
+ if(!h)l.aberto=!l.aberto;
+ else{const v=!aberta(l,t);if(horDentro(h,horW(t))===v)delete l.man;else l.man={v,ate:horTroca(h,t)||t+864e5};l.aberto=true;
+  const x=lojaTroca(l,t);toast(x===null?(v?'Loja aberta':'Loja fechada'):v?`Loja aberta. Fecha sozinha ${horQuando(x)}.`:`Loja fechada. Abre sozinha ${horQuando(x)}.`)}
+ save();render();pubAberto()};
+/* vira a tela quando chega a hora, sem atrapalhar quem está escrevendo */
+setInterval(()=>{if(abVisto===abAgora()||$('dlg').open||syOcupado())return;syRender()},15000);
+/* cartão em Minha loja */
+const horD=()=>{const d=S.loja.hor?.d;return Array.isArray(d)&&d.length===7?d.map(x=>horDia(x)?x:null):Array(7).fill(null)};
+const horTxt=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const horSum=()=>horOk(S.loja)?`Automático. ${horFrase(S.loja)}`:'Só pelo botão Loja aberta';
+let horErr='';
+function vHor(){const D=horD(),on=!!horOk(S.loja),pri=[1,2,3,4,5,6,0].filter(i=>D[i]);
+ return `<details class="card gacc" style="margin-top:0" ${acAt('hor')}><summary><h3>Horário de funcionamento</h3><span class="note" id="horSum">${horSum()}</span></summary><div class="gaccB">
+ <p class="note" style="margin:0">Marque os dias e as horas e depois ligue a chave. Se passar da meia-noite, é só colocar a hora certa, como 18:00 até 01:00.</p>
+ ${[1,2,3,4,5,6,0].map(i=>{const x=D[i],n=DIAS[i][0].toUpperCase()+DIAS[i].slice(1);return `<div class="horL"><label class="opt"><input type="checkbox" data-hord="${i}" ${x?'checked':''}> ${n}</label>${x?`<span class="horT"><input type="time" data-hori="${i}" value="${horTxt(x[0])}" aria-label="${n}: abre às"><span>até</span><input type="time" data-horf="${i}" value="${horTxt(x[1])}" aria-label="${n}: fecha às"></span>`:'<span class="note">Fechado</span>'}</div>`}).join('')}
+ ${pri.length>1?`<button type="button" class="g" id="horCopia">Usar o horário de ${DIAS[pri[0]]} nos outros dias marcados</button>`:''}
+ <label class="sw" style="width:auto"><input type="checkbox" id="horOn" ${on?'checked':''}> Abrir e fechar sozinha</label>
+ <div class="note" role="alert" style="color:var(--red)">${horErr}</div>
+ <p class="note" style="margin:0">O botão Loja aberta continua funcionando: se você fechar ou abrir por ele, vale até a próxima troca do horário.</p></div></details>`}
+function horPoe(d,on){const l=S.loja,era=!!horOk(l),ab=aberta(l);horErr='';if(on&&!d.some(Boolean)){on=false;horErr=era?'Sem nenhum dia marcado, o horário automático foi desligado. A loja ficou só no botão.':'Marque pelo menos um dia antes de ligar.'}
+ l.hor={on,d};if(!on){if(era)l.aberto=ab;delete l.man}else{l.aberto=true;if(l.man)delete l.man}save();render()}
+function horMuda(t){const d=t.dataset,D=horD(),on=S.loja.hor?.on===true;
+ if(t.id==='horOn')horPoe(D,t.checked);
+ else if(d.hord!==undefined){D[+d.hord]=t.checked?[...([1,2,3,4,5,6,0].map(i=>D[i]).find(Boolean)||[1080,1380])]:null;horPoe(D,on)}
+ else{const i=+(d.hori??d.horf),m=/^(\d\d):(\d\d)/.exec(t.value);if(!m||!D[i])return render();D[i]=[...D[i]];D[i][d.hori!==undefined?0:1]=+m[1]*60+ +m[2];horPoe(D,on)}
+ const s=t.id?'#'+t.id:Object.keys(d).map(k=>`[data-${k}="${d[k]}"]`)[0];document.querySelector(s)?.focus()}
 $('cartBtn').onclick=abrirSacola;
 let fotoAlvo=null;$('fotoRapida').onchange=e=>{const f=e.target.files[0],p=S.prods.find(x=>x.id===fotoAlvo);if(f&&p)trocarFoto(p,f)};
 
@@ -2643,6 +2694,7 @@ $('main').addEventListener('click',e=>{
  else if(d.cmv!==undefined){const o=cats(),i=+d.cmv,j=i+(+d.dir);[o[i],o[j]]=[o[j],o[i]];S.catOrd=o;save();render()}
  else if(d.catdel!==undefined){S.catOrd=cats().filter(c=>c!==d.catdel);save();render()}
  else if(b.id==='addCat'){const n=$('novaCat').value.trim();if(!n){$('novaCat').focus();toast('Escreva o nome da categoria');return}S.catOrd=[...new Set([...cats(),n])];save();render();toast('Categoria '+n+' criada')}
+ else if(b.id==='horCopia'){const D=horD(),p=[1,2,3,4,5,6,0].map(i=>D[i]).find(Boolean);horPoe(D.map(x=>x&&[...p]),S.loja.hor?.on===true)}
  else if(b.id==='refazer')abrirCadastro();
  else if(d.sugb!==undefined){const x=SUGB[+d.sugb],bx=b.closest('[data-qbox]');bx.querySelector('[data-qn]').value=x[0];bx.querySelector('[data-qd]').value=x[1];bx.querySelector('[data-qp]').focus()}
  else if(d.qadd!==undefined){const ci=d.qadd,bx=b.closest('[data-qbox]'),c=cats()[+ci],g=a=>bx.querySelector(`[data-${a}]`);
@@ -2692,6 +2744,7 @@ $('main').addEventListener('change',e=>{
  else if(d.bn!==undefined){S.bairros[+d.bn][0]=t.value.trim()||'Bairro';save()}
  else if(d.bv!==undefined){const b=S.bairros[+d.bv],v=+t.value;if(t.value===''||!(v>=0)){toast('A taxa não pode ser negativa. Use 0 para entrega grátis.');t.value=b[1];return}b[1]=v;save()}
  else if(t.id==='lNome'){S.loja.nome=t.value.trim()||'Minha loja';save();render()}
+ else if(t.id==='horOn'||d.hord!==undefined||d.hori!==undefined||d.horf!==undefined)horMuda(t)
  else if(t.id==='lTempo'){S.loja.tempo=t.value.trim();save()}
  else if(t.id==='lTel'){const v=t.value.trim();if(v&&!telOk(v)){$('lTelE').textContent=TELMSG+' O número anterior continua valendo.';return}S.loja.tel=v;save();render()}
  else if(t.id==='lRazao'||t.id==='lEndereco'){S.loja[t.id==='lRazao'?'razao':'endereco']=t.value.trim();save();legMostra()}
