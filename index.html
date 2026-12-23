@@ -65,7 +65,7 @@ main{padding:20px max(16px,4vw) 120px;max-width:1240px;margin:auto}
 .cathd{display:flex;gap:6px;align-items:center}.cathd input{font-family:Archivo;font-weight:800;font-size:18px}.cathd button{flex:none;width:44px;padding:0}
 .pitem{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
 .pitem svg,.pitem img{width:56px;height:56px;border-radius:12px;background:var(--red2);object-fit:cover}
-.cupD summary{cursor:pointer;line-height:1.4;padding:11px 0;font-weight:600}#addCupom.salva::before{display:none}.cupS{border:0;padding:0;margin:10px 0;display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.cupS legend{padding:0;margin-bottom:6px}.cupS label{position:relative;display:grid;place-items:center;min-height:44px;margin:0;border:1.5px solid var(--line);border-radius:12px;font-size:13px;cursor:pointer}.cupS input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}.cupS label:has(:checked){background:var(--red2);border-color:var(--red);color:var(--redInk);font-weight:700}.cupS label:has(:focus-visible){outline:3px solid var(--red);outline-offset:2px}.cupV{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.agS{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px}.agS select{width:100%;min-height:48px}.esco{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px}.esco button{display:grid;gap:2px;justify-items:start;text-align:left;min-height:56px;padding:10px 14px;background:var(--card);color:var(--ink);border:1.5px solid var(--line)}.esco small{font-weight:400;color:var(--mut);font-size:14px}.pvl{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px}.pvl button{min-height:44px;padding:6px 12px;font-size:14px}
+.cupD summary{cursor:pointer;line-height:1.4;padding:11px 0;font-weight:600}#addCupom.salva::before{display:none}.cupS{border:0;padding:0;margin:10px 0;display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.cupS legend{padding:0;margin-bottom:6px}.cupS label{position:relative;display:grid;place-items:center;min-height:44px;margin:0;border:1.5px solid var(--line);border-radius:12px;font-size:13px;cursor:pointer}.cupS input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}.cupS label:has(:checked){background:var(--red2);border-color:var(--red);color:var(--redInk);font-weight:700}.cupS label:has(:focus-visible){outline:3px solid var(--red);outline-offset:2px}.cupV{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.pde{font-weight:500;opacity:.7;font-size:.8em}.ptop.pro{background:var(--red);color:#fff}.regL{color:var(--ink);font-weight:600}.agS{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px}.agS select{width:100%;min-height:48px}.esco{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px}.esco button{display:grid;gap:2px;justify-items:start;text-align:left;min-height:56px;padding:10px 14px;background:var(--card);color:var(--ink);border:1.5px solid var(--line)}.esco small{font-weight:400;color:var(--mut);font-size:14px}.pvl{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px}.pvl button{min-height:44px;padding:6px 12px;font-size:14px}
 .pitem.off>:not(.pact,.volta){opacity:.55}.volta{grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap;align-items:end;padding:4px 0 10px}.volta label{flex:0 1 auto}.volta select,.volta input{min-height:44px;width:auto;max-width:100%}.volta .note{align-self:center;flex:1 1 180px}.pact{display:flex;gap:6px;flex-wrap:wrap;justify-content:end;align-items:center}.pact button{min-height:40px;padding:6px 10px;font-size:14px}
 @media(max-width:640px){.pitem{grid-template-columns:56px minmax(0,1fr)}.pact{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.pact label{grid-column:1/-1}}
 .opts{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr))}
@@ -814,7 +814,10 @@ const formItem=v=>{const i={...v};i.q=i.q??1;i.preco=i.preco??0;poeNum(i,['q','p
 function formPedido(v){if(!ehObj(v)||!idOk(v.id)||(v.sbId!=null&&!idOk(v.sbId))||!Array.isArray(v.itens)||!Object.hasOwn(STATUS,v.status))return null;
  const o={...v,itens:v.itens.filter(ehObj).map(formItem)};o.taxa=o.taxa??0;o.desc=o.desc??0;if(!Object.hasOwn(tipoTxt,o.tipo))o.tipo='balcao';
  poeNum(o,['n','t','taxa','desc','km','mesa','prev']);['ag','cr'].forEach(k=>{if(o[k]!==undefined&&!(Number.isFinite(o[k])&&o[k]>0))delete o[k]});poeTxt(o,['mot','cli','tel','pag','bairro','end','ref','loc','cupom','conf','obs','origem']);if(o.ts!==undefined){o.ts=ehObj(o.ts)?{...o.ts}:{};poeNum(o.ts,Object.keys(o.ts))}return o}
-function formProd(v){if(!ehObj(v)||!idOk(v.id))return null;const p={...v};p.nome=p.nome??'';p.preco=p.preco??0;poeNum(p,['preco','ord']);if(p.volta!==undefined&&!(Number.isFinite(p.volta)&&p.volta>0))delete p.volta;poeTxt(p,['nome','desc','cat','ic','ilu','tipo','foto','fotoUrl','fotoId']);
+/* regra de dia e hora de um produto: dias (0 = domingo), h (começo e fim em minutos) e ate (AAAA-MM-DD), todos opcionais */
+const formReg=v=>{if(!ehObj(v))return null;const x={};if(Array.isArray(v.dias)){const d=v.dias.filter(d=>Number.isInteger(d)&&d>=0&&d<7);if(d.length)x.dias=d}
+ if(Array.isArray(v.h)&&v.h.length===2&&v.h.every(m=>Number.isInteger(m)&&m>=0&&m<1440)&&v.h[0]!==v.h[1])x.h=[...v.h];if(typeof v.ate==='string'&&/^\d{4}-\d\d-\d\d$/.test(v.ate))x.ate=v.ate;return x};
+function formProd(v){if(!ehObj(v)||!idOk(v.id))return null;const p={...v};p.nome=p.nome??'';p.preco=p.preco??0;poeNum(p,['preco','ord']);if(p.volta!==undefined&&!(Number.isFinite(p.volta)&&p.volta>0))delete p.volta;if(p.hr!==undefined){p.hr=formReg(p.hr);if(!p.hr?.dias&&!p.hr?.h)delete p.hr}if(p.promo!==undefined){const v=p.promo?.v,x=formReg(p.promo);if(x&&Number.isFinite(v)&&v>0)p.promo={v,...x};else delete p.promo}poeTxt(p,['nome','desc','cat','ic','ilu','tipo','foto','fotoUrl','fotoId']);
  poeLista(p,['ad'],ehAd);poeLista(p,['inclui'],ehInc);poeLista(p,['grupos'],g=>ehObj(g)&&ehTxt(g.nome)&&Array.isArray(g.ops)&&g.ops.every(ehTxt));return p}
 function formGasto(v){if(!ehObj(v)||!idOk(v.id))return null;const g={...v};poeNum(g,['t','v']);poeTxt(g,['item','cat','pag']);return g}
 const formAdic=v=>{if(!ehObj(v)||!idOk(v.id))return null;const a={...v};poeNum(a,['v']);poeTxt(a,['nome']);poeLista(a,['cats'],ehTxt);return a};
@@ -918,18 +921,28 @@ const agEspera=o=>!!o.ag&&!o.ini&&o.status==='preparo'&&Date.now()<o.ag-(agOk(AD
    p.on=false tira o produto de venda. p.volta (milissegundos) é quando ele volta; sem p.volta, só quando alguém ligar.
    Ninguém precisa estar com o painel aberto: cada tela confere a hora com vende(). */
 const VOLTA0=300; /* "Só hoje" acaba às 5h da manhã, para não voltar no meio da noite de quem fecha depois da meia-noite */
-const vende=(p,t=Date.now())=>!!p&&(!!p.on||+p.volta>0&&t>=+p.volta);
+const temEst=(p,t=Date.now())=>!!p&&(!!p.on||+p.volta>0&&t>=+p.volta);
+/* ---------- Produto e promoção por dia e hora ----------
+   p.hr={dias,h}: só vende nesses dias e horas. p.promo={v,dias,h,ate}: preço que entra e sai sozinho.
+   Vale a hora em que o cliente faz o pedido. Use vende(p) e precoDe(p), nunca p.on nem p.preco, para mostrar ou cobrar. */
+const regOk=(r,t=Date.now())=>{const w=horW(t),m=w%1440,h=r.h,vira=!!h&&h[1]<h[0],ontem=vira&&m<h[1],d=(Math.floor(w/1440)+(ontem?6:0))%7;
+ return(!h||ontem||m>=h[0]&&(vira||m<h[1]))&&(!r.dias||r.dias.includes(d))&&(!r.ate||diaBr(ontem?t-864e5:t)<=r.ate)};
+const regTxt=r=>[r.dias?cupDias(r):'',r.h?`das ${hMin(r.h[0])} às ${hMin(r.h[1])}`:'',r.ate?'até '+cupAte(r):''].filter(Boolean).join(', ');
+const vende=(p,t=Date.now())=>temEst(p,t)&&(!p.hr||regOk(p.hr,t));
+const promoOk=(p,t=Date.now())=>!!p.promo&&p.promo.v<p.preco&&regOk(p.promo,t);
+const precoDe=(p,t=Date.now())=>promoOk(p,t)?p.promo.v:+p.preco||0;
+const precoHtml=p=>promoOk(p)?`<span class="cupV">de </span><s class="pde">${brl(p.preco)}</s><span class="cupV"> por </span> ${brl(p.promo.v)}`:brl(p.preco);
 /* a próxima vez que o relógio de Brasília marca m minutos */
 const proxHora=(m,t=Date.now())=>Math.floor(t/6e4)*6e4+(((m-horW(t)%1440+1440)%1440)||1440)*6e4;
 const voltaTipo=p=>!(+p.volta>0)?'nao':horW(+p.volta)%1440===VOLTA0?'hoje':'hora';
 /* o que o cliente lê no lugar do preço */
-const esgTxt=p=>({nao:'Esgotado',hoje:'Esgotado hoje',hora:'Volta '+(+p.volta>0?horQuando(+p.volta):'')})[voltaTipo(p)];
+const esgTxt=p=>temEst(p)&&p.hr?'Só '+regTxt(p.hr):({nao:'Esgotado',hoje:'Esgotado hoje',hora:'Volta '+(+p.volta>0?horQuando(+p.volta):'')})[voltaTipo(p)];
 /* o que a tela está mostrando agora sobre aberto/fechado e sobre o que está esgotado */
-let abVisto='';const abAgora=()=>aberta(S.loja)+horFrase(S.loja)+S.prods.map(p=>vende(p)?1:esgTxt(p)).join()+(S===ADM?ADM.orders.filter(agEspera).length:'');
+let abVisto='';const abAgora=()=>aberta(S.loja)+horFrase(S.loja)+S.prods.map(p=>vende(p)?precoDe(p):esgTxt(p)).join()+(S===ADM?ADM.orders.filter(agEspera).length:'');
 const horPub=l=>{const h=horOk(l);return h?{hor:h,...(l.man?{man:l.man}:{}),...(agOk(l)?{ag:{on:true,...agOk(l)}}:{})}:{}};
 const hashOf=o=>{const t=JSON.stringify(o);let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return h};
 const pubObj=()=>({loja:{nome:ADM.loja.nome,tel:ADM.loja.tel||'',tempo:ADM.loja.tempo,minimo:ADM.loja.minimo,atende:atende(),ramo:ADM.loja.ramo||'',...Object.fromEntries(['razao','doc','endereco','email'].filter(k=>ADM.loja[k]).map(k=>[k,ADM.loja[k]])),...(entKm(ADM)?{ent:entPub(ADM.loja.ent)}:{}),...horPub(ADM.loja)},
- prods:ADM.prods.map((p,i)=>({id:p.id,top:p.id===topId(ADM),cat:p.cat,nome:p.nome,desc:p.desc||'',preco:p.preco,ic:p.ic,on:!!p.on,...(!p.on&&+p.volta>0?{volta:+p.volta}:{}),ad:p.ad||[],...(p.semAd?{semAd:true}:{}),tipo:p.tipo||'produto',grupos:p.grupos||[],inclui:p.inclui||[],ilu:p.ilu||'',fotoUrl:p.fotoUrl||'',ord:i})),
+ prods:ADM.prods.map((p,i)=>({id:p.id,top:p.id===topId(ADM),cat:p.cat,nome:p.nome,desc:p.desc||'',preco:p.preco,ic:p.ic,on:!!p.on,...(!p.on&&+p.volta>0?{volta:+p.volta}:{}),...(p.hr?{hr:p.hr}:{}),...(p.promo?{promo:p.promo}:{}),ad:p.ad||[],...(p.semAd?{semAd:true}:{}),tipo:p.tipo||'produto',grupos:p.grupos||[],inclui:p.inclui||[],ilu:p.ilu||'',fotoUrl:p.fotoUrl||'',ord:i})),
  catOrd:cats(),bairros:ADM.bairros,...(SB_ON?{}:{cupons:ADM.cupons}),adics:ADM.adics||[]});
 const topId=st=>{const c={};(st.orders||[]).forEach(o=>{if(o.status!=='cancelado')(o.itens||[]).forEach(i=>{if(i.pid)c[i.pid]=(c[i.pid]||0)+i.q})});let b=null,m=2;for(const k in c)if(c[k]>m&&st.prods.some(p=>p.id===k&&p.tipo!=='combo')){m=c[k];b=k}return b};
 const ehTop=p=>S===ADM?p.id===topId(ADM):!!p.top;
@@ -1013,7 +1026,7 @@ function cartConfere(){const sai=[],muda=[];
  cart=(Array.isArray(cart)?cart:[]).filter(i=>{const p=S.prods.find(p=>p.id===i.pid&&vende(p));if(!p){sai.push(txtL(i.nome,80));return false}
   const la=adDe(p),ops=(p.grupos||[]).flatMap(g=>g.ops.map(x=>g.nome+': '+x)),ad=(i.ad||[]).map(a=>la.find(x=>x[0]===a[0]));
   if(ad.includes(undefined)||(i.esco||[]).some(x=>!ops.includes(x))||(i.esco||[]).length!==(p.grupos||[]).length){sai.push(p.nome);return false}
-  const v=Math.round((p.preco+ad.reduce((t,a)=>t+a[1],0))*100)/100;if(Math.abs(v-i.preco)>.004)muda.push(`${p.nome} agora custa ${brl(v)}`);
+  const v=Math.round((precoDe(p)+ad.reduce((t,a)=>t+a[1],0))*100)/100;if(Math.abs(v-i.preco)>.004)muda.push(`${p.nome} agora custa ${brl(v)}`);
   i.nome=p.nome;i.inc=p.inclui||[];i.ad=ad.map(a=>[a[0],a[1]]);i.preco=v;return true});
  const u=[...new Set(sai)];return cartAviso=[u.length?`${u.join(', ')} ${u.length>1?'mudaram ou acabaram e saíram':'mudou ou acabou e saiu'} da sacola.`:'',muda.length?[...new Set(muda)].join('. ')+'.':''].filter(Boolean).join(' ')}
 /* ---------- Pedir de novo ----------
@@ -1027,7 +1040,7 @@ function hisGuarda(itens){const n={t:Date.now(),itens:itens.map(i=>({pid:i.pid,n
  try{localStorage.setItem('balcao-his',JSON.stringify([n,...hisLe().filter(p=>hisSig(p)!==hisSig(n))].slice(0,HISMAX)))}catch(e){}}
 function hisRepete(k){const p=hisLe()[k];if(!p||enviando)return;const n0=cart.length;
  /* entra com o preço de agora; o que acabou ou mudou no cardápio fica de fora, com aviso */
- const novos=p.itens.map(i=>{const x=S.prods.find(x=>x.id===i.pid),la=x?adDe(x):[],ad=i.ad.map(a=>[a,la.find(y=>y[0]===a)?.[1]||0]);return{pid:i.pid,nome:x?.nome||i.nome,inc:x?.inclui||[],q:i.q,ad,esco:i.esco,obs:i.obs,preco:Math.round(((x?.preco||0)+ad.reduce((t,a)=>t+a[1],0))*100)/100}});
+ const novos=p.itens.map(i=>{const x=S.prods.find(x=>x.id===i.pid),la=x?adDe(x):[],ad=i.ad.map(a=>[a,la.find(y=>y[0]===a)?.[1]||0]);return{pid:i.pid,nome:x?.nome||i.nome,inc:x?.inclui||[],q:i.q,ad,esco:i.esco,obs:i.obs,preco:Math.round(((x?precoDe(x):0)+ad.reduce((t,a)=>t+a[1],0))*100)/100}});
  cart=[...cart,...novos];const m=cartConfere();renderCart();
  if(!novos.some(i=>cart.includes(i))){toast('Os itens desse pedido não estão no cardápio agora.');return}
  abrirSacola();const av=[n0?'Juntamos com o que já estava na sacola.':'',m].filter(Boolean).join(' ');if(av)sacRe?.(av)}
@@ -1086,7 +1099,7 @@ const cupAte=c=>c.ate.slice(8)+'/'+c.ate.slice(5,7);
 const cupDias=c=>{const L=[1,2,3,4,5,6,0].filter(d=>c.dias.includes(d)).map(d=>DIAS[d]);return L.length>1?L.slice(0,-1).join(', ')+' e '+L.at(-1):L[0]};
 const cupFora=(c,t)=>c.ate&&diaBr(t)>c.ate?`Este cupom valia até ${cupAte(c)}.`:c.dias&&!c.dias.includes(Math.floor(horW(t)/1440))?`Este cupom vale só para pedidos de ${cupDias(c)}.`:'';
 /* total pelo cardápio deste painel; avisa quando o pedido chega mais barato */
-function valorCardapio(o){let s=0;const its=[];for(const i of o.itens){const p=ADM.prods.find(p=>p.id===i.pid);if(!p)return null;const la=adDe(p,1);const preco=+p.preco+i.ad.reduce((t,a)=>t+(+la.find(x=>x[0]===a[0])?.[1]||0),0);s+=preco*i.q;its.push({pid:i.pid,q:i.q,preco})}
+function valorCardapio(o){let s=0;const T=o.cr||o.t||Date.now();const its=[];for(const i of o.itens){const p=ADM.prods.find(p=>p.id===i.pid);if(!p)return null;const la=adDe(p,1);const preco=Math.min(precoDe(p,T),precoDe(p,T-12e4))+i.ad.reduce((t,a)=>t+(+la.find(x=>x[0]===a[0])?.[1]||0),0);s+=preco*i.q;its.push({pid:i.pid,q:i.q,preco})}
  const ek=entKm(ADM),taxa=o.tipo!=='entrega'?0:ek?(o.km?taxaKm(ek,o.km):0):+(ADM.bairros.find(b=>b[0]===o.bairro)?.[1]||0),c=ADM.cupons.find(c=>c.cod===o.cupom.trim().toUpperCase());
  return Math.max(0,s+taxa-(c&&s>=c.min&&!cupFora(c,o.t)?cupomDesc(c,its,taxa):0))}
 function confEntrega(o){const e=entKm(ADM);if(!e||o.tipo!=='entrega')return '';if(!o.km)return 'Taxa de entrega não calculada. Combine com o cliente e toque em Ajustar.';
@@ -1098,7 +1111,9 @@ function confPedido(o){const R=[],vc=valorCardapio(o);
  if(vc===null)R.push('Tem item que não está no cardápio. Confira o valor antes de aceitar.');else if(total(o)<vc-.01)R.push(`Confira o valor: pelo cardápio daria ${brl(vc)}.`);
  const est=[];for(const i of o.itens){const p=ADM.prods.find(p=>p.id===i.pid);if(!p)continue;const la=adDe(p,1),ops=(p.grupos||[]).flatMap(g=>g.ops.map(x=>txtL(g.nome+': '+x,120)));
   i.ad.forEach(a=>{if(!la.some(x=>txtL(x[0],60)===a[0]))est.push(a[0])});i.esco.forEach(x=>{if(!ops.includes(x))est.push(x)})}
- const fora=o.itens.filter(i=>{const p=ADM.prods.find(p=>p.id===i.pid);return p&&!vende(p)}).map(i=>i.nome);if(fora.length)R.push(`Está desligado no cardápio: ${[...new Set(fora)].slice(0,3).join(', ')}. Confira se ainda tem.`);
+ const fora=o.itens.filter(i=>{const p=ADM.prods.find(p=>p.id===i.pid);return p&&!temEst(p)}).map(i=>i.nome);if(fora.length)R.push(`Está desligado no cardápio: ${[...new Set(fora)].slice(0,3).join(', ')}. Confira se ainda tem.`);
+ /* 2 minutos de folga para quem já estava com a sacola aberta. No agendado, conta também a hora da entrega */
+ const T=o.cr||o.t||Date.now(),hf=o.itens.map(i=>ADM.prods.find(p=>p.id===i.pid)).filter(p=>p?.hr&&(!(regOk(p.hr,T)||regOk(p.hr,T-12e4))||(o.ag&&!regOk(p.hr,o.ag)))).map(p=>`${p.nome} (só ${regTxt(p.hr)})`);if(hf.length)R.push(`Fora do dia ou da hora de venda: ${[...new Set(hf)].slice(0,3).join(', ')}.`);
  if(est.length)R.push(`Não está no cardápio: ${[...new Set(est)].slice(0,3).join(', ')}. Confira o valor antes de aceitar.`);
  const cod=o.cupom.trim().toUpperCase();if(cod){const tel=waNum(o.tel),n=tel?ADM.orders.filter(x=>x!==o&&x.status!=='cancelado'&&(x.cupom||'').trim().toUpperCase()===cod&&waNum(x.tel)===tel).length:0;
   if(n)R.push(`Cupom ${cod} já usado ${n===1?'1 vez':n+' vezes'} por este WhatsApp.`);else if(!tel)R.push(`Cupom ${cod} sem WhatsApp: não dá para saber se o cliente já usou.`)}
@@ -1438,7 +1453,7 @@ function ajustar(id){
  const laI=i=>adDe(S.prods.find(p=>p.id===i.pid)),ctI=(i,l)=>l.map(a=>(i.ad||[]).filter(x=>x[0]===a[0]).length);
  const html=()=>`<div class="mb"><h2>Ajustar pedido #${o.n}</h2><p class="note" style="margin:0">${esc(o.cli)} · ${tipoTxt[o.tipo]}${o.mesa?' '+esc(o.mesa):''}</p>
   ${w.map((i,k)=>`<div class="li"><div><b>${esc(i.nome)}</b>${xt(i).length?`<div class="note">${xt(i).map(esc).join(' · ')}</div>`:''}<div class="note">${brl(i.preco)} cada</div></div><div class="qty"><button type="button" data-aj="${k}" data-d="-1" aria-label="Menos ${esc(i.nome)}">−</button><span>${i.q}</span><button type="button" data-aj="${k}" data-d="1" aria-label="Mais ${esc(i.nome)}">+</button></div></div>${laI(i).length?`<div class="acad"><button type="button" class="acb" data-ajad="${k}" aria-expanded="${ab===k}" aria-label="Adicionais de ${esc(i.nome)}: ${esc(adRes(i.ad))}"><span><b>Adicionais</b><small>${esc(adRes(i.ad))}</small></span>${ACH}</button>${ab===k?`${i.q>1?`<div class="note">Os adicionais vão em cada uma das ${i.q} unidades.</div>`:''}${(l=>adLinhas(l,ctI(i,l)))(laI(i))}`:''}</div>`:''}`).join('')||'<div class="empty"><img class="e3" src="img/emoji/1f6cd-fe0f.webp" alt="" onerror="this.remove()">Pedido sem itens</div>'}
-  <div class="grid" style="grid-template-columns:minmax(0,1fr) 76px;align-items:end"><label>Pôr mais um item<select id="ajP">${cats().map(c=>`<optgroup label="${esc(c)}">${S.prods.filter(p=>p.cat===c).map(p=>`<option value="${esc(p.id)}">${esc(p.nome)} – ${brl(p.preco)}</option>`).join('')}</optgroup>`).join('')}</select></label><label>Qtd.<input id="ajQ" type="number" min="1" value="1" inputmode="numeric"></label></div>
+  <div class="grid" style="grid-template-columns:minmax(0,1fr) 76px;align-items:end"><label>Pôr mais um item<select id="ajP">${cats().map(c=>`<optgroup label="${esc(c)}">${S.prods.filter(p=>p.cat===c).map(p=>`<option value="${esc(p.id)}">${esc(p.nome)} – ${brl(precoDe(p))}</option>`).join('')}</optgroup>`).join('')}</select></label><label>Qtd.<input id="ajQ" type="number" min="1" value="1" inputmode="numeric"></label></div>
   <button type="button" class="g" id="ajAdd">Adicionar ao pedido</button>
   <div class="grid" style="grid-template-columns:1fr 1fr"><label>Taxa de entrega (R$)<input id="ajT" type="number" step="0.5" min="0" value="${tx}"></label><label>Desconto (R$)<input id="ajD" type="number" step="0.5" min="0" value="${ds}"></label></div>
   <div class="tot"><span>Novo total</span><span>${brl(total({itens:w,taxa:tx,desc:ds}))}</span></div>
@@ -1452,7 +1467,7 @@ function ajustar(id){
   else if(b.dataset.adp!==undefined||b.dataset.adm!==undefined){const it=w[ab],mais=b.dataset.adp!==undefined,n=+(mais?b.dataset.adp:b.dataset.adm),a=laI(it)[n];it.ad=it.ad||[];
    if(mais){if(ctI(it,[a])[0]>=ADMAX||it.ad.length>=ADTOT)return;it.ad.push([a[0],a[1]]);it.preco+=a[1]}else{const x=it.ad.map(y=>y[0]).lastIndexOf(a[0]);if(x<0)return;it.preco=Math.max(0,it.preco-(+it.ad[x][1]||0));it.ad.splice(x,1)}
    it.preco=Math.round(it.preco*100)/100;re();($('dlgBody').querySelector(`[data-ad${mais?'p':'m'}="${n}"]:not([hidden])`)||$('dlgBody').querySelector(`[data-adp="${n}"]`))?.focus()}
-  else if(b.id==='ajAdd'){const p=S.prods.find(x=>x.id===$('ajP').value);if(!p)return;const q=Math.max(1,+$('ajQ').value||1),i=w.find(x=>x.pid===p.id&&!x.esco?.length&&!x.ad?.length&&!x.obs);if(i)i.q+=q;else w.push({pid:p.id,nome:p.nome,inc:p.inclui||[],q,ad:[],esco:[],preco:p.preco});re()}
+  else if(b.id==='ajAdd'){const p=S.prods.find(x=>x.id===$('ajP').value);if(!p)return;const q=Math.max(1,+$('ajQ').value||1),i=w.find(x=>x.pid===p.id&&!x.esco?.length&&!x.ad?.length&&!x.obs);if(i)i.q+=q;else w.push({pid:p.id,nome:p.nome,inc:p.inclui||[],q,ad:[],esco:[],preco:precoDe(p)});re()}
   else if(b.id==='dlgX')$('dlg').close();
   else if(b.id==='ajDel'){$('dlg').close();excluirPedido(o.id)}
   else if(b.id==='ajOk'){const bk={i:o.itens,t:o.taxa,d:o.desc};o.itens=w;o.taxa=tx;o.desc=ds;o.ajuste=Date.now();save();$('dlg').close();render();toast(`Pedido #${o.n} ajustado: ${brl(total(o))}`,()=>{o.itens=bk.i;o.taxa=bk.t;o.desc=bk.d})}};
@@ -1621,19 +1636,19 @@ function vCardapio(){
   <path d="M232 70 h44 l-6 80 h-32Z" fill="#d93a22"/><path d="M234 92 h40 l-2 22 h-36Z" fill="#fff"/><rect x="252" y="46" width="5" height="28" rx="2" fill="#1d1410"/><path d="M262 70 l-5 80 h8 l7-80Z" fill="#000" opacity=".12"/></svg>`}</section>
  ${hisHtml()}
  <div class="chips" role="group" aria-label="Categorias do cardápio">${['Todas',...cs].map(c=>`<button type="button" data-cat="${esc(c)}" class="${c===catSel?'on':''}" aria-pressed="${c===catSel}">${esc(c)}</button>`).join('')}</div>
- ${grupos.map(c=>{const it=list.filter(p=>p.cat===c),big=temFotos()&&it.every(p=>p.tipo==='combo');return `<h3 class="cat-t">${esc(c)}</h3><div class="prods${big?' big':''}${big&&catSel==='Todas'?' rail':''}">${it.map(p=>`<button type="button" class="prod ${vende(p)?'':'off'}" data-prod="${esc(p.id)}" ${vende(p)?'':'aria-disabled="true"'}><div>${vende(p)&&ehTop(p)?'<span class="ptop">★ Mais pedido</span>':''}<h3>${esc(p.nome)}</h3>${descDe(p)?`<p>${esc(descDe(p))}</p>`:''}<div class="pbot"><strong>${vende(p)?brl(p.preco):esgTxt(p)}</strong>${vende(p)?'<span class="padd" aria-hidden="true">+</span>':''}</div></div>${thumb(p)}</button>`).join('')}</div>`}).join('')||`<div class="card empty"><h3>Seu cardápio ainda está vazio</h3><p>Cadastre o que você vende e ele aparece aqui para o cliente.</p><button type="button" class="p" data-ir="editar">Cadastrar produtos</button></div>`}
+ ${grupos.map(c=>{const it=list.filter(p=>p.cat===c),big=temFotos()&&it.every(p=>p.tipo==='combo');return `<h3 class="cat-t">${esc(c)}</h3><div class="prods${big?' big':''}${big&&catSel==='Todas'?' rail':''}">${it.map(p=>`<button type="button" class="prod ${vende(p)?'':'off'}" data-prod="${esc(p.id)}" ${vende(p)?'':'aria-disabled="true"'}><div>${vende(p)&&promoOk(p)?'<span class="ptop pro">Promoção</span>':vende(p)&&ehTop(p)?'<span class="ptop">★ Mais pedido</span>':''}<h3>${esc(p.nome)}</h3>${descDe(p)?`<p>${esc(descDe(p))}</p>`:''}<div class="pbot"><strong>${vende(p)?precoHtml(p):esgTxt(p)}</strong>${vende(p)?'<span class="padd" aria-hidden="true">+</span>':''}</div></div>${thumb(p)}</button>`).join('')}</div>`}).join('')||`<div class="card empty"><h3>Seu cardápio ainda está vazio</h3><p>Cadastre o que você vende e ele aparece aqui para o cliente.</p><button type="button" class="p" data-ir="editar">Cadastrar produtos</button></div>`}
  ${S!==ADM?'':S.loja.exemplo||!S.cadastro?(S.loja.exemplo?'<p class="note">Os produtos são exemplos do seu ramo. Troque em "Cardápio e ajustes".</p>':''):''}`;
 }
 function abrirProduto(id,alvo,q0){if(enviando)return;
  const p=S.prods.find(x=>x.id===id);if(!vende(p))return;
  let q=q0||1;const la=adDe(p),ct=la.map(()=>0);
- const calc=()=>{const ad=la.flatMap((a,i)=>Array(ct[i]).fill([a[0],a[1]]));return{ad,v:(p.preco+ad.reduce((s,a)=>s+a[1],0))*q}};
+ const calc=()=>{const ad=la.flatMap((a,i)=>Array(ct[i]).fill([a[0],a[1]]));return{ad,v:(precoDe(p)+ad.reduce((s,a)=>s+a[1],0))*q}};
  $('dlgBody').innerHTML=`<div class="mb"><div style="display:flex;gap:12px;align-items:center">${thumb(p)}<div><h2>${esc(p.nome)}</h2>${descDe(p)?`<p class="note">${esc(descDe(p))}</p>`:''}</div></div>
   ${(p.grupos||[]).map((g,gi)=>`<fieldset class="grp"><legend>${esc(g.nome)}</legend>${g.ops.map((o,oi)=>`<label class="opt"><input type="radio" name="g${gi}" value="${oi}" ${oi?'':'checked'}> ${esc(o)}</label>`).join('')}</fieldset>`).join('')}
   ${la.length?`<details class="acad"><summary class="acb"><span><b>Adicionais</b><small id="adS">${adRes()}</small></span>${ACH}</summary><div class="note" id="adN"></div>${adLinhas(la,ct)}</details>`:''}
   <label>Alguma observação?<input id="obsItem" placeholder="${p.cat==='Bebidas'?'Ex.: bem gelada':'Ex.: sem cebola'}"></label>
   <div class="qty"><button type="button" id="qm" aria-label="Diminuir a quantidade">−</button><span id="qv" role="status" aria-label="Quantidade">${q}</span><button type="button" id="qp" aria-label="Aumentar a quantidade">+</button></div></div>
-  <div class="mf"><button type="button" class="g" id="dlgX">Voltar</button><button type="button" class="p" id="addBtn">Adicionar ${brl(p.preco)}</button></div>`;
+  <div class="mf"><button type="button" class="g" id="dlgX">Voltar</button><button type="button" class="p" id="addBtn">Adicionar ${brl(precoDe(p))}</button></div>`;
  const upd=()=>{$('qv').textContent=q;$('addBtn').textContent='Adicionar '+brl(calc().v);
   if($('adN')){$('adS').textContent=adRes(calc().ad);const n=ct.reduce((a,b)=>a+b,0);$('adN').textContent=n&&q>1?`Os adicionais vão em cada uma das ${q} unidades.`:'Toque no + para adicionar. É opcional.'}};
  $('dlgBody').onchange=upd;upd();
@@ -1642,7 +1657,7 @@ function abrirProduto(id,alvo,q0){if(enviando)return;
   ct[i]=Math.max(0,ct[i]+(mais?1:-1));const l=b.closest('.adl'),[m,p2]=l.querySelectorAll('button'),n=l.querySelector('.qty span');n.textContent=ct[i];m.hidden=n.hidden=!ct[i];l.classList.toggle('on',!!ct[i]);if(!ct[i])p2.focus();upd()};
  $('qm').onclick=()=>{q=Math.max(1,q-1);upd()};$('qp').onclick=()=>{q++;upd()};
  $('dlgX').onclick=()=>$('dlg').close();
- $('addBtn').onclick=()=>{const {ad}=calc();const esco=(p.grupos||[]).map((g,gi)=>g.nome+': '+g.ops[+(document.querySelector(`#dlg input[name=g${gi}]:checked`)?.value||0)]);const novo={pid:p.id,nome:p.nome,inc:p.inclui||[],q,ad,esco,obs:$('obsItem').value.trim(),preco:p.preco+ad.reduce((s,a)=>s+a[1],0)};$('dlg').close();if(alvo){alvo(novo);return}cart.push(novo);renderCart();toast(`${p.nome} na sacola`)};
+ $('addBtn').onclick=()=>{const {ad}=calc();const esco=(p.grupos||[]).map((g,gi)=>g.nome+': '+g.ops[+(document.querySelector(`#dlg input[name=g${gi}]:checked`)?.value||0)]);const novo={pid:p.id,nome:p.nome,inc:p.inclui||[],q,ad,esco,obs:$('obsItem').value.trim(),preco:precoDe(p)+ad.reduce((s,a)=>s+a[1],0)};$('dlg').close();if(alvo){alvo(novo);return}cart.push(novo);renderCart();toast(`${p.nome} na sacola`)};
  $('dlg').showModal();$('dlg').scrollTop=0;
 }
 function renderCart(){
@@ -1904,7 +1919,7 @@ function vBalcao(){
  <div class="pdv"><div>
   <input id="pdvBusca" type="search" placeholder="Buscar produto (ex.: x-tudo)" value="${esc(pdvBusca)}" aria-label="Buscar produto" style="margin-bottom:8px">
   <div class="chips" style="position:static">${['Todas',...cats()].map(c=>`<button type="button" data-pcat="${esc(c)}" class="${c===pdvCat?'on':''}">${esc(c)}</button>`).join('')}</div>
-  <div class="pgrid">${list.map(p=>`<button type="button" class="pbtn" data-padd="${esc(p.id)}">${qtd(p.id)?`<b>${qtd(p.id)}</b>`:''}${thumb(p)}${esc(p.nome)}<span>${brl(p.preco)}</span></button>`).join('')||'<div class="empty"><img class="e3" src="img/emoji/1f50d.webp" alt="" onerror="this.remove()">Nenhum produto encontrado</div>'}</div>
+  <div class="pgrid">${list.map(p=>`<button type="button" class="pbtn" data-padd="${esc(p.id)}">${qtd(p.id)?`<b>${qtd(p.id)}</b>`:''}${thumb(p)}${esc(p.nome)}<span>${precoHtml(p)}</span></button>`).join('')||'<div class="empty"><img class="e3" src="img/emoji/1f50d.webp" alt="" onerror="this.remove()">Nenhum produto encontrado</div>'}</div>
  </div>
  <aside class="card com" id="comanda"><h3 style="font-size:22px">Comanda</h3>
   <div class="seg">${[['balcao','Retirada no balcão'],['entrega','Delivery'],...(usaMesa()?[['mesa','Mesa']]:[])].map(([k,t])=>`<button type="button" data-ptp="${k}" class="${P.tipo===k?'on':''}">${t}</button>`).join('')}</div>
@@ -1984,7 +1999,7 @@ function vMesas(){
  <div class="two"><div class="mesas">${S.mesas.map(x=>`<button type="button" class="mesa ${x.conta?'ct':x.itens.length?'oc':''}" data-mesa="${esc(x.n)}" aria-pressed="${x.n===mesaSel}"><b>${x.n}</b><span>${x.conta?'Pediu a conta':x.itens.length?brl(subM(x)):'Livre'}</span></button>`).join('')}</div>
  <div class="card">${m?`<h3 style="font-size:24px">Mesa ${m.n}</h3>
   <div class="grid" style="grid-template-columns:minmax(0,1fr) 90px auto;align-items:end;margin:12px 0">
-   <label>Produto<select id="mProd">${S.prods.filter(p=>vende(p)).map(p=>`<option value="${esc(p.id)}">${esc(p.nome)} – ${brl(p.preco)}</option>`).join('')}</select></label>
+   <label>Produto<select id="mProd">${S.prods.filter(p=>vende(p)).map(p=>`<option value="${esc(p.id)}">${esc(p.nome)} – ${brl(precoDe(p))}</option>`).join('')}</select></label>
    <label>Qtd.<input id="mQtd" type="number" min="1" value="1" inputmode="numeric"></label><button type="button" class="p" id="mAdd">Lançar</button></div>
   ${m.itens.map((i,k)=>`<div class="li"><span>${i.q}× ${esc(i.nome)}${i.ad?.length?` <span class="note">+${adJunta(i.ad).map(esc).join(', +')}</span>`:''}${i.env?'':' <span class="tag y">não enviado</span>'}</span><span>${brl(i.preco*i.q)} <button type="button" class="g" data-mrm="${k}" style="min-height:36px;padding:4px 10px" aria-label="Tirar ${esc(i.nome)}">×</button></span></div>`).join('')||'<div class="empty"><img class="e3" src="img/emoji/1f37d-fe0f.webp" alt="" onerror="this.remove()">Mesa livre. Lance o primeiro item.</div>'}
   ${m.itens.length?`<div class="li"><span>Serviço 10%</span><span>${brl(subM(m)*.1)}</span></div><div class="tot"><span>Total</span><span>${brl(subM(m)*1.1)}</span></div>
@@ -2415,9 +2430,9 @@ function vEditar(){
    <div class="pubst"><i class="${pend?'pend':''}"></i>${pend?(!(ADM.loja.tel||'').trim()?'Falta o WhatsApp da loja (em Minha loja)':pubAutoOff?'Mudou o cardápio: toque em Atualizar agora':'Atualizando…'):'Atualizado '+ddmm(ADM.pubEm)+' às '+hm(ADM.pubEm)}</div></div>
  <div class="h2row"><h2>Cardápio</h2><div class="tools"><button type="button" class="p" id="novoProd">Novo produto</button><button type="button" class="y" id="novoCombo">Novo combo</button></div></div>
  <div class="card" style="margin-bottom:16px"><div class="h2row" style="margin-top:0"><h3>Seu cardápio</h3><span class="note">${S.prods.length} itens · ${S.prods.filter(p=>p.tipo==='combo').length} combos</span></div>
- ${cats().map((c,ci,arr)=>{const l=S.prods.filter(p=>p.cat===c);const nOn=l.filter(p=>vende(p)).length;return `<details class="catbox catacc" data-cacc="${esc(c)}" ${catAb.has(c)?'open':''}><summary><b>${esc(c)}</b><span class="note">${l.length?`${l.length} ${l.length>1?'itens':'item'}${l.length>nOn?`, ${l.length-nOn} esgotado${l.length-nOn>1?'s':''}`:''}`:'vazia'}</span></summary><div class="cathd"><input data-catren="${esc(c)}" value="${esc(c)}" aria-label="Nome da categoria"><button type="button" class="g" data-cmv="${ci}" data-dir="-1" aria-label="Subir categoria" ${ci?'':'disabled'}>↑</button><button type="button" class="g" data-cmv="${ci}" data-dir="1" aria-label="Descer categoria" ${ci<arr.length-1?'':'disabled'}>↓</button></div>
-  ${l.map(p=>`<div class="pitem ${vende(p)?'':'off'}">${thumb(p)}<div><b>${esc(p.nome)}</b> ${p.tipo==='combo'?'<span class="tag y">Combo</span>':''}<div class="note">${brl(p.preco)}${descDe(p)?' · '+esc(descDe(p)):''}</div></div>
-   <div class="pact"><label class="sw"><input type="checkbox" data-on="${esc(p.id)}" ${vende(p)?'checked':''}> ${vende(p)?'Disponível':'Esgotado'}</label><button type="button" class="g" data-foto="${esc(p.id)}">Foto</button><button type="button" class="g" data-ed="${esc(p.id)}">Editar</button><button type="button" class="g" data-del="${esc(p.id)}">Excluir</button></div>${vende(p)?'':voltaHtml(p)}</div>`).join('')||`<div class="note">Categoria vazia. <button type="button" class="g" data-catdel="${esc(c)}" style="min-height:36px;padding:4px 10px">Apagar categoria</button></div>`}
+ ${cats().map((c,ci,arr)=>{const l=S.prods.filter(p=>p.cat===c);const nOn=l.filter(p=>temEst(p)).length;return `<details class="catbox catacc" data-cacc="${esc(c)}" ${catAb.has(c)?'open':''}><summary><b>${esc(c)}</b><span class="note">${l.length?`${l.length} ${l.length>1?'itens':'item'}${l.length>nOn?`, ${l.length-nOn} esgotado${l.length-nOn>1?'s':''}`:''}`:'vazia'}</span></summary><div class="cathd"><input data-catren="${esc(c)}" value="${esc(c)}" aria-label="Nome da categoria"><button type="button" class="g" data-cmv="${ci}" data-dir="-1" aria-label="Subir categoria" ${ci?'':'disabled'}>↑</button><button type="button" class="g" data-cmv="${ci}" data-dir="1" aria-label="Descer categoria" ${ci<arr.length-1?'':'disabled'}>↓</button></div>
+  ${l.map(p=>`<div class="pitem ${temEst(p)?'':'off'}">${thumb(p)}<div><b>${esc(p.nome)}</b> ${p.tipo==='combo'?'<span class="tag y">Combo</span>':''}<div class="note">${brl(p.preco)}${regLinha(p)}${descDe(p)?' · '+esc(descDe(p)):''}</div></div>
+   <div class="pact"><label class="sw"><input type="checkbox" data-on="${esc(p.id)}" ${temEst(p)?'checked':''}> ${temEst(p)?'Disponível':'Esgotado'}</label><button type="button" class="g" data-foto="${esc(p.id)}">Foto</button><button type="button" class="g" data-ed="${esc(p.id)}">Editar</button><button type="button" class="g" data-del="${esc(p.id)}">Excluir</button></div>${temEst(p)?'':voltaHtml(p)}</div>`).join('')||`<div class="note">Categoria vazia. <button type="button" class="g" data-catdel="${esc(c)}" style="min-height:36px;padding:4px 10px">Apagar categoria</button></div>`}
   ${formCat(c,ci)}</details>`}).join('')||'<div class="empty"><img class="e3" src="img/emoji/1f354.webp" alt="" onerror="this.remove()">Nenhum produto ainda. Comece criando uma categoria ou um produto.</div>'}
  <div class="tools"><input id="novaCat" placeholder="Nova categoria (ex.: Porções)" style="flex:1 1 200px"><button type="button" class="g" id="addCat">Criar categoria</button></div>
  ${SUGC.filter(c=>!cats().includes(c)).length?`<div class="tools" style="margin-top:8px"><span class="note">Sugestões:</span>${SUGC.filter(c=>!cats().includes(c)).map(c=>`<button type="button" class="g" data-sugcat="${esc(c)}" style="min-height:36px;padding:4px 10px;font-size:14px">+ ${esc(c)}</button>`).join('')}</div>`:''}</div>
@@ -2425,6 +2440,21 @@ function vEditar(){
  ${cardAdics()}
  `;
 }
+const regLinha=p=>(p.promo?` · ${p.promo.ate&&diaBr(Date.now())>p.promo.ate?`Promoção terminou em ${cupAte(p.promo)}`:p.promo.v>=p.preco?'Promoção parada: o preço dela não é menor que o normal':`<b class="regL">Promoção ${brl(p.promo.v)}${promoOk(p)?', valendo agora':''}</b>${regTxt(p.promo)?' ('+regTxt(p.promo)+')':''}`}`:'')+(p.hr?` · <b class="regL">Vende só ${regTxt(p.hr)}</b>`:'');
+/* ficha de dia e hora do produto. k = promo ou hr; x guarda o que está escrito, mesmo incompleto */
+const regLe=r=>({v:r?.v?String(r.v).replace('.',','):'',dias:r?.dias?[...r.dias]:[0,1,2,3,4,5,6],a:r?.h?horTxt(r.h[0]):'',b:r?.h?horTxt(r.h[1]):'',ate:r?.ate||''});
+const regCampos=(k,x)=>`${k==='promo'?`<div class="agS"><label>Preço na promoção (R$)<input id="rgv-promo" inputmode="decimal" placeholder="Ex.: 35,00" value="${esc(x.v)}"></label><label>Último dia (opcional)<input id="rgd-promo" type="date" value="${esc(x.ate)}"></label></div>`:''}<fieldset class="cupS"><legend>Dias</legend>${[1,2,3,4,5,6,0].map(d=>`<label><input type="checkbox" data-rg="${k}" value="${d}" ${x.dias.includes(d)?'checked':''}><span aria-hidden="true">${DIAS[d].slice(0,3)}</span><span class="cupV">${DIAS[d]}</span></label>`).join('')}</fieldset><div class="agS"><label>Das<input type="time" id="rga-${k}" value="${esc(x.a)}"></label><label>Até as<input type="time" id="rgb-${k}" value="${esc(x.b)}"></label></div>`;
+const regLeTela=(k,x)=>{if(!$('rga-'+k))return x;const g=i=>$(i+'-'+k)?.value??'';return{v:g('rgv').trim(),ate:g('rgd'),a:g('rga'),b:g('rgb'),dias:[...document.querySelectorAll(`[data-rg="${k}"]`)].filter(c=>c.checked).map(c=>+c.value).sort()}};
+/* devolve a regra pronta, null se está vazia, ou {err,foco} */
+function regMonta(k,x,preco,era){const h=t=>{const m=/^(\d\d):(\d\d)/.exec(t);return m?+m[1]*60+ +m[2]:null},a=h(x.a),b=h(x.b),R={},E=(err,foco)=>({err,foco:foco+'-'+k}),promo=k==='promo';
+ if(promo&&!x.v){if(x.ate||x.dias.length<7||x.a||x.b)return E('Escreva o preço da promoção, ou limpe os dias, as horas e a data dela.','rgv');return null}
+ if(promo){const v=adValor(x.v);if(!(v>0))return E('Confira o preço da promoção. Escreva só o número, como 35 ou 35,50.','rgv');if(v>=preco)return E(`O preço da promoção precisa ser menor que o normal, ${brl(preco)}.`,'rgv');R.v=v}
+ if($('rgd-'+k)&&!$('rgd-'+k).validity.valid)return E('Essa data não existe. Confira o dia e o mês.','rgd');
+ if(x.ate&&x.ate<diaBr(Date.now())&&x.ate!==era?.ate)return E('Essa data já passou. Escolha hoje ou um dia mais para a frente.','rgd');
+ if(!x.dias.length)return E('Marque pelo menos um dia da semana.','rga');if(x.dias.length<7)R.dias=x.dias;
+ if((a===null)!==(b===null))return E('Preencha a hora de começo e a de fim, ou deixe as duas vazias para valer o dia todo.',a===null?'rga':'rgb');
+ if(a!==null){if(a===b)return E('A hora de começo e a de fim estão iguais. Para valer o dia todo, deixe as duas vazias.','rgb');R.h=[a,b]}
+ if(x.ate)R.ate=x.ate;return Object.keys(R).length?R:null}
 /* escolha de quando o esgotado volta, embaixo do produto */
 function voltaHtml(p){const k=voltaTipo(p),n=esc(p.nome);return `<div class="volta"><label>Volta a vender<select data-volta="${esc(p.id)}" aria-label="Quando ${n} volta a vender">${[['hoje','Amanhã cedo'],['hora','Na hora que eu marcar'],['nao','Só quando eu ligar']].map(([v,t])=>`<option value="${v}" ${v===k?'selected':''}>${t}</option>`).join('')}</select></label>${k==='hora'?`<label>Hora<input type="time" data-voltah="${esc(p.id)}" value="${horTxt(horW(+p.volta)%1440)}" aria-label="Hora em que ${n} volta a vender"></label>`:''}<span class="note" role="status">${k==='nao'?'O cliente vê "Esgotado" até você ligar.':'Volta sozinho '+horQuando(+p.volta)+'.'}</span></div>`}
 let adAberto=true;const catAb=new Set();
@@ -2543,13 +2573,15 @@ function lerFoto(file,cb){
 function editarProd(id,tipo,cat){
  const orig=id?S.prods.find(x=>x.id===id):null;
  const p=orig?JSON.parse(JSON.stringify(orig)):{id:'p'+uid(),cat:cat||(tipo==='combo'?'Combos':cats().find(c=>c!=='Combos')||'Lanches'),nome:'',desc:'',preco:0,ic:tipo==='combo'?'combo':(RAMOS[S.loja.ramo]?.ic||'lanche'),on:true,ad:[],tipo:tipo||'produto',grupos:tipo==='combo'?[{nome:'Lanche',ops:[]}]:[]};
- const nomes=S.prods.filter(x=>x.tipo!=='combo').map(x=>x.nome);let adTxt=null,adRuim='';
+ const nomes=S.prods.filter(x=>x.tipo!=='combo').map(x=>x.nome);let adTxt=null,adRuim='';const rg={promo:regLe(p.promo),hr:regLe(p.hr)},rgAb={promo:!!p.promo,hr:!!p.hr};
  const draw=()=>{$('dlgBody').innerHTML=`<form class="mb" id="pf" novalidate><h2>${orig?'Editar':'Novo'} ${p.tipo==='combo'?'combo':'produto'}</h2>
  <div class="seg">${[['produto','Produto avulso'],['combo','Combo']].map(([k,t])=>`<button type="button" data-ptipo="${k}" class="${p.tipo===k?'on':''}">${t}</button>`).join('')}</div>
  <div class="fotoprev">${thumb(p)}<div class="grid" style="gap:6px"><label>Foto do produto<input id="pFoto" type="file" accept="image/*"></label>${fotoDe(p)?'<button type="button" class="g" id="pSemFoto">Tirar foto e usar ilustração</button>':''}</div></div>
  <label>Nome<input id="pNome" value="${esc(p.nome)}" required placeholder="${p.tipo==='combo'?'Ex.: Combo clássico':'Ex.: X-Burger'}"></label><label>Descrição<input id="pDesc" value="${esc(p.desc)}" placeholder="O que vem, tamanho, ingredientes"></label>
  <label>Categoria<input id="pCat" value="${esc(p.cat)}" list="catl"><datalist id="catl">${cats().map(c=>`<option value="${esc(c)}">`).join('')}</datalist></label>
  <label>Preço (R$)<input id="pPreco" type="number" step="0.01" min="0" inputmode="decimal" value="${p.preco||''}" required></label>
+ <details class="cupD" data-rgd="promo" ${rgAb.promo?'open':''}><summary>Preço de promoção (opcional)</summary><p class="note" style="margin:0 0 8px">Entra e sai sozinho. Vale a hora em que o cliente faz o pedido. Sem horas, vale o dia todo.</p>${regCampos('promo',rg.promo)}</details>
+ <details class="cupD" data-rgd="hr" ${rgAb.hr?'open':''}><summary>Vender só em alguns dias ou horas (opcional)</summary><p class="note" style="margin:0 0 8px">Fora deles, o cliente vê o produto apagado, com o dia e a hora em que vende. Sem horas, vale o dia todo.</p>${regCampos('hr',rg.hr)}</details>
  ${p.tipo==='combo'?`<div class="grid" style="gap:8px"><strong>O cliente escolhe algo no combo?</strong><span class="note">Se o combo é sempre igual, deixe as escolhas em branco e escreva o que vem na descrição.</span>
   ${p.grupos.map((g,gi)=>`<div class="catbox"><div class="cathd"><input data-gn="${gi}" value="${esc(g.nome)}" aria-label="Nome da escolha" placeholder="Ex.: Lanche"><button type="button" class="g" data-grm="${gi}" aria-label="Tirar escolha">×</button></div>
    <label>Opções, separadas por vírgula<input data-go="${gi}" value="${esc(g.ops.join(', '))}" placeholder="Ex.: X-Burger, X-Salada"></label>
@@ -2564,6 +2596,7 @@ function editarProd(id,tipo,cat){
  <div class="mf" style="padding:12px 0 0"><button type="button" class="g" id="dlgX">Cancelar</button><button class="p" type="submit">Salvar</button></div></form>`};
  const keep=()=>{const g=i=>$(i)?.value;if($('pInc'))p.inclui=parseInc($('pInc').value);p.nome=g('pNome')??p.nome;p.desc=g('pDesc')??p.desc;p.cat=g('pCat')??p.cat;p.preco=+(g('pPreco')||0);
   if($('pComAd'))p.semAd=!$('pComAd').checked;
+  for(const k in rg){rg[k]=regLeTela(k,rg[k]);rgAb[k]=document.querySelector(`[data-rgd="${k}"]`)?.open??rgAb[k]}
   if($('pAd')){adTxt=$('pAd').value;adRuim='';p.ad=[];for(const l of adTxt.split('\n').map(x=>x.trim()).filter(Boolean)){const m=l.match(/^(.*[^=:\s])\s*[=:]\s*(.*)$/),v=m?adValor(m[2]):null;if(v===null)adRuim=adRuim||l;else p.ad.push([m[1].trim(),v])}}
   document.querySelectorAll('#pf [data-gn]').forEach(i=>p.grupos[+i.dataset.gn].nome=i.value);document.querySelectorAll('#pf [data-go]').forEach(i=>p.grupos[+i.dataset.go].ops=i.value.split(',').map(x=>x.trim()).filter(Boolean))};
  draw();
@@ -2580,9 +2613,10 @@ function editarProd(id,tipo,cat){
  $('dlgBody').onsubmit=e=>{e.preventDefault();keep();
   if(!p.nome.trim()){$('pErr').textContent='Escreva o nome.';$('pNome')?.focus();return}if(!(p.preco>0)){$('pErr').textContent='Escreva o preço (ex.: 15 ou 15,50).';$('pPreco')?.focus();return}
   if(adRuim){$('pErr').textContent=`Confira o adicional "${adRuim}". Escreva o nome, o sinal de igual e o preço, como: Bacon = 5. Se for grátis, use 0.`;$('pAd')?.focus();return}
+  for(const k in rg){const x=regMonta(k,rg[k],p.preco,orig?.[k]);if(x?.err){document.querySelector(`[data-rgd="${k}"]`).open=true;$('pErr').textContent=x.err;$(x.foco)?.focus();return}if(x)p[k]=x;else delete p[k]}
   p.grupos=p.tipo==='combo'?p.grupos.filter(g=>g.nome.trim()&&g.ops.length):[];
   p.nome=p.nome.trim();p.cat=p.cat.trim()||'Outros';
-  if(orig)Object.assign(orig,p);else S.prods.push(p);
+  if(orig){for(const k of ['foto','fotoUrl','fotoId','hr','promo'])if(!(k in p))delete orig[k];Object.assign(orig,p)}else S.prods.push(p);
   if(!(S.catOrd||[]).includes(p.cat))S.catOrd=[...cats()];
   save();$('dlg').close();render();toast(p.tipo==='combo'?'Combo salvo':'Produto salvo')};
  $('dlg').showModal();
@@ -2612,7 +2646,7 @@ const GUIA=[
   p:['No começo do dia, toque em Abrir caixa e escreva quanto tem na gaveta.','Venda normalmente. Pedido em dinheiro entra na conta quando você marca como concluído.','Se tirar ou colocar dinheiro, anote em Colocar ou tirar dinheiro.','No fim do dia, conte a gaveta, escreva o total e toque em Fechar caixa. O painel mostra se bateu, faltou ou sobrou.'],
   dica:'Compra lançada em Gastos com "Caixa" é descontada. Se não saiu da gaveta, desmarque na tela do caixa.'},
  {v:'editar',t:'Ajustar cardápio e loja',d:'Tudo o que o cliente vê sai daqui.',
-  p:['Novo produto: foto, nome, descrição, categoria e preço.','Em Adicionais, no alto da tela, ficam os ingredientes extras (bacon, ovo, cheddar): troque o preço, desligue o que acabou e escolha em quais categorias cada um aparece.','Novo combo: dê um preço e diga o que o cliente escolhe (ex.: Lanche: X-Burger, X-Salada · Bebida: Coca, Guaraná). O app mostra quanto ele economiza.','Cada categoria (Lanches, Porções, Bebidas, Combos...) tem o seu cadastro rápido: nome, descrição ou tamanho, preço e Adicionar. Em Bebidas há sugestões prontas, como Refrigerante lata 350 ml.','Crie novas categorias pelas sugestões (Sobremesas, Pastéis, Açaí...) ou escrevendo o nome.','Use Duplicar para criar um item parecido rapidinho. Renomeie e reordene as categorias com ↑ ↓.','Acabou um item? Desligue a chave Disponível: ele aparece como "Esgotado hoje" e volta sozinho amanhã cedo. Embaixo dele você marca outra hora, ou deixa até você ligar.','Em Minha loja, Horário de funcionamento, marque os dias e as horas para a loja abrir e fechar sozinha.','Troque nome da loja, tempo de entrega, pedido mínimo e a mensagem do robô.','Cadastre os bairros com a taxa de cada um.','Crie cupons: % de desconto, valor em reais ou frete grátis, com valor mínimo. Em Vale para, escolha o pedido todo ou um item só.'],
+  p:['Novo produto: foto, nome, descrição, categoria e preço.','Em Editar, o preço de promoção entra e sai sozinho nos dias e horas marcados. Ali também dá para vender um produto só em alguns dias, como um combo só de terça.','Em Adicionais, no alto da tela, ficam os ingredientes extras (bacon, ovo, cheddar): troque o preço, desligue o que acabou e escolha em quais categorias cada um aparece.','Novo combo: dê um preço e diga o que o cliente escolhe (ex.: Lanche: X-Burger, X-Salada · Bebida: Coca, Guaraná). O app mostra quanto ele economiza.','Cada categoria (Lanches, Porções, Bebidas, Combos...) tem o seu cadastro rápido: nome, descrição ou tamanho, preço e Adicionar. Em Bebidas há sugestões prontas, como Refrigerante lata 350 ml.','Crie novas categorias pelas sugestões (Sobremesas, Pastéis, Açaí...) ou escrevendo o nome.','Use Duplicar para criar um item parecido rapidinho. Renomeie e reordene as categorias com ↑ ↓.','Acabou um item? Desligue a chave Disponível: ele aparece como "Esgotado hoje" e volta sozinho amanhã cedo. Embaixo dele você marca outra hora, ou deixa até você ligar.','Em Minha loja, Horário de funcionamento, marque os dias e as horas para a loja abrir e fechar sozinha.','Troque nome da loja, tempo de entrega, pedido mínimo e a mensagem do robô.','Cadastre os bairros com a taxa de cada um.','Crie cupons: % de desconto, valor em reais ou frete grátis, com valor mínimo. Em Vale para, escolha o pedido todo ou um item só.'],
   dica:'Mudou de ramo ou quer começar de novo? Toque em Refazer cadastro da loja. O botão Aberto/Fechado no topo liga e desliga os pedidos na hora.'}
 ];
 const TOUR=[
@@ -2866,7 +2900,7 @@ $('main').addEventListener('click',e=>{
  else if(d.repete!==undefined)hisRepete(+d.repete);
  else if(d.hisx){let v=null;try{v=localStorage.getItem('balcao-his');localStorage.removeItem('balcao-his')}catch(e){}render();toast('Lista apagada deste aparelho',()=>{try{if(v)localStorage.setItem('balcao-his',v)}catch(e){}render()})}
  else if(d.prod)abrirProduto(d.prod);
- else if(d.padd){const p=S.prods.find(x=>x.id===d.padd);if(p.grupos?.length||adDe(p).length)abrirProduto(p.id,pdvAdd);else pdvAdd({pid:p.id,nome:p.nome,inc:p.inclui||[],q:1,ad:[],esco:[],preco:p.preco})}
+ else if(d.padd){const p=S.prods.find(x=>x.id===d.padd);if(p.grupos?.length||adDe(p).length)abrirProduto(p.id,pdvAdd);else pdvAdd({pid:p.id,nome:p.nome,inc:p.inclui||[],q:1,ad:[],esco:[],preco:precoDe(p)})}
  else if(d.pcat){pdvCat=d.pcat;render()}
  else if(d.ptp){pdv().tipo=d.ptp;save();render()}
  else if(d.pq!==undefined){const P=pdv(),i=P.itens[+d.pq];i.q+=+d.d;if(i.q<1){P.itens.splice(+d.pq,1);save();render();toast(i.nome+' tirado',()=>{i.q=1;P.itens.splice(+d.pq,0,i)});return}save();render()}
@@ -2893,7 +2927,7 @@ $('main').addEventListener('click',e=>{
  else if(d.mesa){mesaSel=+d.mesa;render()}
  else if(b.id==='mNova'||b.id==='mVar'){const k=b.id==='mVar'?Math.min(50,Math.max(1,+$('mVarQ').value||1)):1,bk=S.mesas.length;let mx=Math.max(0,...S.mesas.map(x=>x.n));for(let i=0;i<k;i++)S.mesas.push({n:++mx,itens:[],pessoas:0,conta:false});if(!atende().includes('mesa'))S.loja.atende=[...atende(),'mesa'];if(k===1)mesaSel=mx;save();render();toast(k===1?`Mesa ${mx} adicionada`:`${k} mesas adicionadas (até a ${mx})`,()=>{S.mesas.length=bk;if(!S.mesas.some(x=>x.n===mesaSel))mesaSel=null})}
  else if(b.id==='mTira'){const i=S.mesas.findIndex(x=>x.n===mesaSel);if(i<0||S.mesas[i].itens.length)return;const [x]=S.mesas.splice(i,1);mesaSel=null;save();render();toast(`Mesa ${x.n} tirada`,()=>{S.mesas.splice(i,0,x)})}
- else if(b.id==='mAdd'){const m=S.mesas.find(x=>x.n===mesaSel),p=S.prods.find(x=>x.id===$('mProd').value),qt=Math.max(1,+$('mQtd').value||1),poe=it=>{m.itens.push(it);if(!m.pessoas)m.pessoas=1;save();render()};if(p.grupos?.length||adDe(p).length)abrirProduto(p.id,poe,qt);else poe({pid:p.id,nome:p.nome,q:qt,ad:[],preco:p.preco})}
+ else if(b.id==='mAdd'){const m=S.mesas.find(x=>x.n===mesaSel),p=S.prods.find(x=>x.id===$('mProd').value),qt=Math.max(1,+$('mQtd').value||1),poe=it=>{m.itens.push(it);if(!m.pessoas)m.pessoas=1;save();render()};if(p.grupos?.length||adDe(p).length)abrirProduto(p.id,poe,qt);else poe({pid:p.id,nome:p.nome,q:qt,ad:[],preco:precoDe(p)})}
  else if(d.mrm){const m=S.mesas.find(x=>x.n===mesaSel),[r]=m.itens.splice(+d.mrm,1);save();render();toast(r.nome+' tirado',()=>m.itens.splice(+d.mrm,0,r))}
  else if(b.id==='mEnv'){const m=S.mesas.find(x=>x.n===mesaSel),nv=m.itens.filter(i=>!i.env);if(!nv.length){toast('Tudo já foi para a cozinha');return}
   S.orders.push({id:uid(),n:S.seq++,t:Date.now(),cli:'Mesa '+m.n,tel:'',tipo:'mesa',mesa:m.n,itens:nv.map(i=>({...i})),status:'preparo',pag:'Na mesa',bairro:'',end:'',taxa:0,desc:0,novo:1,naoConta:1});nv.forEach(i=>i.env=1);save();render();toast('Enviado para a cozinha')}

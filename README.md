@@ -18,6 +18,7 @@ Cardápio digital e painel de pedidos para lanchonete. Funciona no celular.
 - Ao aceitar, a loja escolhe a previsão; ao cancelar, o motivo. O cliente lê os dois pela função `andamento_pedido` (migração `20261223200000_previsao_e_motivo.sql`). Sem essa migração o site funciona, mas o cliente só vê a etapa.
 - Pedido agendado: `loja.ag={on,dias,min}`, em Minha loja > Horário de funcionamento. Só vale com o horário automático ligado. No pedido, `ag` é a hora marcada, `t` passa a ser essa hora (conta no dia da entrega) e `cr` guarda quando ele chegou. Aceito antes da hora, fica em Agendados (`agEspera`) e passa sozinho para Em preparo. O banco confere com `agenda_ok` (migração `20261223230000_pedido_agendado`, aplicar antes do site).
 - Cupom: `ate` (AAAA-MM-DD, o dia todo), `dias` (0 = domingo) e `max` (total de usos) são opcionais. Vale o dia da entrega. A página avisa com `cupFora` e `cupAcabou`, e o banco confere com `confere_regras_cupom` (migração `20261224000000_cupom_com_regras`, aplicar antes do site).
+- Produto por dia e hora: `p.hr={dias,h}` diz quando vende e `p.promo={v,dias,h,ate}` é o preço que entra e sai sozinho. Vale a hora em que o cliente faz o pedido. Use sempre `vende(p)` e `precoDe(p)`, nunca `p.on` nem `p.preco`, para mostrar ou cobrar.
 - Pedidos, gastos, cardápio e dados da loja ficam salvos na tabela `painel`. Quem entra com o mesmo login em outro aparelho vê tudo igual, e cada mudança aparece nos outros sozinha. Sem internet, a mudança fica no aparelho e é enviada quando a conexão volta.
 
 ## Primeiro acesso do dono
