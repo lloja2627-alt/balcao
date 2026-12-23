@@ -65,7 +65,8 @@ main{padding:20px max(16px,4vw) 120px;max-width:1240px;margin:auto}
 .cathd{display:flex;gap:6px;align-items:center}.cathd input{font-family:Archivo;font-weight:800;font-size:18px}.cathd button{flex:none;width:44px;padding:0}
 .pitem{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
 .pitem svg,.pitem img{width:56px;height:56px;border-radius:12px;background:var(--red2);object-fit:cover}
-.pitem.off{opacity:.55}.pact{display:flex;gap:6px;flex-wrap:wrap;justify-content:end;align-items:center}.pact button{min-height:40px;padding:6px 10px;font-size:14px}
+.esco{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px}.esco button{display:grid;gap:2px;justify-items:start;text-align:left;min-height:56px;padding:10px 14px;background:var(--card);color:var(--ink);border:1.5px solid var(--line)}.esco small{font-weight:400;color:var(--mut);font-size:14px}.pvl{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px}.pvl button{min-height:44px;padding:6px 12px;font-size:14px}
+.pitem.off>:not(.pact,.volta){opacity:.55}.volta{grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap;align-items:end;padding:4px 0 10px}.volta label{flex:0 1 auto}.volta select,.volta input{min-height:44px;width:auto;max-width:100%}.volta .note{align-self:center;flex:1 1 180px}.pact{display:flex;gap:6px;flex-wrap:wrap;justify-content:end;align-items:center}.pact button{min-height:40px;padding:6px 10px;font-size:14px}
 @media(max-width:640px){.pitem{grid-template-columns:56px minmax(0,1fr)}.pact{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.pact label{grid-column:1/-1}}
 .opts{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr))}
 .opts button{display:grid;gap:6px;justify-items:center;text-align:center;padding:12px;background:var(--card);border:2px solid var(--line);font-weight:600}
@@ -804,8 +805,8 @@ const ehAd=a=>Array.isArray(a)&&typeof a[0]==='string'&&Number.isFinite(a[1]),eh
 const formItem=v=>{const i={...v};i.q=i.q??1;i.preco=i.preco??0;poeNum(i,['q','preco','env']);poeTxt(i,['pid','nome','obs']);poeLista(i,['ad'],ehAd);poeLista(i,['esco'],ehTxt);poeLista(i,['inc'],ehInc);return i};
 function formPedido(v){if(!ehObj(v)||!idOk(v.id)||(v.sbId!=null&&!idOk(v.sbId))||!Array.isArray(v.itens)||!Object.hasOwn(STATUS,v.status))return null;
  const o={...v,itens:v.itens.filter(ehObj).map(formItem)};o.taxa=o.taxa??0;o.desc=o.desc??0;if(!Object.hasOwn(tipoTxt,o.tipo))o.tipo='balcao';
- poeNum(o,['n','t','taxa','desc','km','mesa']);poeTxt(o,['cli','tel','pag','bairro','end','ref','loc','cupom','conf','obs','origem']);if(o.ts!==undefined){o.ts=ehObj(o.ts)?{...o.ts}:{};poeNum(o.ts,Object.keys(o.ts))}return o}
-function formProd(v){if(!ehObj(v)||!idOk(v.id))return null;const p={...v};p.nome=p.nome??'';p.preco=p.preco??0;poeNum(p,['preco','ord']);poeTxt(p,['nome','desc','cat','ic','ilu','tipo','foto','fotoUrl','fotoId']);
+ poeNum(o,['n','t','taxa','desc','km','mesa','prev']);poeTxt(o,['mot','cli','tel','pag','bairro','end','ref','loc','cupom','conf','obs','origem']);if(o.ts!==undefined){o.ts=ehObj(o.ts)?{...o.ts}:{};poeNum(o.ts,Object.keys(o.ts))}return o}
+function formProd(v){if(!ehObj(v)||!idOk(v.id))return null;const p={...v};p.nome=p.nome??'';p.preco=p.preco??0;poeNum(p,['preco','ord']);if(p.volta!==undefined&&!(Number.isFinite(p.volta)&&p.volta>0))delete p.volta;poeTxt(p,['nome','desc','cat','ic','ilu','tipo','foto','fotoUrl','fotoId']);
  poeLista(p,['ad'],ehAd);poeLista(p,['inclui'],ehInc);poeLista(p,['grupos'],g=>ehObj(g)&&ehTxt(g.nome)&&Array.isArray(g.ops)&&g.ops.every(ehTxt));return p}
 function formGasto(v){if(!ehObj(v)||!idOk(v.id))return null;const g={...v};poeNum(g,['t','v']);poeTxt(g,['item','cat','pag']);return g}
 const formAdic=v=>{if(!ehObj(v)||!idOk(v.id))return null;const a={...v};poeNum(a,['v']);poeTxt(a,['nome']);poeLista(a,['cats'],ehTxt);return a};
@@ -884,12 +885,22 @@ const hMin=m=>Math.floor(m/60)+'h'+(m%60?String(m%60).padStart(2,'0'):'');
 const horQuando=(t,ag=Date.now())=>{const w=horW(t),d=Math.floor(w/1440),h0=Math.floor(horW(ag)/1440),n=(d-h0+7)%7,longe=t-ag>6*864e5;return(n===0&&!longe?'hoje':n===1&&!longe?'amanhã':['domingo','sábado'].includes(DIAS[d])?'no '+DIAS[d]:'na '+DIAS[d])+' às '+hMin(w%1440)};
 /* frase curta para o cliente e para o painel */
 const horFrase=l=>{const x=lojaTroca(l);if(x===null)return'';return aberta(l)?'Aberto até '+hMin(horW(x)%1440):'Abre '+horQuando(x)};
-/* o que a tela está mostrando agora sobre aberto/fechado */
-let abVisto='';const abAgora=()=>aberta(S.loja)+horFrase(S.loja);
+/* ---------- Esgotado que volta sozinho ----------
+   p.on=false tira o produto de venda. p.volta (milissegundos) é quando ele volta; sem p.volta, só quando alguém ligar.
+   Ninguém precisa estar com o painel aberto: cada tela confere a hora com vende(). */
+const VOLTA0=300; /* "Só hoje" acaba às 5h da manhã, para não voltar no meio da noite de quem fecha depois da meia-noite */
+const vende=(p,t=Date.now())=>!!p&&(!!p.on||+p.volta>0&&t>=+p.volta);
+/* a próxima vez que o relógio de Brasília marca m minutos */
+const proxHora=(m,t=Date.now())=>Math.floor(t/6e4)*6e4+(((m-horW(t)%1440+1440)%1440)||1440)*6e4;
+const voltaTipo=p=>!(+p.volta>0)?'nao':horW(+p.volta)%1440===VOLTA0?'hoje':'hora';
+/* o que o cliente lê no lugar do preço */
+const esgTxt=p=>({nao:'Esgotado',hoje:'Esgotado hoje',hora:'Volta '+(+p.volta>0?horQuando(+p.volta):'')})[voltaTipo(p)];
+/* o que a tela está mostrando agora sobre aberto/fechado e sobre o que está esgotado */
+let abVisto='';const abAgora=()=>aberta(S.loja)+horFrase(S.loja)+S.prods.map(p=>vende(p)?1:esgTxt(p)).join();
 const horPub=l=>{const h=horOk(l);return h?{hor:h,...(l.man?{man:l.man}:{})}:{}};
 const hashOf=o=>{const t=JSON.stringify(o);let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return h};
 const pubObj=()=>({loja:{nome:ADM.loja.nome,tel:ADM.loja.tel||'',tempo:ADM.loja.tempo,minimo:ADM.loja.minimo,atende:atende(),ramo:ADM.loja.ramo||'',...Object.fromEntries(['razao','doc','endereco','email'].filter(k=>ADM.loja[k]).map(k=>[k,ADM.loja[k]])),...(entKm(ADM)?{ent:entPub(ADM.loja.ent)}:{}),...horPub(ADM.loja)},
- prods:ADM.prods.map((p,i)=>({id:p.id,top:p.id===topId(ADM),cat:p.cat,nome:p.nome,desc:p.desc||'',preco:p.preco,ic:p.ic,on:!!p.on,ad:p.ad||[],...(p.semAd?{semAd:true}:{}),tipo:p.tipo||'produto',grupos:p.grupos||[],inclui:p.inclui||[],ilu:p.ilu||'',fotoUrl:p.fotoUrl||'',ord:i})),
+ prods:ADM.prods.map((p,i)=>({id:p.id,top:p.id===topId(ADM),cat:p.cat,nome:p.nome,desc:p.desc||'',preco:p.preco,ic:p.ic,on:!!p.on,...(!p.on&&+p.volta>0?{volta:+p.volta}:{}),ad:p.ad||[],...(p.semAd?{semAd:true}:{}),tipo:p.tipo||'produto',grupos:p.grupos||[],inclui:p.inclui||[],ilu:p.ilu||'',fotoUrl:p.fotoUrl||'',ord:i})),
  catOrd:cats(),bairros:ADM.bairros,...(SB_ON?{}:{cupons:ADM.cupons}),adics:ADM.adics||[]});
 const topId=st=>{const c={};(st.orders||[]).forEach(o=>{if(o.status!=='cancelado')(o.itens||[]).forEach(i=>{if(i.pid)c[i.pid]=(c[i.pid]||0)+i.q})});let b=null,m=2;for(const k in c)if(c[k]>m&&st.prods.some(p=>p.id===k&&p.tipo!=='combo')){m=c[k];b=k}return b};
 const ehTop=p=>S===ADM?p.id===topId(ADM):!!p.top;
@@ -970,7 +981,7 @@ async function sbCliente(){const sb=await sbP();if(!sb)return false;
    tira o que acabou e acerta o preço. Devolve o aviso para o cliente, ou '' se nada mudou. */
 let cartAviso='';
 function cartConfere(){const sai=[],muda=[];
- cart=(Array.isArray(cart)?cart:[]).filter(i=>{const p=S.prods.find(p=>p.id===i.pid&&p.on);if(!p){sai.push(txtL(i.nome,80));return false}
+ cart=(Array.isArray(cart)?cart:[]).filter(i=>{const p=S.prods.find(p=>p.id===i.pid&&vende(p));if(!p){sai.push(txtL(i.nome,80));return false}
   const la=adDe(p),ops=(p.grupos||[]).flatMap(g=>g.ops.map(x=>g.nome+': '+x)),ad=(i.ad||[]).map(a=>la.find(x=>x[0]===a[0]));
   if(ad.includes(undefined)||(i.esco||[]).some(x=>!ops.includes(x))||(i.esco||[]).length!==(p.grupos||[]).length){sai.push(p.nome);return false}
   const v=Math.round((p.preco+ad.reduce((t,a)=>t+a[1],0))*100)/100;if(Math.abs(v-i.preco)>.004)muda.push(`${p.nome} agora custa ${brl(v)}`);
@@ -1031,7 +1042,7 @@ function confPedido(o){const R=[],vc=valorCardapio(o);
  if(vc===null)R.push('Tem item que não está no cardápio. Confira o valor antes de aceitar.');else if(total(o)<vc-.01)R.push(`Confira o valor: pelo cardápio daria ${brl(vc)}.`);
  const est=[];for(const i of o.itens){const p=ADM.prods.find(p=>p.id===i.pid);if(!p)continue;const la=adDe(p,1),ops=(p.grupos||[]).flatMap(g=>g.ops.map(x=>txtL(g.nome+': '+x,120)));
   i.ad.forEach(a=>{if(!la.some(x=>txtL(x[0],60)===a[0]))est.push(a[0])});i.esco.forEach(x=>{if(!ops.includes(x))est.push(x)})}
- const fora=o.itens.filter(i=>ADM.prods.find(p=>p.id===i.pid)?.on===false).map(i=>i.nome);if(fora.length)R.push(`Está desligado no cardápio: ${[...new Set(fora)].slice(0,3).join(', ')}. Confira se ainda tem.`);
+ const fora=o.itens.filter(i=>{const p=ADM.prods.find(p=>p.id===i.pid);return p&&!vende(p)}).map(i=>i.nome);if(fora.length)R.push(`Está desligado no cardápio: ${[...new Set(fora)].slice(0,3).join(', ')}. Confira se ainda tem.`);
  if(est.length)R.push(`Não está no cardápio: ${[...new Set(est)].slice(0,3).join(', ')}. Confira o valor antes de aceitar.`);
  const cod=o.cupom.trim().toUpperCase();if(cod){const tel=waNum(o.tel),n=tel?ADM.orders.filter(x=>x!==o&&x.status!=='cancelado'&&(x.cupom||'').trim().toUpperCase()===cod&&waNum(x.tel)===tel).length:0;
   if(n)R.push(`Cupom ${cod} já usado ${n===1?'1 vez':n+' vezes'} por este WhatsApp.`);else if(!tel)R.push(`Cupom ${cod} sem WhatsApp: não dá para saber se o cliente já usou.`)}
@@ -1054,6 +1065,9 @@ async function sbEnviar(ped){const sb=await sbP();if(!sb||!LOJA_ID)return{};cons
  if(antes){try{const {data,error:e2}=await sb.rpc('status_pedido',{p:id});if(e2)return{};if(data)return feito(sigs.length>1)}catch(e){return{}}}
  env.duvida=false;env.sigs=[];envioGuarda();
  return{cupom:(/cupom_\w+/.exec(error.message)||[])[0],cheio:/muitos_pedidos/.test(error.message),fechou:error.code==='42501',recusa:true}}
+/* etapa, previsão e motivo. Sem a função nova no banco, só a etapa */
+async function sbAndamento(id){const sb=await sbP();if(!sb)return null;try{const {data,error}=await sb.rpc('andamento_pedido',{p:id});if(!error)return ehObj(data)&&Object.hasOwn(STATUS,data.st)?data:null}catch(e){return null}
+ const st=await sbStatus(id);return st?{st}:null}
 async function sbStatus(id){const sb=await sbP();if(!sb)return null;try{const {data}=await sb.rpc('status_pedido',{p:id});return data||null}catch(e){return null}}
 function sbImport(row){const ids=ADM.sbIds||(ADM.sbIds=[]);if(ids.includes(row.id))return null;ids.push(row.id);
  const d=row.dados||{},itens=(Array.isArray(d.itens)?d.itens:[]).filter(i=>i&&typeof i==='object').slice(0,60).map(limpaItem);
@@ -1066,7 +1080,9 @@ function sbImport(row){const ids=ADM.sbIds||(ADM.sbIds=[]);if(ids.includes(row.i
 /* um pedido com defeito não pode segurar os outros: pula, e tenta de novo na próxima leitura */
 function sbTenta(row){try{return sbImport(row)}catch(e){ADM.sbIds=(ADM.sbIds||[]).filter(x=>x!==row?.id);console.warn('Pedido do link com defeito',row?.id);return null}}
 async function sbMudou(o){if(!o?.sbId||!pode('pedidos'))return;const sb=await sbP();if(!sb||!SB_USER)return;
- try{const {error}=await sb.from('pedidos').update({status:o.status}).eq('id',o.sbId);
+ try{const grava=x=>sb.from('pedidos').update(x).eq('id',o.sbId);
+  let {error}=await grava({status:o.status,previsao:o.prev?new Date(o.prev).toISOString():null,motivo:o.mot||null});
+  if(error?.code==='PGRST204')({error}=await grava({status:o.status})); /* banco ainda sem as colunas novas */
   /* reabrir um pedido cancelado não pode dar o mesmo cupom duas vezes */
   if(error&&/cupom_usado/.test(error.message||'')&&o.status!=='cancelado'){o.status='cancelado';save();if(S===ADM)render();toast(`O pedido #${o.n} continua cancelado: este cliente já usou o cupom ${o.cupom||''} em outro pedido. Se precisar, anote um pedido novo no Balcão.`)}}catch(e){}}
 /* ---------- Som de pedido novo ----------
@@ -1399,28 +1415,51 @@ const E3OK=new Set(['1f389','1f38a','1f354','1f35f','1f964','1f32d','1f6f5','1f6
 const em3=ch=>{const c=[...(ch||'')].map(x=>x.codePointAt(0).toString(16)).join('-');return E3OK.has(c)?`<img class="e3" src="img/emoji/${c}.webp" alt="" onerror="this.replaceWith(document.createTextNode('${ch}'))">`:`<span aria-hidden="true">${ch}</span>`};
 
 const botSay=(tel,x)=>{(S.chats[tel]=S.chats[tel]||[]).push({t:Date.now(),x})};
-const msgStatus=o=>({novo:`✅ Recebemos seu pedido #${o.n}! 🎉\nTotal: ${brl(total(o))}. Avisaremos aqui cada passo. 😉`,preparo:`👨‍🍳 Seu pedido #${o.n} foi aceito e já está sendo preparado! 🔥\n⏱️ Previsão: ${S.loja.tempo}.`,saiu:`🛵💨 Seu pedido #${o.n} saiu para entrega! Já está a caminho. 📍`,pronto:`🛍️ Seu pedido #${o.n} está pronto para retirar no balcão! ✨`,concluido:`😋 Pedido #${o.n} entregue. Obrigado pela preferência! ❤️\n⭐ Como foi? Responda com uma nota de 1 a 5.`,cancelado:`❌ Seu pedido #${o.n} foi cancelado. Se tiver dúvida, responda "atendente". 🙏`})[o.status]||'';
+const hBr=t=>hMin(horW(t)%1440),prevTxt=o=>o.prev?hBr(o.prev):S.loja.tempo;
+const msgStatus=o=>({novo:`✅ Recebemos seu pedido #${o.n}! 🎉\nTotal: ${brl(total(o))}. Avisaremos aqui cada passo. 😉`,preparo:`👨‍🍳 Seu pedido #${o.n} foi aceito e já está sendo preparado! 🔥\n⏱️ Previsão: ${prevTxt(o)}.`,saiu:`🛵💨 Seu pedido #${o.n} saiu para entrega! Já está a caminho. 📍`,pronto:`🛍️ Seu pedido #${o.n} está pronto para retirar no balcão! ✨`,concluido:`😋 Pedido #${o.n} entregue. Obrigado pela preferência! ❤️\n⭐ Como foi? Responda com uma nota de 1 a 5.`,cancelado:`❌ Seu pedido #${o.n} foi cancelado.${o.mot?'\nMotivo: '+o.mot+'.':''}\nSe tiver dúvida, responda "atendente". 🙏`})[o.status]||'';
 const waCli=o=>{const n=waNum(o.tel),m=msgStatus(o);return n.length>=12&&m&&o.tipo!=='mesa'?'https://wa.me/'+n+'?text='+encodeURIComponent(`🍔 *${S.loja.nome}*\n`+m):''};
 const avisar=o=>{
  if(o.tipo==='mesa')return;
  const msg=msgStatus(o);
  if(msg&&o.tel)botSay(o.tel,msg);
 };
-const mudar=(o,st)=>{const ant=o.status;o.status=st;(o.ts=o.ts||{})[st]=Date.now();avisar(o);save();render();sbMudou(o);toast(`Pedido #${o.n}: ${STATUS[st]}`,()=>{o.status=ant;sbMudou(o)})};
+const poePM=(o,prev,mot)=>{if(prev)o.prev=prev;else delete o.prev;if(mot)o.mot=mot;else delete o.mot};
+/* x.prev: quando fica pronto ou chega. x.mot: por que foi cancelado, escrito para o cliente ler */
+const mudar=(o,st,x={})=>{const ant=o.status,prev=o.prev,mot=o.mot;o.status=st;(o.ts=o.ts||{})[st]=Date.now();
+ if(st==='novo')poePM(o);else poePM(o,x.prev||o.prev,st==='cancelado'?x.mot:'');
+ avisar(o);save();render();sbMudou(o);toast(`Pedido #${o.n}: ${STATUS[st]}${st==='preparo'&&o.prev?', previsão '+hBr(o.prev):''}`,()=>{o.status=ant;poePM(o,prev,mot);sbMudou(o)})};
+/* tela com uma lista de botões: um toque escolhe e fecha */
+function escolhe(tit,sub,ops,extra,feito){
+ $('dlgBody').innerHTML=`<div class="mb"><h2>${esc(tit)}</h2><p style="margin:0">${esc(sub)}</p><div class="esco">${ops.map(([v,t,d,foco])=>`<button type="button" data-esco="${esc(v)}" ${foco?'autofocus':''}><b>${esc(t)}</b>${d?`<small>${esc(d)}</small>`:''}</button>`).join('')}</div>${extra||''}</div><div class="mf"><button type="button" class="g" id="dlgX">Voltar</button></div>`;
+ $('dlgBody').onchange=$('dlgBody').onsubmit=null;
+ $('dlgBody').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='dlgX')return $('dlg').close();
+  if(b.dataset.esco!==undefined){$('dlg').close();feito(b.dataset.esco)}
+  else if(b.id==='escoOk'){const v=$('escoT').value.trim().replace(/[.\s]+$/,'');if(!v){$('escoE').textContent='Escreva o motivo ou escolha um da lista.';$('escoT').focus();return}$('dlg').close();feito(v)}};
+ if(!$('dlg').open)$('dlg').showModal()}
+function abrePrev(o){const ac=o.status==='novo',ent=o.tipo==='entrega',K='balcao-prev-'+(ent?'e':'r'),ag=Date.now();let ult='';try{ult=localStorage.getItem(K)}catch(e){}
+ escolhe(ac?'Aceitar pedido #'+o.n:'Mudar a previsão do pedido #'+o.n,ent?'Em quanto tempo chega na casa do cliente?':'Em quanto tempo fica pronto?',
+  [...(ent?[30,45,60,90]:[15,20,30,45]).map(m=>[m,m+' min','até '+hBr(ag+m*6e4),String(m)===ult]),['0',ac?'Aceitar sem hora':'Tirar a hora','O cliente vê '+S.loja.tempo]],'',v=>{const x=S.orders.find(y=>y.id===o.id);if(!x||x.status!==o.status)return toast('Este pedido já mudou de etapa em outro aparelho');
+   const m=+v;if(m)try{localStorage.setItem(K,v)}catch(e){}const p=m?Math.floor((Date.now()+m*6e4)/6e4)*6e4:0;
+   if(ac)return mudar(x,'preparo',{prev:p});
+   const era=x.prev;poePM(x,p,x.mot);save();render();sbMudou(x);toast(p?`Pedido #${x.n}: previsão ${hBr(p)}`:`Pedido #${x.n}: sem hora marcada`,()=>{poePM(x,era,x.mot);sbMudou(x)})})}
+function abreCanc(o){const ent=o.tipo==='entrega',L=['Acabou um dos itens do pedido',...(ent?['Estamos sem entregador agora','O endereço fica fora da nossa área de entrega']:[]),'A loja precisou fechar mais cedo','Não conseguimos falar com você','Cancelado a pedido do cliente'];
+ escolhe('Cancelar pedido #'+o.n,o.sbId?'Por quê? O cliente vê o motivo na tela do pedido.':'Por quê? O motivo vai na mensagem do WhatsApp.',L.map(x=>[x,x]),
+  `<label>Outro motivo<input id="escoT" maxlength="100" placeholder="Ex.: faltou luz na loja"></label><div class="note" id="escoE" role="alert" style="color:var(--red)"></div><button type="button" class="p" id="escoOk">Cancelar com este motivo</button>`,
+  v=>{const x=S.orders.find(y=>y.id===o.id);if(!x||!['novo','preparo'].includes(x.status))return toast('Este pedido já mudou de etapa em outro aparelho');mudar(x,'cancelado',{mot:v})})}
 
 /* ---------- cardápio do cliente ---------- */
 const ST_CLI={novo:'Recebido pela loja',preparo:'Em preparo',saiu:'Saiu para entrega',pronto:'Pronto para retirar',concluido:'Entregue',cancelado:'Cancelado'};
-const trkHtml=(st,tipo)=>{const fim=st==='pronto'||(st!=='saiu'&&tipo==='retirada')?'Pronto para retirar':'Saiu para entrega';const k={novo:0,preparo:1,saiu:2,pronto:2,concluido:2}[st]??0;
- if(st==='cancelado')return '<li class="x"><i>✕</i><span><b>Pedido cancelado</b><small>Fale com a loja pelo WhatsApp.</small></span></li>';
- return [['Recebido','A loja já tem o seu pedido.'],['Em preparo','Seu lanche está sendo feito.'],[fim,fim==='Saiu para entrega'?'Está a caminho da sua casa.':'Pode vir buscar.']].map(([t,d],i)=>`<li class="${i<=k?'ok':''}"${i===k?' aria-current="step"':''}><i>${i<=k?'✓':i+1}</i><span><b>${t}</b><small>${d}</small></span></li>`).join('')};
+const trkHtml=(st,tipo,x={})=>{const pv=+x.prev>Date.now()?` Previsão: ${hBr(+x.prev)}.`:'';const fim=st==='pronto'||(st!=='saiu'&&tipo==='retirada')?'Pronto para retirar':'Saiu para entrega';const k={novo:0,preparo:1,saiu:2,pronto:2,concluido:2}[st]??0;
+ if(st==='cancelado')return `<li class="x"><i>✕</i><span><b>Pedido cancelado</b><small>${x.mot?'Motivo: '+esc(txtL(x.mot,120))+'. ':''}Fale com a loja pelo WhatsApp.</small></span></li>`;
+ return [['Recebido','A loja já tem o seu pedido.'],['Em preparo','Seu lanche está sendo feito.'+(st==='preparo'?pv:'')],[fim,fim==='Saiu para entrega'?'Está a caminho da sua casa.'+(st==='saiu'?pv:''):'Pode vir buscar.']].map(([t,d],i)=>`<li class="${i<=k?'ok':''}"${i===k?' aria-current="step"':''}><i>${i<=k?'✓':i+1}</i><span><b>${t}</b><small>${d}</small></span></li>`).join('')};
 function festa(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const E=['🎉','🍔','🍟','🥤','✨','😋','🎊','🌭'],d=document.createElement('div');d.className='festa';d.setAttribute('aria-hidden','true');
  for(let i=0;i<34;i++){const e=document.createElement('span');e.innerHTML=em3(E[i%E.length]);e.style.left=Math.random()*100+'%';e.style.animationDelay=(Math.random()*.6).toFixed(2)+'s';e.style.animationDuration=(1.8+Math.random()*1.4).toFixed(2)+'s';e.style.fontSize=(20+Math.random()*18|0)+'px';d.appendChild(e)}
  ($('dlg').open?$('dlg'):document.body).appendChild(d);setTimeout(()=>d.remove(),3800)}
 function telaPedido(id,totP,wa,tipo,dif){
- $('dlgBody').innerHTML=`<div class="mb"><div class="okbig" aria-hidden="true">${em3('🎉')}</div><h2>Pedido enviado! 😋</h2><p style="margin:0">${dif?'A loja já tinha recebido este pedido na sua primeira tentativa. Se você mudou algo depois, combine com a loja pelo WhatsApp.':`A loja já recebeu o seu pedido. Total: <b>${brl(totP)}</b>.`}</p>${wa?'<p class="note" style="margin:0">Abrimos o WhatsApp com o pedido já escrito para a loja. Lá, é só apertar enviar.</p>':''}<ol class="trk" id="trk">${trkHtml('novo',tipo)}</ol><p class="note" style="margin:0">Esta tela mostra quando o pedido mudar de etapa.</p></div><div class="mf">${wa?`<a class="btn wa" href="${esc(wa)}" target="_blank" rel="noopener">WhatsApp não abriu? Toque aqui</a>`:''}<button type="button" class="p" id="dlgX">Fazer outro pedido</button></div>`;
+ $('dlgBody').innerHTML=`<div class="mb"><div class="okbig" aria-hidden="true" data-foi>${em3('🎉')}</div><h2 id="trkH">Pedido enviado! 😋</h2><p style="margin:0" data-foi>${dif?'A loja já tinha recebido este pedido na sua primeira tentativa. Se você mudou algo depois, combine com a loja pelo WhatsApp.':`A loja já recebeu o seu pedido. Total: <b>${brl(totP)}</b>.`}</p>${wa?'<p data-foi class="note" style="margin:0">Abrimos o WhatsApp com o pedido já escrito para a loja. Lá, é só apertar enviar.</p>':''}<ol class="trk" id="trk">${trkHtml('novo',tipo)}</ol><p data-foi class="note" style="margin:0">Esta tela mostra quando o pedido mudar de etapa.</p></div><div class="mf">${wa?`<a class="btn wa" href="${esc(wa)}" target="_blank" rel="noopener">WhatsApp não abriu? Toque aqui</a>`:''}<button type="button" class="p" id="dlgX">Fazer outro pedido</button></div>`;
  $('dlgBody').onclick=ev=>{if(ev.target.id==='dlgX'){try{sessionStorage.removeItem('balcao-ped')}catch(e){}$('dlg').close();render()}};
  if(!$('dlg').open)$('dlg').showModal();
- const tk=async()=>{if(!$('dlg').open||!$('trk'))return;const s2=await sbStatus(id);if(s2&&$('trk'))$('trk').innerHTML=trkHtml(s2,tipo);setTimeout(tk,15000)};tk();
+ const tk=async()=>{if(!$('dlg').open||!$('trk'))return;const s2=await sbAndamento(id);if(s2&&$('trk')){$('trk').innerHTML=trkHtml(s2.st,tipo,s2);const c=s2.st==='cancelado';$('trkH').textContent=c?'Seu pedido foi cancelado':'Pedido enviado! 😋';document.querySelectorAll('#dlg [data-foi]').forEach(e=>{e.hidden=c})}setTimeout(tk,15000)};tk();
 }
 function voltaPedido(){let p=null;try{p=JSON.parse(sessionStorage.getItem('balcao-ped')||'null')}catch(e){}
  if(!p?.id||Date.now()-p.t>6*3600e3||$('dlg').open)return;telaPedido(p.id,p.tot,p.url,p.tipo,p.dif)}
@@ -1519,11 +1558,11 @@ function vCardapio(){
   <path d="M120 120 L200 120 A80 80 0 0 0 176 63Z" fill="#000" opacity=".08"/>
   <path d="M232 70 h44 l-6 80 h-32Z" fill="#d93a22"/><path d="M234 92 h40 l-2 22 h-36Z" fill="#fff"/><rect x="252" y="46" width="5" height="28" rx="2" fill="#1d1410"/><path d="M262 70 l-5 80 h8 l7-80Z" fill="#000" opacity=".12"/></svg>`}</section>
  <div class="chips" role="group" aria-label="Categorias do cardápio">${['Todas',...cs].map(c=>`<button type="button" data-cat="${esc(c)}" class="${c===catSel?'on':''}" aria-pressed="${c===catSel}">${esc(c)}</button>`).join('')}</div>
- ${grupos.map(c=>{const it=list.filter(p=>p.cat===c),big=temFotos()&&it.every(p=>p.tipo==='combo');return `<h3 class="cat-t">${esc(c)}</h3><div class="prods${big?' big':''}${big&&catSel==='Todas'?' rail':''}">${it.map(p=>`<button type="button" class="prod ${p.on?'':'off'}" data-prod="${esc(p.id)}" ${p.on?'':'aria-disabled="true"'}><div>${p.on&&ehTop(p)?'<span class="ptop">★ Mais pedido</span>':''}<h3>${esc(p.nome)}</h3>${descDe(p)?`<p>${esc(descDe(p))}</p>`:''}<div class="pbot"><strong>${p.on?brl(p.preco):'Esgotado hoje'}</strong>${p.on?'<span class="padd" aria-hidden="true">+</span>':''}</div></div>${thumb(p)}</button>`).join('')}</div>`}).join('')||`<div class="card empty"><h3>Seu cardápio ainda está vazio</h3><p>Cadastre o que você vende e ele aparece aqui para o cliente.</p><button type="button" class="p" data-ir="editar">Cadastrar produtos</button></div>`}
+ ${grupos.map(c=>{const it=list.filter(p=>p.cat===c),big=temFotos()&&it.every(p=>p.tipo==='combo');return `<h3 class="cat-t">${esc(c)}</h3><div class="prods${big?' big':''}${big&&catSel==='Todas'?' rail':''}">${it.map(p=>`<button type="button" class="prod ${vende(p)?'':'off'}" data-prod="${esc(p.id)}" ${vende(p)?'':'aria-disabled="true"'}><div>${vende(p)&&ehTop(p)?'<span class="ptop">★ Mais pedido</span>':''}<h3>${esc(p.nome)}</h3>${descDe(p)?`<p>${esc(descDe(p))}</p>`:''}<div class="pbot"><strong>${vende(p)?brl(p.preco):esgTxt(p)}</strong>${vende(p)?'<span class="padd" aria-hidden="true">+</span>':''}</div></div>${thumb(p)}</button>`).join('')}</div>`}).join('')||`<div class="card empty"><h3>Seu cardápio ainda está vazio</h3><p>Cadastre o que você vende e ele aparece aqui para o cliente.</p><button type="button" class="p" data-ir="editar">Cadastrar produtos</button></div>`}
  ${S!==ADM?'':S.loja.exemplo||!S.cadastro?(S.loja.exemplo?'<p class="note">Os produtos são exemplos do seu ramo. Troque em "Cardápio e ajustes".</p>':''):''}`;
 }
 function abrirProduto(id,alvo,q0){if(enviando)return;
- const p=S.prods.find(x=>x.id===id);if(!p||!p.on)return;
+ const p=S.prods.find(x=>x.id===id);if(!vende(p))return;
  let q=q0||1;const la=adDe(p),ct=la.map(()=>0);
  const calc=()=>{const ad=la.flatMap((a,i)=>Array(ct[i]).fill([a[0],a[1]]));return{ad,v:(p.preco+ad.reduce((s,a)=>s+a[1],0))*q}};
  $('dlgBody').innerHTML=`<div class="mb"><div style="display:flex;gap:12px;align-items:center">${thumb(p)}<div><h2>${esc(p.nome)}</h2>${descDe(p)?`<p class="note">${esc(descDe(p))}</p>`:''}</div></div>
@@ -1599,7 +1638,7 @@ function abrirSacola(){if(enviando)return;
   <fieldset class="pays"><legend>Como você vai pagar?</legend>${[['Pix','Rápido e prático'],['Cartão','Crédito ou débito na entrega'],['Dinheiro','Pode pedir troco']].map(([p,d])=>`<label class="payo${p===f.pag?' on':''}"><input type="radio" name="cPag" value="${p}" ${p===f.pag?'checked':''}><i class="pico">${pgIco(p)}</i><span><b>${p}</b><small>${d}</small></span></label>`).join('')}</fieldset>
   ${f.pag==='Dinheiro'?`<label>Troco para quanto?<input id="cTroco" inputmode="decimal" value="${esc(f.troco||'')}"></label>`:''}
   <label>Cupom<input id="cCupom" value="${esc(f.cupom)}" placeholder="Ex.: BEMVINDO"></label><div class="note" id="cCupMsg" role="status">${esc(cupMsg)}</div>
-  ${!cart.some(i=>S.prods.find(p=>p.id===i.pid)?.cat==='Bebidas')&&S.prods.some(p=>p.cat==='Bebidas'&&p.on)?'<button type="button" class="y" data-bebsug="1">Que tal uma bebida? Ver bebidas</button>':''}
+  ${!cart.some(i=>S.prods.find(p=>p.id===i.pid)?.cat==='Bebidas')&&S.prods.some(p=>p.cat==='Bebidas'&&vende(p))?'<button type="button" class="y" data-bebsug="1">Que tal uma bebida? Ver bebidas</button>':''}
   <div id="cTotais">${totais(o)}</div>
   ${falta>0?`<div class="note">Faltam ${brl(falta)} para o pedido mínimo.</div>`:''}${aberta(S.loja)?'':'<div class="note">A loja está fechada agora.'+(horFrase(S.loja)?' '+horFrase(S.loja)+'.':'')+'</div>'}<div class="note" id="cErr" role="alert"></div>
   <p class="note lgpd" style="margin:0">Usamos seus dados só para preparar, entregar e avisar sobre este pedido. Ao pedir, você concorda com os <a href="#termos" target="_blank">Termos de uso</a>. Veja também a <a href="#privacidade" target="_blank">Política de privacidade</a>.</p></div>
@@ -1711,13 +1750,14 @@ function excluirPedido(id){const k=S.orders.findIndex(x=>x.id===id);if(k<0||!pod
 document.addEventListener('click',e=>{const a=e.target.closest('[data-foco]');if(a){pedFoco=a.dataset.foco;const o=S.orders.find(x=>x.id===pedFoco);if(o){pedDia=isoDe(o.t);filtro='todos';if(o.status==='cancelado')verCanc=true}}});
 document.addEventListener('toggle',e=>{if(e.target.id==='cancs')verCanc=e.target.open},true);
 function cardOrd(o){
- const min=Math.round((Date.now()-o.t)/60000),late=!['concluido','cancelado'].includes(o.status)&&min>45;
+ const min=Math.round((Date.now()-o.t)/60000),late=!['concluido','cancelado'].includes(o.status)&&(o.prev?Date.now()>o.prev:min>45),pv=o.tipo!=='mesa'&&['preparo','saiu'].includes(o.status);
  const nx={novo:[['preparo','Aceitar','p']],preparo:[[o.tipo==='entrega'?'saiu':'pronto',o.tipo==='entrega'?'Saiu para entrega':'Pronto','p']],saiu:[['concluido','Entregue','y']],pronto:[['concluido',o.tipo==='mesa'?'Servido':'Retirado','y']]}[o.status]||[];
  const ativo=['novo','preparo'].includes(o.status),cor=ativo&&min>=15?'r':ativo&&min>=10?'a':'';
  return `<article class="ord ${late?'late':''} ${o.novo?'new':''} ${o.status==='cancelado'?'canc':''} ${pedFoco===o.id?'foco':''}" id="ord-${esc(o.id)}"><div class="hd"><span>#${esc(o.n)} ${esc(o.cli)}</span><span>${brl(total(o))}</span></div>
  <div class="ordm"><span class="tag ${o.tipo==='entrega'?'y':''}">${tipoEmo[o.tipo]?em3(tipoEmo[o.tipo]):''} ${tipoTxt[o.tipo]}${o.mesa?' '+esc(o.mesa):''}</span><span class="tempo ${cor}" title="Chegou às ${hm(o.t)}">${['concluido','cancelado'].includes(o.status)?`${STATUS[o.status]} · ${dayKey(o.t)===dayKey(Date.now())?'hoje':ddmm(o.t)} ${hm(o.t)}`:`⏱ ${min<60?min+' min':Math.floor(min/60)+' h'}${late?' · atrasado':''}`}</span></div>
  <div>${o.itens.map(i=>`<b>${esc(i.q)}× ${esc(i.nome)}</b>${incl(i).length?`<ul class="inc">${incl(i).map(([n,x])=>`<li>${n*i.q} ${esc(x)}</li>`).join('')}</ul>`:''}${xt(i).length?` <span class="note">${xt(i).map(esc).join(' · ')}</span>`:''}`).join('<br>')}</div>${o.itens.filter(i=>i.obs).map(i=>`<div class="obsx">“${esc(i.obs)}”${o.itens.length>1?` <small>(${esc(i.nome)})</small>`:''}</div>`).join('')}${o.obs?`<div class="obsx">“${esc(o.obs)}”</div>`:''}
  ${o.end?`<div class="note">${esc(o.end)} – ${esc(o.bairro)}${o.km?' · '+kmTxt(o.km):''}</div>`:''}${locHtml(o)}${o.conf?`<div class="obsx confv">⚠ ${esc(o.conf)}</div>`:''}<div class="note">${o.pag?pgIco(o.pag)+' ':''}${esc(o.pag)}${o.cupom?' · cupom '+esc(o.cupom):''}</div>
+ ${o.status==='cancelado'&&o.mot?`<div class="note">Motivo: ${esc(o.mot)}</div>`:''}${pv?`<div class="pvl"><span>${o.prev?`Previsão <b>${hBr(o.prev)}</b>`:'Sem hora marcada'}</span><button type="button" class="g" data-prev="${esc(o.id)}" aria-label="${o.prev?'Mudar':'Marcar'} a previsão do pedido ${esc(o.n)}">${o.prev?'Mudar':'Marcar hora'}</button></div>`:''}
  <div class="acts">${nx.map(a=>`<button type="button" class="${a[2]}" data-st="${a[0]}" data-o="${esc(o.id)}">${a[1]}</button>`).join('')}${o.status==='concluido'&&!pode('pedidos_excluir')?'':`<button type="button" class="g" data-aj-o="${esc(o.id)}">Ajustar</button>`}<button type="button" class="g" data-imp="${esc(o.id)}">Imprimir</button><button type="button" class="g" data-copy="${esc(o.id)}">Copiar comanda</button>${waCli(o)?`<a class="btn wa" href="${esc(waCli(o))}" target="_blank" rel="noopener">${em3('💬')} Avisar no WhatsApp</a>`:''}${['novo','preparo'].includes(o.status)?`<button type="button" class="g" data-st="cancelado" data-o="${esc(o.id)}">Cancelar</button>`:''}${o.status==='cancelado'?`<button type="button" class="g" data-st="novo" data-o="${esc(o.id)}">Reabrir pedido</button>${pode('pedidos_excluir')?`<button type="button" class="g del" data-del-o="${esc(o.id)}">Excluir pedido</button>`:''}`:''}</div></article>`;
 }
 function resumoDia(dia=Date.now(),rot='hoje'){const hoje=dayKey(dia),hj=S.orders.filter(o=>dayKey(o.t)===hoje&&o.status!=='cancelado'),fat=hj.reduce((a,o)=>a+total(o),0);
@@ -1751,7 +1791,7 @@ function vPedidos(){
 }
 const NOMES=['Carla','Diego','Fernanda','Gustavo','Helena','Igor','Luana','Mateus','Natália','Otávio'];
 function simular(){
- const on=S.prods.filter(p=>p.on),pick=()=>on[Math.floor(Math.random()*on.length)];
+ const on=S.prods.filter(p=>vende(p)),pick=()=>on[Math.floor(Math.random()*on.length)];
  const itens=[pick(),pick()].map(p=>({pid:p.id,nome:p.nome,q:1+Math.floor(Math.random()*2),ad:[],preco:p.preco}));
  const tipo=Math.random()<.65?'entrega':'retirada',b=S.bairros[Math.floor(Math.random()*S.bairros.length)];
  const nm=NOMES[Math.floor(Math.random()*NOMES.length)],tel='11 95555-0'+(200+Math.floor(Math.random()*99));
@@ -1775,7 +1815,7 @@ function pdvCalcula(){const P=pdv(),e=entKm(S);if(!e)return;const d={end:P.end||
 const pdvTaxa=()=>{const P=pdv();if(entKm(S))return Math.max(0,+P.taxa||0);const b=S.bairros.find(x=>x[0]===(P.bairro||S.bairros[0]?.[0]));return b?+b[1]||0:0};
 function vBalcao(){
  const P=pdv(),q=pdvBusca.toLowerCase();
- const list=S.prods.filter(p=>p.on&&(pdvCat==='Todas'||p.cat===pdvCat)&&(!q||p.nome.toLowerCase().includes(q)));
+ const list=S.prods.filter(p=>vende(p)&&(pdvCat==='Todas'||p.cat===pdvCat)&&(!q||p.nome.toLowerCase().includes(q)));
  const qtd=id=>P.itens.filter(i=>i.pid===id).reduce((s,i)=>s+i.q,0);
  const tot=P.itens.reduce((s,i)=>s+i.preco*i.q,0);
  const mesaAt=P.tipo==='mesa'&&+P.mesa?S.mesas.find(m=>m.n===+P.mesa):null;
@@ -1827,7 +1867,7 @@ function responder(tel,txt){
  const chat=S.chats[tel];const humano=chat.humano;
  if(humano&&!/^(menu|robo)$/.test(t))return null;
  if(/^(1|pedir|pedido novo|cardapio|quero pedir)/.test(t))return `Monte seu pedido no nosso cardápio digital (aba "Cardápio do cliente"). Lá você escolhe, vê o total e paga como preferir.`;
- if(/^(2|status|meu pedido|onde|cade)/.test(t))return ult?`Pedido #${ult.n}: ${STATUS[ult.status]}.${ult.status==='preparo'?' Previsão: '+S.loja.tempo+'.':''}`:'Não achei pedido neste número. Quer fazer um? Responda 1.';
+ if(/^(2|status|meu pedido|onde|cade)/.test(t))return ult?`Pedido #${ult.n}: ${STATUS[ult.status]}.${ult.status==='preparo'?' Previsão: '+prevTxt(ult)+'.':''}`:'Não achei pedido neste número. Quer fazer um? Responda 1.';
  if(/^(3|horario|taxa|entrega)/.test(t))return `Estamos ${aberta(S.loja)?'abertos agora':'fechados agora'}${horFrase(S.loja)?' ('+horFrase(S.loja).toLowerCase()+')':''}. Entrega em ${S.loja.tempo}.\n${entKm(S)?`Taxa: ${brl(entKm(S).v)} por km${+entKm(S).min?', mínimo de '+brl(entKm(S).min):''}`:'Taxas: '+S.bairros.map(b=>b[0]+' '+brl(b[1])).join(' · ')}`;
  if(/^(4|atendente|humano|pessoa)/.test(t)){chat.humano=true;return 'Certo! Uma pessoa da equipe vai responder por aqui. Para voltar ao menu automático, mande "menu".'}
  if(/^[1-5]$/.test(t)&&ult?.status==='concluido')return 'Obrigado pela nota! Ela ajuda muito a gente.';
@@ -1864,7 +1904,7 @@ function vMesas(){
  <div class="two"><div class="mesas">${S.mesas.map(x=>`<button type="button" class="mesa ${x.conta?'ct':x.itens.length?'oc':''}" data-mesa="${esc(x.n)}" aria-pressed="${x.n===mesaSel}"><b>${x.n}</b><span>${x.conta?'Pediu a conta':x.itens.length?brl(subM(x)):'Livre'}</span></button>`).join('')}</div>
  <div class="card">${m?`<h3 style="font-size:24px">Mesa ${m.n}</h3>
   <div class="grid" style="grid-template-columns:minmax(0,1fr) 90px auto;align-items:end;margin:12px 0">
-   <label>Produto<select id="mProd">${S.prods.filter(p=>p.on).map(p=>`<option value="${esc(p.id)}">${esc(p.nome)} – ${brl(p.preco)}</option>`).join('')}</select></label>
+   <label>Produto<select id="mProd">${S.prods.filter(p=>vende(p)).map(p=>`<option value="${esc(p.id)}">${esc(p.nome)} – ${brl(p.preco)}</option>`).join('')}</select></label>
    <label>Qtd.<input id="mQtd" type="number" min="1" value="1" inputmode="numeric"></label><button type="button" class="p" id="mAdd">Lançar</button></div>
   ${m.itens.map((i,k)=>`<div class="li"><span>${i.q}× ${esc(i.nome)}${i.ad?.length?` <span class="note">+${adJunta(i.ad).map(esc).join(', +')}</span>`:''}${i.env?'':' <span class="tag y">não enviado</span>'}</span><span>${brl(i.preco*i.q)} <button type="button" class="g" data-mrm="${k}" style="min-height:36px;padding:4px 10px" aria-label="Tirar ${esc(i.nome)}">×</button></span></div>`).join('')||'<div class="empty"><img class="e3" src="img/emoji/1f37d-fe0f.webp" alt="" onerror="this.remove()">Mesa livre. Lance o primeiro item.</div>'}
   ${m.itens.length?`<div class="li"><span>Serviço 10%</span><span>${brl(subM(m)*.1)}</span></div><div class="tot"><span>Total</span><span>${brl(subM(m)*1.1)}</span></div>
@@ -2222,7 +2262,7 @@ function copiarExcel(){
  navigator.clipboard?.writeText(t).then(()=>toast(`${rows.length-1} pedidos copiados: abra o Excel e cole (Ctrl+V)`)).catch(()=>toast('Não deu para copiar'));
 }
 function simular30(){
- const on=S.prods.filter(p=>p.on);if(!on.length){toast('Cadastre produtos primeiro');return}
+ const on=S.prods.filter(p=>vende(p));if(!on.length){toast('Cadastre produtos primeiro');return}
  const tipos=[...atende().filter(t=>t!=='mesa'),'balcao'],pags=['Pix','Pix','Cartão','Cartão','Dinheiro'],now=Date.now(),hrs=[11,12,12,13,13,14,17,18,19,19,20,20,20,21,21,22];
  const rnd=a=>a[Math.floor(Math.random()*a.length)];let n=0;
  for(let d=29;d>=0;d--){const dia=d0()-d*D1,wd=new Date(dia).getDay(),qt=3+Math.floor(Math.random()*6)+(wd===5||wd===6||wd===0?5:0);
@@ -2242,9 +2282,9 @@ function vEditar(){
    <div class="pubst"><i class="${pend?'pend':''}"></i>${pend?(!(ADM.loja.tel||'').trim()?'Falta o WhatsApp da loja (em Minha loja)':pubAutoOff?'Mudou o cardápio: toque em Atualizar agora':'Atualizando…'):'Atualizado '+ddmm(ADM.pubEm)+' às '+hm(ADM.pubEm)}</div></div>
  <div class="h2row"><h2>Cardápio</h2><div class="tools"><button type="button" class="p" id="novoProd">Novo produto</button><button type="button" class="y" id="novoCombo">Novo combo</button></div></div>
  <div class="card" style="margin-bottom:16px"><div class="h2row" style="margin-top:0"><h3>Seu cardápio</h3><span class="note">${S.prods.length} itens · ${S.prods.filter(p=>p.tipo==='combo').length} combos</span></div>
- ${cats().map((c,ci,arr)=>{const l=S.prods.filter(p=>p.cat===c);const nOn=l.filter(p=>p.on).length;return `<details class="catbox catacc" data-cacc="${esc(c)}" ${catAb.has(c)?'open':''}><summary><b>${esc(c)}</b><span class="note">${l.length?`${l.length} ${l.length>1?'itens':'item'}${l.length>nOn?`, ${l.length-nOn} esgotado${l.length-nOn>1?'s':''}`:''}`:'vazia'}</span></summary><div class="cathd"><input data-catren="${esc(c)}" value="${esc(c)}" aria-label="Nome da categoria"><button type="button" class="g" data-cmv="${ci}" data-dir="-1" aria-label="Subir categoria" ${ci?'':'disabled'}>↑</button><button type="button" class="g" data-cmv="${ci}" data-dir="1" aria-label="Descer categoria" ${ci<arr.length-1?'':'disabled'}>↓</button></div>
-  ${l.map(p=>`<div class="pitem ${p.on?'':'off'}">${thumb(p)}<div><b>${esc(p.nome)}</b> ${p.tipo==='combo'?'<span class="tag y">Combo</span>':''}<div class="note">${brl(p.preco)}${descDe(p)?' · '+esc(descDe(p)):''}</div></div>
-   <div class="pact"><label class="sw"><input type="checkbox" data-on="${esc(p.id)}" ${p.on?'checked':''}> ${p.on?'Disponível':'Esgotado'}</label><button type="button" class="g" data-foto="${esc(p.id)}">Foto</button><button type="button" class="g" data-ed="${esc(p.id)}">Editar</button><button type="button" class="g" data-del="${esc(p.id)}">Excluir</button></div></div>`).join('')||`<div class="note">Categoria vazia. <button type="button" class="g" data-catdel="${esc(c)}" style="min-height:36px;padding:4px 10px">Apagar categoria</button></div>`}
+ ${cats().map((c,ci,arr)=>{const l=S.prods.filter(p=>p.cat===c);const nOn=l.filter(p=>vende(p)).length;return `<details class="catbox catacc" data-cacc="${esc(c)}" ${catAb.has(c)?'open':''}><summary><b>${esc(c)}</b><span class="note">${l.length?`${l.length} ${l.length>1?'itens':'item'}${l.length>nOn?`, ${l.length-nOn} esgotado${l.length-nOn>1?'s':''}`:''}`:'vazia'}</span></summary><div class="cathd"><input data-catren="${esc(c)}" value="${esc(c)}" aria-label="Nome da categoria"><button type="button" class="g" data-cmv="${ci}" data-dir="-1" aria-label="Subir categoria" ${ci?'':'disabled'}>↑</button><button type="button" class="g" data-cmv="${ci}" data-dir="1" aria-label="Descer categoria" ${ci<arr.length-1?'':'disabled'}>↓</button></div>
+  ${l.map(p=>`<div class="pitem ${vende(p)?'':'off'}">${thumb(p)}<div><b>${esc(p.nome)}</b> ${p.tipo==='combo'?'<span class="tag y">Combo</span>':''}<div class="note">${brl(p.preco)}${descDe(p)?' · '+esc(descDe(p)):''}</div></div>
+   <div class="pact"><label class="sw"><input type="checkbox" data-on="${esc(p.id)}" ${vende(p)?'checked':''}> ${vende(p)?'Disponível':'Esgotado'}</label><button type="button" class="g" data-foto="${esc(p.id)}">Foto</button><button type="button" class="g" data-ed="${esc(p.id)}">Editar</button><button type="button" class="g" data-del="${esc(p.id)}">Excluir</button></div>${vende(p)?'':voltaHtml(p)}</div>`).join('')||`<div class="note">Categoria vazia. <button type="button" class="g" data-catdel="${esc(c)}" style="min-height:36px;padding:4px 10px">Apagar categoria</button></div>`}
   ${formCat(c,ci)}</details>`}).join('')||'<div class="empty"><img class="e3" src="img/emoji/1f354.webp" alt="" onerror="this.remove()">Nenhum produto ainda. Comece criando uma categoria ou um produto.</div>'}
  <div class="tools"><input id="novaCat" placeholder="Nova categoria (ex.: Porções)" style="flex:1 1 200px"><button type="button" class="g" id="addCat">Criar categoria</button></div>
  ${SUGC.filter(c=>!cats().includes(c)).length?`<div class="tools" style="margin-top:8px"><span class="note">Sugestões:</span>${SUGC.filter(c=>!cats().includes(c)).map(c=>`<button type="button" class="g" data-sugcat="${esc(c)}" style="min-height:36px;padding:4px 10px;font-size:14px">+ ${esc(c)}</button>`).join('')}</div>`:''}</div>
@@ -2252,6 +2292,8 @@ function vEditar(){
  ${cardAdics()}
  `;
 }
+/* escolha de quando o esgotado volta, embaixo do produto */
+function voltaHtml(p){const k=voltaTipo(p),n=esc(p.nome);return `<div class="volta"><label>Volta a vender<select data-volta="${esc(p.id)}" aria-label="Quando ${n} volta a vender">${[['hoje','Amanhã cedo'],['hora','Na hora que eu marcar'],['nao','Só quando eu ligar']].map(([v,t])=>`<option value="${v}" ${v===k?'selected':''}>${t}</option>`).join('')}</select></label>${k==='hora'?`<label>Hora<input type="time" data-voltah="${esc(p.id)}" value="${horTxt(horW(+p.volta)%1440)}" aria-label="Hora em que ${n} volta a vender"></label>`:''}<span class="note" role="status">${k==='nao'?'O cliente vê "Esgotado" até você ligar.':'Volta sozinho '+horQuando(+p.volta)+'.'}</span></div>`}
 let adAberto=true;const catAb=new Set();
 function cardAdics(){const l=S.adics||[],on=l.filter(a=>a.on).length,cs=cats().filter(c=>c!=='Bebidas');
  return `<details class="card adcard" id="adCard" ${adAberto?'open':''}><summary><h3>Adicionais</h3><span class="note">${l.length?`${on} à venda${l.length>on?` · ${l.length-on} desligado${l.length-on>1?'s':''}`:''}`:'Nenhum cadastrado'}</span></summary>
@@ -2422,7 +2464,7 @@ const GUIA=[
   p:['Toque nos produtos: cada toque soma 1. Use a busca para achar rápido.','Escolha Retirada no balcão (escreva o nome) ou Delivery (nome, endereço e bairro: a taxa entra pelo bairro, ou toque em Calcular entrega se você cobra por km).','Ajuste quantidades com − e + e escreva uma observação, se precisar.','Toque em Enviar para a cozinha. O pedido aparece em Pedidos, já em preparo.','Na mesa, os itens também entram na conta da mesa. Feche em Mesas quando o cliente pedir a conta.'],
   dica:'Chame o cliente pelo nome quando o pedido ficar pronto: o nome aparece grande no painel.'},
  {v:'pedidos',t:'Cuidar dos pedidos',d:'Cada pedido anda da esquerda para a direita, coluna por coluna.',
-  p:['Pedido do link toca um som até alguém ver. Deixe o painel aberto e a tela ligada para ouvir. A chave Som de pedido novo vale só para aquele aparelho.','Em Novos, confira os itens e toque em Aceitar.','Em Em preparo, quando ficar pronto, toque em Saiu para entrega (ou Pronto, na retirada).','Quando o cliente receber, toque em Entregue ou Retirado.','Errou? Use Desfazer na mensagem que aparece embaixo.','Imprimir abre a impressão do aparelho com a comanda na largura da bobina. Escolha antes o papel, 80 ou 58 mm, no alto da tela.','Copiar comanda copia o pedido inteiro para mandar ao motoboy.'],
+  p:['Pedido do link toca um som até alguém ver. Deixe o painel aberto e a tela ligada para ouvir. A chave Som de pedido novo vale só para aquele aparelho.','Em Novos, confira os itens, toque em Aceitar e escolha em quanto tempo fica pronto ou chega. O cliente vê a hora na tela do pedido, e você muda quando quiser.','Precisou cancelar? Escolha o motivo: ele aparece para o cliente.','Em Em preparo, quando ficar pronto, toque em Saiu para entrega (ou Pronto, na retirada).','Quando o cliente receber, toque em Entregue ou Retirado.','Errou? Use Desfazer na mensagem que aparece embaixo.','Imprimir abre a impressão do aparelho com a comanda na largura da bobina. Escolha antes o papel, 80 ou 58 mm, no alto da tela.','Copiar comanda copia o pedido inteiro para mandar ao motoboy.'],
   dica:'Cada etapa manda uma mensagem automática para o cliente no WhatsApp. Ligue "Aceitar sozinho" nos horários de pico.'},
  {v:'whatsapp',t:'Atender pelo WhatsApp',d:'O robô responde as perguntas mais comuns por você.',
   p:['Escolha uma conversa na lista (ou toque em Nova conversa de teste).','Escreva como cliente: "oi", "2" (onde está meu pedido), "3" (horário e taxas) ou "4" (falar com uma pessoa).','Quando o cliente pede uma pessoa, o robô para de responder. Troque "Cliente" por "Equipe" para responder você.','Para o robô voltar, o cliente manda "menu".'],
@@ -2434,7 +2476,7 @@ const GUIA=[
   p:['Escolha Hoje, Ontem, 7 dias, 30 dias ou Tudo. Cada número mostra se subiu ▲ ou caiu ▼ em relação ao período anterior.','Os indicadores: faturamento, pedidos, ticket médio (quanto cada pedido gasta em média), itens vendidos, tempo de preparo, vendas em combos, cancelamentos e clientes que voltaram.','Gráficos: faturamento por dia, produtos mais vendidos, receita por categoria, tipo de pedido, pagamento, horários de pico e melhores clientes. Toque numa barra para ver o valor.','Baixar relatório em Excel gera uma planilha com várias abas (resumo, pedidos, itens, produtos, por dia...). Ou copie os pedidos e cole no Excel.'],
   dica:'Para o tempo de preparo funcionar, marque Pronto no painel quando o pedido sair da cozinha. Quer ver o painel cheio? Use Simular 30 dias de vendas.'},
  {v:'editar',t:'Ajustar cardápio e loja',d:'Tudo o que o cliente vê sai daqui.',
-  p:['Novo produto: foto, nome, descrição, categoria e preço.','Em Adicionais, no alto da tela, ficam os ingredientes extras (bacon, ovo, cheddar): troque o preço, desligue o que acabou e escolha em quais categorias cada um aparece.','Novo combo: dê um preço e diga o que o cliente escolhe (ex.: Lanche: X-Burger, X-Salada · Bebida: Coca, Guaraná). O app mostra quanto ele economiza.','Cada categoria (Lanches, Porções, Bebidas, Combos...) tem o seu cadastro rápido: nome, descrição ou tamanho, preço e Adicionar. Em Bebidas há sugestões prontas, como Refrigerante lata 350 ml.','Crie novas categorias pelas sugestões (Sobremesas, Pastéis, Açaí...) ou escrevendo o nome.','Use Duplicar para criar um item parecido rapidinho. Renomeie e reordene as categorias com ↑ ↓.','Acabou um item? Desmarque Vendendo: ele aparece como "Esgotado hoje".','Em Minha loja, Horário de funcionamento, marque os dias e as horas para a loja abrir e fechar sozinha.','Troque nome da loja, tempo de entrega, pedido mínimo e a mensagem do robô.','Cadastre os bairros com a taxa de cada um.','Crie cupons: % de desconto, valor em reais ou frete grátis, com valor mínimo. Em Vale para, escolha o pedido todo ou um item só.'],
+  p:['Novo produto: foto, nome, descrição, categoria e preço.','Em Adicionais, no alto da tela, ficam os ingredientes extras (bacon, ovo, cheddar): troque o preço, desligue o que acabou e escolha em quais categorias cada um aparece.','Novo combo: dê um preço e diga o que o cliente escolhe (ex.: Lanche: X-Burger, X-Salada · Bebida: Coca, Guaraná). O app mostra quanto ele economiza.','Cada categoria (Lanches, Porções, Bebidas, Combos...) tem o seu cadastro rápido: nome, descrição ou tamanho, preço e Adicionar. Em Bebidas há sugestões prontas, como Refrigerante lata 350 ml.','Crie novas categorias pelas sugestões (Sobremesas, Pastéis, Açaí...) ou escrevendo o nome.','Use Duplicar para criar um item parecido rapidinho. Renomeie e reordene as categorias com ↑ ↓.','Acabou um item? Desligue a chave Disponível: ele aparece como "Esgotado hoje" e volta sozinho amanhã cedo. Embaixo dele você marca outra hora, ou deixa até você ligar.','Em Minha loja, Horário de funcionamento, marque os dias e as horas para a loja abrir e fechar sozinha.','Troque nome da loja, tempo de entrega, pedido mínimo e a mensagem do robô.','Cadastre os bairros com a taxa de cada um.','Crie cupons: % de desconto, valor em reais ou frete grátis, com valor mínimo. Em Vale para, escolha o pedido todo ou um item só.'],
   dica:'Mudou de ramo ou quer começar de novo? Toque em Refazer cadastro da loja. O botão Aberto/Fechado no topo liga e desliga os pedidos na hora.'}
 ];
 const TOUR=[
@@ -2681,8 +2723,9 @@ $('main').addEventListener('click',e=>{
  else if(b.id==='sbEntrar')sbLogin();
  else if(b.id==='sbSair')sbSair();
  else if(b.id==='cpCli')navigator.clipboard?.writeText(ART+'#cliente').then(()=>toast('Link do cliente copiado')).catch(()=>{const r=document.createRange();r.selectNodeContents($('urlCli')||document.body);getSelection().removeAllRanges();getSelection().addRange(r);toast('Link selecionado: copie com o dedo')});
- else if(d.st){const o=S.orders.find(x=>x.id===d.o);if(o)mudar(o,d.st)}
+ else if(d.st){const o=S.orders.find(x=>x.id===d.o);if(o){if(o.tipo!=='mesa'&&o.status==='novo'&&d.st==='preparo')abrePrev(o);else if(o.tipo!=='mesa'&&d.st==='cancelado')abreCanc(o);else mudar(o,d.st)}}
  else if(d.imp){const o=S.orders.find(x=>x.id===d.imp);if(o)imprime(o)}
+ else if(d.prev){const o=S.orders.find(x=>x.id===d.prev);if(o)abrePrev(o)}
  else if(d.copy){const o=S.orders.find(x=>x.id===d.copy);navigator.clipboard?.writeText(comanda(o)).then(()=>toast('Comanda copiada')).catch(()=>toast('Não deu para copiar'))}
  else if(b.id==='simular')simular();
  else if(d.tel){chatTel=d.tel;render()}
@@ -2765,7 +2808,13 @@ $('main').addEventListener('change',e=>{
  else if(d.adn!==undefined){const a=S.adics[+d.adn],n=t.value.trim();if(!n||S.adics.some(x=>x!==a&&norm(x.nome)===norm(n))){toast(n?n+' já está na lista':'O ingrediente precisa de um nome');t.value=a.nome;return}a.nome=n;save()}
  else if(d.adv!==undefined){const a=S.adics[+d.adv],v=adValor(t.value);if(v===null)toast('Escreva o preço, como 3 ou 3,50');else{a.v=v;save()}t.value=(+a.v||0).toFixed(2).replace('.',',')}
  else if(d.adon!==undefined){S.adics[+d.adon].on=t.checked;save();render();document.querySelector(`[data-adon="${d.adon}"]`)?.focus()}
- else if(d.on){const p=S.prods.find(x=>x.id===d.on);p.on=t.checked;save();render()}
+ else if(d.on){const p=S.prods.find(x=>x.id===d.on),era={on:p.on,volta:p.volta},liga=t.checked;p.on=liga;if(liga)delete p.volta;else p.volta=proxHora(VOLTA0);save();render();document.querySelector(`[data-on="${CSS.escape(p.id)}"]`)?.focus();
+  toast(liga?p.nome+' voltou a vender':`${p.nome} esgotado. Volta sozinho ${horQuando(p.volta)}.`,()=>{p.on=era.on;if(era.volta===undefined)delete p.volta;else p.volta=era.volta})}
+ else if(d.volta!==undefined||d.voltah!==undefined){const id=d.volta??d.voltah,p=S.prods.find(x=>x.id===id);if(!p)return;$('toast').hidden=true;const h=/^(\d\d):(\d\d)/.exec(t.value);
+  if(d.voltah!==undefined){if(!h)return render();p.volta=proxHora(+h[1]*60+ +h[2])}
+  else if(t.value==='nao')delete p.volta;else p.volta=proxHora(t.value==='hoje'?VOLTA0:(Math.floor(horW(Date.now())%1440/60)+2)%24*60);
+  if(t.value==='hora'&&voltaTipo(p)==='hoje')p.volta+=36e5; /* 5h em ponto é o "Amanhã cedo" */
+  save();render();document.querySelector(`[${d.volta!==undefined?'data-volta':'data-voltah'}="${CSS.escape(id)}"]`)?.focus()}
  else if(d.catren!==undefined){const a=d.catren,n=t.value.trim();if(!n||n===a){t.value=a;return}S.prods.forEach(p=>{if(p.cat===a)p.cat=n});(S.adics||[]).forEach(x=>x.cats=[...new Set((x.cats||[]).map(c=>c===a?n:c))]);S.catOrd=cats().map(c=>c===a?n:c);S.catOrd=[...new Set(S.catOrd)];if(catSel===a)catSel='Todas';save();render();toast('Categoria renomeada')}
  else if(d.lat){const l=atende();S.loja.atende=t.checked?[...new Set([...l,d.lat])]:l.filter(x=>x!==d.lat);save();render()}
  else if(t.id==='mPes'){const m=S.mesas.find(x=>x.n===mesaSel);m.pessoas=Math.max(1,+t.value||1);save();render()}
