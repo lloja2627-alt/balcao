@@ -637,6 +637,8 @@ body:not(.cli) .chips button.on{background:var(--ink);color:#fffdf9;border-color
 .eqL{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px}
 .eq{display:grid;gap:12px;align-content:start}.eq h3{font-size:20px;overflow-wrap:anywhere}.eqH{display:flex;justify-content:space-between;align-items:start;gap:10px}.eqH .note{overflow-wrap:anywhere}
 .horL{padding:4px 0;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;min-height:48px;border-bottom:1px solid var(--line)}.horL .opt{margin:0!important;padding:0!important;border:0!important;min-width:92px;min-height:44px}.horT{display:flex;align-items:center;gap:8px}.horT input{width:auto;min-width:88px;min-height:44px;padding:6px 8px!important}
+.his{display:grid;gap:4px;margin:14px 0;padding:12px 14px}.hisL{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0}.hisL>div{min-width:0;display:grid;gap:2px}.hisL b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:600}.hisL button{flex:none;min-height:44px}
+.his summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;font-size:14px}.his .lnk{background:none;border:0;box-shadow:none;color:var(--mut);text-decoration:underline;font-size:13px;font-weight:500;min-height:44px;padding:0;justify-self:start;text-align:left}
 /* comanda em papel: só aparece na impressão, e na impressão só ela aparece */
 #cup{display:none}
 @media print{html.imp,html.imp body{background:#fff!important;height:auto!important;margin:0!important;padding:0!important}html.imp body>*{display:none!important}html.imp body>#cup{display:block!important}}
@@ -1005,6 +1007,25 @@ function cartConfere(){const sai=[],muda=[];
   const v=Math.round((p.preco+ad.reduce((t,a)=>t+a[1],0))*100)/100;if(Math.abs(v-i.preco)>.004)muda.push(`${p.nome} agora custa ${brl(v)}`);
   i.nome=p.nome;i.inc=p.inclui||[];i.ad=ad.map(a=>[a[0],a[1]]);i.preco=v;return true});
  const u=[...new Set(sai)];return cartAviso=[u.length?`${u.join(', ')} ${u.length>1?'mudaram ou acabaram e saíram':'mudou ou acabou e saiu'} da sacola.`:'',muda.length?[...new Set(muda)].join('. ')+'.':''].filter(Boolean).join(' ')}
+/* ---------- Pedir de novo ----------
+   Os itens dos últimos pedidos ficam só no aparelho do cliente: sem nome, telefone nem endereço, e nada vai para o banco.
+   Por isso ninguém vê o pedido de outra pessoa digitando o telefone dela. */
+const HISMAX=5,HISDIAS=180;
+function hisLe(){try{const v=JSON.parse(localStorage.getItem('balcao-his')||'[]'),ob=x=>x&&typeof x==='object'&&!Array.isArray(x);
+ return(Array.isArray(v)?v:[]).filter(p=>ob(p)&&Number.isFinite(p.t)&&Date.now()-p.t<HISDIAS*864e5&&Array.isArray(p.itens)).slice(0,HISMAX).map(p=>({t:p.t,itens:p.itens.filter(i=>ob(i)&&typeof i.pid==='string').slice(0,60).map(i=>({pid:txtL(i.pid,60),nome:txtL(i.nome,80),q:Math.max(1,Math.min(99,Math.round(+i.q)||1)),ad:(Array.isArray(i.ad)?i.ad:[]).filter(a=>typeof a==='string').slice(0,20),esco:(Array.isArray(i.esco)?i.esco:[]).filter(x=>typeof x==='string').slice(0,20),obs:txtL(i.obs,200)}))})).filter(p=>p.itens.length)}catch(e){return[]}}
+const hisSig=p=>JSON.stringify(p.itens.map(i=>[i.pid,i.q,i.ad,i.esco,i.obs]));
+function hisGuarda(itens){const n={t:Date.now(),itens:itens.map(i=>({pid:i.pid,nome:i.nome,q:i.q,ad:(i.ad||[]).map(a=>a[0]),esco:i.esco||[],obs:i.obs||''}))};
+ try{localStorage.setItem('balcao-his',JSON.stringify([n,...hisLe().filter(p=>hisSig(p)!==hisSig(n))].slice(0,HISMAX)))}catch(e){}}
+function hisRepete(k){const p=hisLe()[k];if(!p||enviando)return;const n0=cart.length;
+ /* entra com o preço de agora; o que acabou ou mudou no cardápio fica de fora, com aviso */
+ const novos=p.itens.map(i=>{const x=S.prods.find(x=>x.id===i.pid),la=x?adDe(x):[],ad=i.ad.map(a=>[a,la.find(y=>y[0]===a)?.[1]||0]);return{pid:i.pid,nome:x?.nome||i.nome,inc:x?.inclui||[],q:i.q,ad,esco:i.esco,obs:i.obs,preco:Math.round(((x?.preco||0)+ad.reduce((t,a)=>t+a[1],0))*100)/100}});
+ cart=[...cart,...novos];const m=cartConfere();renderCart();
+ if(!novos.some(i=>cart.includes(i))){toast('Os itens desse pedido não estão no cardápio agora.');return}
+ abrirSacola();const av=[n0?'Juntamos com o que já estava na sacola.':'',m].filter(Boolean).join(' ');if(av)sacRe?.(av)}
+const hisTxt=p=>p.itens.map(i=>`${i.q}x ${i.nome}`).join(', ');
+function hisHtml(){if(S===ADM||catSel!=='Todas')return'';const L=hisLe();if(!L.length)return'';
+ const li=(p,k)=>`<div class="hisL"><div><b>${esc(hisTxt(p))}</b><span class="note">Pedido de ${ddmm(p.t)}</span></div><button type="button" class="${k?'g':'p'}" data-repete="${k}" aria-label="Pedir de novo: ${esc(hisTxt(p))}">Pedir de novo</button></div>`;
+ return `<section class="card his" aria-label="Seus últimos pedidos">${li(L[0],0)}${L.length>1?`<details><summary>Ver outros pedidos (${L.length-1})</summary>${L.slice(1).map((p,k)=>li(p,k+1)).join('')}<button type="button" class="lnk" data-hisx="1">Apagar esta lista do aparelho</button></details>`:'<button type="button" class="lnk" data-hisx="1">Apagar do aparelho</button>'}</section>`}
 const txtL=(x,n)=>typeof x==='string'||typeof x==='number'?String(x).slice(0,n):'';
 const mapaUrl=l=>{l=String(l||'').trim();if(!l)return '';const m=l.match(/^(-?\d{1,2}(?:\.\d+)?)\s*,\s*(-?\d{1,3}(?:\.\d+)?)$/);if(m)return 'https://www.google.com/maps?q='+m[1]+','+m[2];if(/^https:\/\/((www\.|maps\.)?google\.com(\.br)?\/maps|maps\.google\.com(\.br)?\/|maps\.app\.goo\.gl\/)/i.test(l))return l;return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(l)};
 const locHtml=o=>`${o.ref?`<div class="note">Referência: ${esc(o.ref)}</div>`:''}${o.loc?`<a class="maplk" href="${esc(mapaUrl(o.loc))}" target="_blank" rel="noopener">📍 Abrir localização no mapa</a>`:''}`;
@@ -1581,6 +1602,7 @@ function vCardapio(){
   <circle cx="95" cy="98" r="11" fill="#a8231a"/><circle cx="148" cy="132" r="11" fill="#a8231a"/><circle cx="110" cy="150" r="10" fill="#a8231a"/><circle cx="140" cy="92" r="9" fill="#fff3c4"/><circle cx="88" cy="134" r="9" fill="#fff3c4"/><path d="M103 116 q6 -8 12 0 q-6 6 -12 0Z" fill="#4c9a37"/><path d="M128 112 q6 -8 12 0 q-6 6 -12 0Z" fill="#4c9a37"/>
   <path d="M120 120 L200 120 A80 80 0 0 0 176 63Z" fill="#000" opacity=".08"/>
   <path d="M232 70 h44 l-6 80 h-32Z" fill="#d93a22"/><path d="M234 92 h40 l-2 22 h-36Z" fill="#fff"/><rect x="252" y="46" width="5" height="28" rx="2" fill="#1d1410"/><path d="M262 70 l-5 80 h8 l7-80Z" fill="#000" opacity=".12"/></svg>`}</section>
+ ${hisHtml()}
  <div class="chips" role="group" aria-label="Categorias do cardápio">${['Todas',...cs].map(c=>`<button type="button" data-cat="${esc(c)}" class="${c===catSel?'on':''}" aria-pressed="${c===catSel}">${esc(c)}</button>`).join('')}</div>
  ${grupos.map(c=>{const it=list.filter(p=>p.cat===c),big=temFotos()&&it.every(p=>p.tipo==='combo');return `<h3 class="cat-t">${esc(c)}</h3><div class="prods${big?' big':''}${big&&catSel==='Todas'?' rail':''}">${it.map(p=>`<button type="button" class="prod ${vende(p)?'':'off'}" data-prod="${esc(p.id)}" ${vende(p)?'':'aria-disabled="true"'}><div>${vende(p)&&ehTop(p)?'<span class="ptop">★ Mais pedido</span>':''}<h3>${esc(p.nome)}</h3>${descDe(p)?`<p>${esc(descDe(p))}</p>`:''}<div class="pbot"><strong>${vende(p)?brl(p.preco):esgTxt(p)}</strong>${vende(p)?'<span class="padd" aria-hidden="true">+</span>':''}</div></div>${thumb(p)}</button>`).join('')}</div>`}).join('')||`<div class="card empty"><h3>Seu cardápio ainda está vazio</h3><p>Cadastre o que você vende e ele aparece aqui para o cliente.</p><button type="button" class="p" data-ir="editar">Cadastrar produtos</button></div>`}
  ${S!==ADM?'':S.loja.exemplo||!S.cadastro?(S.loja.exemplo?'<p class="note">Os produtos são exemplos do seu ramo. Troque em "Cardápio e ajustes".</p>':''):''}`;
@@ -1702,7 +1724,7 @@ function abrirSacola(){if(enviando)return;
     if(R.fechou){if(await sbCliente()){if(horOk(S.loja))S.loja.man={v:false,ate:Date.now()+6e4};else S.loja.aberto=false}erroEnv(FECHOU);return} /* a regra do banco só recusa assim com a loja fechada */
     return erroEnv(R.recusa?'A loja não aceitou o pedido. Confira os dados e tente de novo, ou chame a loja no WhatsApp.':'Não deu para confirmar o envio. Confira a internet e toque de novo: o pedido não vai repetido.')}
    /* sai da sacola só o que foi neste pedido */
-   const txt=msgPedido(f,{...o,itens}),url='https://wa.me/'+waNum(S.loja.tel)+'?text='+encodeURIComponent(txt);cart=cart.filter(i=>!foi.includes(i));envio=null;envioGuarda();f.cupom='';f.troco='';f.qd='';f.ag=0;f.agD=null;enviando=false;renderCart();try{sessionStorage.setItem('balcao-ult',id)}catch(e){}
+   const txt=msgPedido(f,{...o,itens}),url='https://wa.me/'+waNum(S.loja.tel)+'?text='+encodeURIComponent(txt);if(S!==ADM&&!R.dif)hisGuarda(itens);cart=cart.filter(i=>!foi.includes(i));envio=null;envioGuarda();f.cupom='';f.troco='';f.qd='';f.ag=0;f.agD=null;enviando=false;renderCart();try{sessionStorage.setItem('balcao-ult',id)}catch(e){}
    const wa=S.loja.tel&&!R.dif?url:'';try{sessionStorage.setItem('balcao-ped',JSON.stringify({id,tot:totP,url:wa,t:Date.now(),tipo:f.tipo,dif:R.dif?1:0,...(ped.ag?{ag:ped.ag}:{})}))}catch(e){}
    telaPedido(id,totP,wa,f.tipo,R.dif,ped.ag);festa();
    if(wa){let w=null;try{w=window.open(wa,'_blank')}catch(e){}if(w){try{w.opener=null}catch(e){}}else setTimeout(()=>{location.href=wa},700)}
@@ -2631,7 +2653,7 @@ $('main').addEventListener('change',async e=>{const id=e.target.dataset?.eqon;if
 /* ---------- render e eventos ---------- */
 /* ---------- dados legais, privacidade, termos e trocas ----------
    Mudou o que o site guarda, para onde envia ou por quanto tempo? Mude também o texto daqui e a data. */
-const LEG_DATA='22 de dezembro de 2026';
+const LEG_DATA='23 de dezembro de 2026';
 /* CNPJ (também o novo, com letras) ou CPF: devolve formatado, ou '' se os dígitos não conferem */
 const docFmt=t=>{const d=String(t||'').toUpperCase().replace(/[^0-9A-Z]/g,''),val=c=>c.charCodeAt(0)-48,dv=s=>{const r=s%11;return r<2?0:11-r};
  if(/^(.)\1+$/.test(d))return '';
@@ -2661,7 +2683,7 @@ const LEGTXT={
  <li>Google Maps, se você ou a loja abrir a localização no mapa.</li>
  <li>GitHub, que hospeda esta página e registra dados técnicos do acesso, como o endereço IP.</li></ul>
  <h3>Por quanto tempo guardamos</h3><p>Os pedidos ficam guardados para o controle da loja e as obrigações da lei. Hoje eles não são apagados sozinhos depois de um prazo. Você pode pedir para apagar seus dados quando quiser. Só fica o que a lei obrigar a guardar.</p>
- <h3>Cookies</h3><p>Este cardápio não usa cookies, anúncios nem ferramentas que seguem você pela internet. O navegador guarda a sacola e o último pedido só enquanto a aba está aberta, para o cardápio funcionar. Por isso não há aviso de cookies.</p>
+ <h3>Cookies</h3><p>Este cardápio não usa cookies, anúncios nem ferramentas que seguem você pela internet. O navegador guarda a sacola e o último pedido só enquanto a aba está aberta, para o cardápio funcionar. Para o botão Pedir de novo, ele também guarda neste aparelho os itens e as observações dos seus últimos 5 pedidos, por até 6 meses. Essa lista não tem nome, telefone nem endereço, não é enviada para ninguém e você apaga quando quiser, no próprio cardápio. Por isso não há aviso de cookies.</p>
  <h3>Seus direitos</h3><p>Você pode pedir para saber quais dados temos, corrigir, receber uma cópia, apagar ou reclamar do uso. É de graça, por ${legContato(l)}. Se não resolver, procure a <a href="https://www.gov.br/anpd/pt-br" target="_blank" rel="noopener">ANPD</a>.</p>`,
  termos:l=>`<p>Este cardápio é de ${legQuem(l)}. Ao fazer um pedido aqui, você concorda com estes termos.</p>
  <h3>Pedido</h3><ul><li>Antes de enviar, a sacola mostra os itens, a taxa de entrega, o desconto e o total. Confira e corrija o que precisar.</li>
@@ -2748,6 +2770,8 @@ let fotoAlvo=null;$('fotoRapida').onchange=e=>{const f=e.target.files[0],p=S.pro
 $('main').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.cat){catSel=d.cat;render();[...document.querySelectorAll('.chips button')].find(x=>x.dataset.cat===catSel)?.focus({preventScroll:true})}
+ else if(d.repete!==undefined)hisRepete(+d.repete);
+ else if(d.hisx){let v=null;try{v=localStorage.getItem('balcao-his');localStorage.removeItem('balcao-his')}catch(e){}render();toast('Lista apagada deste aparelho',()=>{try{if(v)localStorage.setItem('balcao-his',v)}catch(e){}render()})}
  else if(d.prod)abrirProduto(d.prod);
  else if(d.padd){const p=S.prods.find(x=>x.id===d.padd);if(p.grupos?.length||adDe(p).length)abrirProduto(p.id,pdvAdd);else pdvAdd({pid:p.id,nome:p.nome,inc:p.inclui||[],q:1,ad:[],esco:[],preco:p.preco})}
  else if(d.pcat){pdvCat=d.pcat;render()}
