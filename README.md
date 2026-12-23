@@ -28,6 +28,9 @@ O dono cria os logins em **Atendentes**, no painel, e escolhe o que cada pessoa 
 
 - Quem barra o acesso é o banco (tabela `atendentes` e as regras em `supabase/migrations/20261222210000_atendentes.sql`). O painel só esconde o que a pessoa não pode usar.
 - Criar login, trocar senha e excluir passam pela função `supabase/functions/atendentes`, que só aceita o dono.
+- Só Balcão ou Mesas: vê os pedidos que a própria pessoa lançou e os das mesas. Os outros clientes e os cupons ficam com quem tem Pedidos.
+- O banco aceita no máximo 15 pedidos do link por minuto (`privado.limite_de_pedidos`).
+- O que vem do banco passa por `formLinha` antes de entrar no painel. Campo novo com número ou texto deve entrar lá também.
 - Configuração nova no painel (`ADM.x`, linha `c:x`) nasce fechada para atendente. Para liberar, inclua em `privado.atendente_le`.
 - Para publicar em outro projeto: primeiro a migração, depois a função, por último o site.
 
