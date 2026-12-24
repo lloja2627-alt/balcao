@@ -2155,13 +2155,13 @@ async function gLeNota(arq){await carregaZip();const zip=await JSZip.loadAsync(a
  const abas=[...wd.getElementsByTagNameNS(NSX,'sheet')].map(x=>[x.getAttribute('name'),alvo[x.getAttribute('r:id')]]).filter(x=>zip.file(x[1]||'')).sort((a,b)=>(norm(b[0])==='compras')-(norm(a[0])==='compras'));
  const NOMES={d:['data'],item:['produto','item','descricao'],loja:['loja','fornecedor'],q:['quantidade','qtd'],um:['unidade','medida'],v:['valor pago','valor total','valor'],cat:['categoria']};
  for(const [,cam] of abas){const f=folha(await xml(cam),SS),fim=Math.min(f.ultima(0,26),5000);
-  for(let n=1;n<=Math.min(fim,15);n++){const cab=Array.from({length:26},(_,c)=>norm(f.val(c,n))),C={};for(const k in NOMES)C[k]=cab.findIndex(x=>NOMES[k].includes(x));
+  for(let n=1;n<=Math.min(fim,15);n++){const cab=Array.from({length:26},(_,c)=>norm(String(f.val(c,n)).replace(/\(.*?\)/g,''))),C={};for(const k in NOMES)C[k]=cab.findIndex(x=>NOMES[k].includes(x));
    if(C.item<0||C.v<0)continue;const L=[];let fora=0;const vez={};
    for(let i=n+1;i<=fim;i++){const c=k=>C[k]<0?'':f.val(C[k],i),item=String(c('item')).replace(/\s+/g,' ').trim(),v=Math.round(gLeNum(c('v'))*100)/100;if(!item&&!v)continue;if(!item||!(v>0)){fora++;continue}
     const d=gLeData(c('d'))||hojeISO(),loja=txtL(String(c('loja')).trim(),60),u=norm(c('um')),q0=gLeNum(c('q')),k=marca([d,norm(item),norm(loja),q0,u,v]);vez[k]=(vez[k]||0)+1;
     const um=['g','kg'].includes(u)?'kg':['ml','l'].includes(u)?'L':'un',q=u==='g'||u==='ml'?q0/1000:q0;
     L.push({imp:k+'#'+vez[k],d,item:item.slice(0,80),loja,v,q:q>0?Math.round(q*1e6)/1e6:0,um,cat:gLeCat(c('cat'))})}
-   return{L,fora}}}
+   return{L,fora,nota:C.loja>=0}}}
  return{L:[],fora:0}}
 /* categoria: a última usada para o mesmo item; se não houver, pelo nome */
 const gCatDe=item=>[...gastos()].sort((a,b)=>b.t-a.t).find(g=>g.cat&&norm(g.item)===norm(item))?.cat||(/\b(sac[oa]s?|sacolas?|papel|papeis|embalage(m|ns)|copos?|guardanapos?|canudos?|marmit\w*|potes?|bobinas?|aluminio|descartave(l|is))\b/.test(norm(item))?'Embalagens':'Ingrediente');
@@ -2403,7 +2403,11 @@ async function planilhaSemanal(arquivo){
  for(const sh of wd.getElementsByTagNameNS(NSX,'sheet')){const id=sh.getAttribute('r:id')||sh.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id');for(const r of rd.getElementsByTagName('Relationship'))if(r.getAttribute('Id')===id){const t=r.getAttribute('Target');alvo[sh.getAttribute('name')]=t.startsWith('/')?t.slice(1):'xl/'+t}}
  const LAY=alvo.Resumo&&alvo.Pedidos&&alvo.Gastos&&alvo['Sócios']&&!alvo.Painel?{ped:'Pedidos',gas:'Gastos',ini:'Sócios',L0:5,FP:3004,FG:2004,gc:0,ic:[1,15]}
   :alvo.Controle?{ped:'Controle',gas:'Controle',ini:'Controle',L0:28,FP:3027,FG:2027,gc:10,ic:[8,5]}:null;
- if(!LAY){toast(arquivo?'Essa planilha é de uma versão antiga. Toque em "Baixar planilha semanal" para pegar a nova.':'Não deu para abrir a planilha modelo.');return}
+ if(!LAY){if(!arquivo){toast('Não deu para abrir a planilha modelo.');return}
+  /* o Excel do Custo da nota escolhido aqui por engano segue para a conferência em Gastos */
+  let N=null;try{N=await gLeNota(arquivo)}catch(e){}
+  if(N?.nota&&N.L.length){if(!pode('gastos_lancar')){toast('Esse é o Excel das notas, e o seu login não lança gastos.');return}location.hash='gastos';gImporta(arquivo);return}
+  toast('Essa não é a planilha semanal, ou é de uma versão antiga. Para pegar a nova, toque em "Baixar planilha semanal". O Excel das notas entra em Gastos, no botão "Importar nota".');return}
  const os=ADM.orders.filter(o=>!o.naoConta&&!o.demo).sort((a,b)=>a.t-b.t),gs=[...gastos()].sort((a,b)=>a.t-b.t);
  const {L0,FP,FG,gc}=LAY;
  if(gs.length>FG-L0+1){toast('Muitos gastos para a planilha: ela cabe 2.000.');return}
