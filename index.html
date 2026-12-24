@@ -156,6 +156,9 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:8px;bord
 .gtopo{display:flex;gap:8px;flex-wrap:wrap}.gact{display:flex;gap:6px}
 .gimp{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:start;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:4px 12px 4px 4px}.gimp.off .gres{opacity:.6}.gimp.off .gcampos,.gimp.off details{display:none}.gimp>label{display:grid;place-items:center;width:44px;height:52px;cursor:pointer}.gimp>label input{accent-color:var(--red);width:22px;height:22px;min-height:0;margin:0}
 .gres{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:center;min-height:52px;padding:6px 0}.gres small{display:block;color:var(--mut);font-size:14px;overflow-wrap:anywhere}.gres .gav{color:var(--red)}.gimp .gcampos .gmed{grid-column:auto}.gimp summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:14px;color:var(--mut)}.gimp summary::before{content:'▸';margin-right:8px}.gimp details[open]>summary::before{content:'▾'}.gimp summary::-webkit-details-marker{display:none}.gimp details .gcampos{padding:0 0 10px}
+.gnota{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:4px 12px 12px}.gnT{display:grid;grid-template-columns:auto minmax(0,1fr)}.gnT>label{display:grid;place-items:center;width:44px;min-height:56px;margin-left:-8px;cursor:pointer}.gnT input{accent-color:var(--red);width:22px;height:22px;min-height:0;margin:0}
+.gnA{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:0 10px;align-items:center;min-height:56px;padding:6px 0;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer}.gnA::after{content:'▸';color:var(--mut)}.gnA[aria-expanded=true]::after{content:'▾'}.gnA small{display:block;color:var(--mut);font-size:14px}.gnA .gav{color:var(--red)}.gnA b{overflow-wrap:anywhere}.gnota.off .gnA{opacity:.6}
+.gnI{margin-top:12px}.gnI[hidden]{display:none}.gnI .gimp{border:0;border-top:1.5px solid var(--line);border-radius:0;padding:6px 0 6px;margin-left:-8px}.gnI>.gacc{border-top:1.5px solid var(--line)}
 .gcampos{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end}.gcampos .gw{grid-column:1/-1}
 .glist{display:grid;gap:0;margin-top:6px}.glist>div{display:grid;grid-template-columns:62px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
 .glist .gd{color:var(--mut);font-size:14px}.glist b{font-weight:700;text-align:right}.glist button{min-height:44px;padding:4px 10px}@media(max-width:640px){.glist .gact{grid-column:2/-1;justify-content:flex-end}}
@@ -2217,7 +2220,8 @@ function gEditar(id){const g=gastos().find(x=>x.id===id);if(!g)return;
 
 /* ---------- importar o Excel do app "Custo da nota" ----------
    Lê a aba Compras (Data, Produto, Loja, Quantidade, Unidade, Valor pago). O arquivo traz todas as compras já salvas lá,
-   então cada linha ganha uma marca (g.imp) para não entrar duas vezes. Nada é lançado antes da conferência. */
+   então cada linha ganha uma marca (g.imp) para não entrar duas vezes. As linhas são juntadas por nota: coluna Nota, se houver,
+   mais data e loja. Nada é lançado antes da conferência. */
 const gLeData=v=>{v=String(v).trim();let m;if(m=v.match(/^(\d{4})-(\d{2})-(\d{2})/))return m[0];if(m=v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/))return `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
  return +v>20000&&+v<80000?new Date(Date.UTC(1899,11,30)+Math.floor(+v)*864e5).toISOString().slice(0,10):''};
 const gLeNum=v=>/^-?\d+(\.\d+)?(e[+-]?\d+)?$/i.test(String(v).trim())?+v:numBR(v);
@@ -2227,14 +2231,14 @@ async function gLeNota(arq){await carregaZip();const zip=await JSZip.loadAsync(a
  const wd=await xml('xl/workbook.xml'),rd=await xml('xl/_rels/workbook.xml.rels'),SS=zip.file('xl/sharedStrings.xml')?[...(await xml('xl/sharedStrings.xml')).getElementsByTagNameNS(NSX,'si')].map(si=>[...si.getElementsByTagNameNS(NSX,'t')].map(t=>t.textContent).join('')):[];
  const alvo={};for(const r of rd.getElementsByTagName('Relationship')){const t=r.getAttribute('Target');alvo[r.getAttribute('Id')]=t.startsWith('/')?t.slice(1):'xl/'+t}
  const abas=[...wd.getElementsByTagNameNS(NSX,'sheet')].map(x=>[x.getAttribute('name'),alvo[x.getAttribute('r:id')]]).filter(x=>zip.file(x[1]||'')).sort((a,b)=>(norm(b[0])==='compras')-(norm(a[0])==='compras'));
- const NOMES={d:['data'],item:['produto','item','descricao'],loja:['loja','fornecedor'],q:['quantidade','qtd'],um:['unidade','medida'],v:['valor pago','valor total','valor'],cat:['categoria']};
+ const NOMES={d:['data'],item:['produto','item','descricao'],loja:['loja','fornecedor'],q:['quantidade','qtd'],um:['unidade','medida'],v:['valor pago','valor total','valor'],cat:['categoria'],nota:['nota']};
  for(const [,cam] of abas){const f=folha(await xml(cam),SS),fim=Math.min(f.ultima(0,26),5000);
   for(let n=1;n<=Math.min(fim,15);n++){const cab=Array.from({length:26},(_,c)=>norm(String(f.val(c,n)).replace(/\(.*?\)/g,''))),C={};for(const k in NOMES)C[k]=cab.findIndex(x=>NOMES[k].includes(x));
    if(C.item<0||C.v<0)continue;const L=[];let fora=0;const vez={};
    for(let i=n+1;i<=fim;i++){const c=k=>C[k]<0?'':f.val(C[k],i),item=String(c('item')).replace(/\s+/g,' ').trim(),v=Math.round(gLeNum(c('v'))*100)/100;if(!item&&!v)continue;if(!item||!(v>0)){fora++;continue}
     const d=gLeData(c('d'))||hojeISO(),loja=txtL(String(c('loja')).trim(),60),u=norm(c('um')),q0=gLeNum(c('q')),k=marca([d,norm(item),norm(loja),q0,u,v]);vez[k]=(vez[k]||0)+1;
     const um=['g','kg'].includes(u)?'kg':['ml','l'].includes(u)?'L':'un',q=u==='g'||u==='ml'?q0/1000:q0;
-    L.push({imp:k+'#'+vez[k],d,item:item.slice(0,80),loja,v,q:q>0?Math.round(q*1e6)/1e6:0,um,cat:gLeCat(c('cat'))})}
+    L.push({imp:k+'#'+vez[k],d,item:item.slice(0,80),loja,v,q:q>0?Math.round(q*1e6)/1e6:0,um,cat:gLeCat(c('cat')),nota:[String(c('nota')).trim(),d,norm(loja)].join('|')})}
    return{L,fora,nota:C.loja>=0}}}
  return{L:[],fora:0}}
 /* categoria: a última usada para o mesmo item; se não houver, pelo nome */
@@ -2251,31 +2255,49 @@ async function gImporta(arq){if(!arq)return;let R;
   return{...x,ja,on:!ja,sug:cx,cx:cx?nIn(x.q):'',uc:cx?String(n):nIn(x.q),v:x.v.toFixed(2).replace('.',','),cat:x.cat||gCatDe(x.item)}}).sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0);
  gConfere(I,R.fora)}
 function gConfere(I,fora){const ler=x=>({item:x.item.trim(),v:Math.round(numBR(x.v)*100)/100,cx:numBR(x.cx),uc:numBR(x.uc),um:x.um,cat:x.cat});
- const res=x=>{const g=ler(x);return `<span><b>${esc(g.item||'Sem nome')}</b><small>${esc([x.loja,ddmm(isoT(x.d))].filter(Boolean).join(', '))}</small>${x.sug?'<small class="gav">Confira a quantidade em cada caixa</small>':''}</span><b>${brl(g.v)}</b>`};
- /* quantidade, categoria e custo ficam sempre à vista; nome, valor e data abrem ao tocar */
- const bloco=(x,i)=>{const p='gi'+i+'_';return `<div class="gimp${x.on?'':' off'}" data-gi="${i}"><label><input type="checkbox" data-gon ${x.on?'checked':''} aria-label="Lançar ${esc(x.item)}"></label><div><div class="gres">${res(x)}</div><div class="gcampos">
+ /* uma nota por cartão, fechada; o "Pago com" é da nota e vale para todos os itens dela */
+ const N=[],por={};I.forEach((x,i)=>{let n=por[x.nota];if(!n){n=por[x.nota]={d:x.d,loja:x.loja,pag:gDraft.pag,L:[]};N.push(n)}x.n=n;n.L.push(i)});
+ N.forEach(n=>{n.ja=n.L.every(i=>I[i].ja)});
+ const itens=n=>n===1?'1 item':n+' itens',val=l=>brl(l.reduce((s,x)=>s+ler(x).v,0));
+ const res=x=>{const g=ler(x);return `<span><b>${esc(g.item||'Sem nome')}</b>${x.d!==x.n.d?`<small>${ddmm(isoT(x.d))}</small>`:''}${x.sug?'<small class="gav">Confira a quantidade em cada caixa</small>':''}</span><b>${brl(g.v)}</b>`};
+ const cab=n=>{const T=n.L.map(i=>I[i]),on=T.filter(x=>x.on),av=on.filter(x=>x.sug).length;
+  return `<span><b>${esc(n.loja||'Loja sem nome')}</b><small>${ddmm(isoT(n.d))}, ${n.ja&&!on.length||on.length===T.length?itens(T.length):`${on.length} de ${itens(T.length)}`}</small>${av?`<small class="gav">${itens(av)} para conferir</small>`:''}</span><b>${val(n.ja&&!on.length?T:on)}</b>`};
+ /* quantidade, categoria e custo ficam à vista com a nota aberta; nome, valor e data abrem ao tocar */
+ const bloco=i=>{const x=I[i],p='gi'+i+'_';return `<div class="gimp${x.on?'':' off'}" data-gi="${i}"><label><input type="checkbox" data-gon ${x.on?'checked':''} aria-label="Lançar ${esc(x.item)}"></label><div><div class="gres">${res(x)}</div><div class="gcampos">
   ${gQtHtml(p,x,`<label>Categoria<select id="${p}Cat">${gOps(gCats(),x.cat)}</select></label>`)}</div>
   <details><summary>Mudar nome, valor ou data</summary><div class="gcampos">
   <label class="gw">Item<input id="${p}Item" maxlength="80" value="${esc(x.item)}" autocomplete="off"></label>
   <label>Valor total (R$)<input id="${p}Val" inputmode="decimal" value="${esc(x.v)}" autocomplete="off"></label>
   <label>Data<input id="${p}Data" type="date" max="${hojeISO()}" value="${esc(x.d)}"></label></div></details></div></div>`};
- const nov=I.map((x,i)=>x.ja?'':bloco(x,i)).join(''),ja=I.map((x,i)=>x.ja?bloco(x,i):'').join(''),nJa=I.filter(x=>x.ja).length;
- const F=gJanela(`<form id="giF" novalidate><div class="mb"><h2>Conferir a nota</h2>
-  <p class="note" style="margin:0">${nov?'Confira a quantidade e a categoria de cada item. Desmarque o que não é gasto da loja.':'Tudo o que está nessa planilha já foi lançado.'}${fora?` ${fora===1?'1 linha sem nome ou valor ficou':fora+' linhas sem nome ou valor ficaram'} de fora.`:''}</p>
-  <label>Pago com<select id="giPag">${gOps(gPags(),gDraft.pag)}</select></label>
-  ${nov}${ja?`<details class="gacc" style="margin:0"><summary><b style="margin:0">${nJa===1?'1 item já lançado':nJa+' itens já lançados'}</b></summary><div class="gaccB">${ja}</div></details>`:''}
+ const acc=(t,h)=>`<details class="gacc" style="margin:0"><summary><b style="margin:0">${t}</b></summary><div class="gaccB">${h}</div></details>`;
+ const nota=(n,k)=>{const nov=n.L.filter(i=>!I[i].ja),ja=n.L.filter(i=>I[i].ja),q=esc(`${n.loja||'loja sem nome'}, ${ddmm(isoT(n.d))}`);
+  return `<section class="gnota" data-gn="${k}" aria-label="Nota ${q}"><div class="gnT">${n.ja?'<span></span>':`<label><input type="checkbox" data-gnon aria-label="Lançar a nota ${q}"></label>`}<button type="button" class="gnA" id="gn${k}A" aria-expanded="false" aria-controls="gn${k}I"></button></div>
+  <label class="gnP">Pago com<select id="gn${k}Pag">${gOps(gPags(),n.pag)}</select></label>
+  <div class="gnI" id="gn${k}I" hidden>${nov.map(bloco).join('')}${n.ja?ja.map(bloco).join(''):ja.length?acc(ja.length===1?'1 item já lançado':ja.length+' itens já lançados',ja.map(bloco).join('')):''}</div></section>`};
+ const nov=N.map((n,k)=>n.ja?'':nota(n,k)).join(''),ja=N.map((n,k)=>n.ja?nota(n,k):'').join(''),nJa=N.filter(n=>n.ja).length;
+ const F=gJanela(`<form id="giF" novalidate><div class="mb"><h2>Conferir as notas</h2>
+  <p class="note" style="margin:0">${nov?'Escolha como cada nota foi paga. Toque na nota para abrir e alterar os itens.':'Tudo o que está nessa planilha já foi lançado.'}${fora?` ${fora===1?'1 linha sem nome ou valor ficou':fora+' linhas sem nome ou valor ficaram'} de fora.`:''}</p>
+  ${nov}${ja?acc(nJa===1?'1 nota já lançada':nJa+' notas já lançadas',ja):''}
   <div class="note" id="giErr" role="alert" style="color:var(--red)"></div></div>
   <div class="mf"><button type="button" class="g" id="dlgX">Cancelar</button><button type="submit" class="p" id="giOk"></button></div></form>`);
- const soma=()=>{const l=I.filter(x=>x.on),n=l.length;$('giOk').disabled=!n;$('giOk').textContent=n?`Lançar ${n} ${n===1?'gasto':'gastos'}: ${brl(l.reduce((s,x)=>s+ler(x).v,0))}`:'Nenhum item marcado'};soma();
- F.oninput=e=>{const B=e.target.closest('[data-gi]');if(!B)return;const i=+B.dataset.gi,x=I[i],p='gi'+i+'_';$('giErr').textContent='';
-  if(e.target.matches('[data-gon]')){x.on=e.target.checked;B.classList.toggle('off',!x.on)}
-  else{const g=k=>$(p+k).value;x.item=g('Item');x.v=g('Val');x.d=g('Data')||x.d;x.cx=g('Cx');x.uc=g('Uc');x.um=g('Um');x.cat=g('Cat');if([p+'Cx',p+'Uc'].includes(e.target.id))x.sug=false;gQtRe(p);B.querySelector('.gres').innerHTML=res(x)}
+ const abre=(k,v)=>{$(`gn${k}I`).hidden=!v;$(`gn${k}A`).setAttribute('aria-expanded',v)};
+ const soma=()=>{const l=I.filter(x=>x.on),n=l.length;$('giOk').disabled=!n;$('giOk').textContent=n?`Lançar ${n} ${n===1?'gasto':'gastos'}: ${val(l)}`:'Nenhum item marcado';
+  N.forEach((n,k)=>{const S=F.querySelector(`[data-gn="${k}"]`),T=n.L.map(i=>I[i]),on=T.filter(x=>x.on).length,c=S.querySelector('[data-gnon]'),novos=T.filter(x=>!x.ja);
+   $(`gn${k}A`).innerHTML=cab(n);S.classList.toggle('off',!on);
+   if(c){const m=novos.filter(x=>x.on).length;c.checked=m>0&&m===novos.length;c.indeterminate=m>0&&m<novos.length}})};soma();
+ const marcaItem=(i,v)=>{const B=F.querySelector(`[data-gi="${i}"]`);I[i].on=v;B.querySelector('[data-gon]').checked=v;B.classList.toggle('off',!v)};
+ F.oninput=e=>{const t=e.target,S=t.closest('[data-gn]');if(!S)return;const n=N[+S.dataset.gn],B=t.closest('[data-gi]');$('giErr').textContent='';
+  if(t.matches('[data-gnon]')){const v=t.checked;n.L.filter(i=>!I[i].ja).forEach(i=>marcaItem(i,v))}
+  else if(!B){n.pag=t.value;return}
+  else{const i=+B.dataset.gi,x=I[i],p='gi'+i+'_';
+   if(t.matches('[data-gon]'))marcaItem(i,t.checked);
+   else{const g=k=>$(p+k).value;x.item=g('Item');x.v=g('Val');x.d=g('Data')||x.d;x.cx=g('Cx');x.uc=g('Uc');x.um=g('Um');x.cat=g('Cat');if([p+'Cx',p+'Uc'].includes(t.id))x.sug=false;gQtRe(p);B.querySelector('.gres').innerHTML=res(x)}}
   soma()};
- F.onclick=e=>{if(e.target.id==='dlgX')$('dlg').close()};
+ F.onclick=e=>{if(e.target.id==='dlgX'){$('dlg').close();return}const b=e.target.closest('.gnA');if(b)abre(b.closest('[data-gn]').dataset.gn,b.getAttribute('aria-expanded')!=='true')};
  F.onsubmit=e=>{e.preventDefault();const l=I.filter(x=>x.on);if(!l.length)return;
-  for(const x of l){const er=gProblema(ler(x),x.d);if(er){const i=I.indexOf(x),c=$('gi'+i+'_'+er[1]);for(let d=c.closest('details');d;d=d.parentElement.closest('details'))d.open=true;$('giErr').textContent=`${x.item.trim()||'Item sem nome'}: ${er[0]}`;c.focus();return}}
-  const pag=$('giPag').value,ids=new Set(),agora=new Date().setHours(12,0,0,0);
-  l.forEach(x=>{const o=ler(x),g={id:uid(),t:isoT(x.d,agora),item:o.item.slice(0,80),v:o.v,cat:o.cat,pag,cr:Date.now(),...gSoQt(o),...(x.loja?{loja:x.loja}:{}),imp:x.imp,...gAutor()};gastos().push(g);ids.add(g.id);const d=new Date(g.t);acAb.add('mes:'+MESES[d.getMonth()]+' de '+d.getFullYear())});
+  for(const x of l){const er=gProblema(ler(x),x.d);if(er){const i=I.indexOf(x),c=$('gi'+i+'_'+er[1]);abre(N.indexOf(x.n),true);for(let d=c.closest('details');d;d=d.parentElement.closest('details'))d.open=true;$('giErr').textContent=`${x.item.trim()||'Item sem nome'}: ${er[0]}`;c.focus();return}}
+  const ids=new Set(),agora=new Date().setHours(12,0,0,0);
+  l.forEach(x=>{const o=ler(x),g={id:uid(),t:isoT(x.d,agora),item:o.item.slice(0,80),v:o.v,cat:o.cat,pag:x.n.pag,cr:Date.now(),...gSoQt(o),...(x.loja?{loja:x.loja}:{}),imp:x.imp,...gAutor()};gastos().push(g);ids.add(g.id);const d=new Date(g.t);acAb.add('mes:'+MESES[d.getMonth()]+' de '+d.getFullYear())});
   $('dlg').close();save();render();toast(`${l.length} ${l.length===1?'gasto lançado':'gastos lançados'}`,()=>{ADM.gastos=gastos().filter(x=>!ids.has(x.id));save();render()})}}
 $('main').addEventListener('keydown',e=>{if(e.target.id!=='gcN')return;if(e.key==='Enter'){e.preventDefault();gCatAdd()}else if(e.key==='Escape'){gNova=false;gCatRe();$('gCat').focus()}});
 $('main').addEventListener('submit',e=>{if(e.target.id==='gAdd'){e.preventDefault();gLancar()}});
