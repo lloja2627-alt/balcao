@@ -136,6 +136,9 @@ dialog::backdrop{background:rgba(20,8,5,.55)}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
 @media(max-width:800px){.two{grid-template-columns:1fr}}
 /* relatórios */
+.gfrase{margin:0;font-size:17px;line-height:1.4}.gcatL,.gcatL ul{list-style:none;margin:0;padding:0}.gcatL{columns:2 300px;column-gap:32px;margin-top:6px}.gcat{break-inside:avoid;margin-bottom:20px}
+.gcatT{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:baseline}.gcatT h4{margin:0;font-size:16px;overflow-wrap:anywhere}.gcatT b,.gcat li b{font-variant-numeric:tabular-nums;white-space:nowrap}.gcatT i{grid-column:1/-1;display:block;height:14px;border-radius:0 4px 4px 0;background:var(--s1);min-width:2px}.gcatT small{grid-column:1/-1;font-size:14px;color:var(--mut)}
+.gcat li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:7px 0;border-top:1px solid var(--line);font-size:15px}.gcat li b{font-weight:600}.gcat li span{overflow-wrap:anywhere}.gcat li small{color:var(--mut);font-size:13px;margin-left:8px;white-space:nowrap}.gcat>ul{margin-top:6px}.gcat summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:14px;color:var(--red);font-weight:600;border-top:1px solid var(--line)}
 .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px;margin-bottom:16px}
 .fig{padding:16px;border-radius:16px;background:var(--red2)}
 .fig:first-child{background:var(--red);color:#fff}
@@ -150,6 +153,9 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:8px;bord
 .toast button{background:var(--yel);color:#1d1410;min-height:36px;padding:6px 12px}
 .empty{padding:28px;text-align:center;color:var(--mut)}
 .gform{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:end}.gnova{grid-column:1/-1;background:var(--sec);border-radius:14px;padding:12px;display:grid;gap:8px}.gnova[hidden]{display:none}.gcL{display:flex;gap:8px;flex-wrap:wrap}.gcL input{flex:1 1 200px;width:auto}.gcs{display:flex;gap:8px;flex-wrap:wrap}.gcs span{display:inline-flex;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:22px;padding-left:14px;font-size:14px}.gcs button{min-width:44px;min-height:44px;padding:0;background:none;border:0;box-shadow:none;color:var(--mut);font-size:20px}
+.gfil{display:grid;gap:12px;margin-bottom:14px}.gfil .relDatas label{flex:1 1 130px}.gfil .relDatas input,.gfil .seg button{min-height:44px}.gfP{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.gfP label{display:grid;gap:4px;min-width:0}#gRes{margin-bottom:14px}#gRes h3{margin:0 0 6px}
+.gresL{margin-top:8px}.gresL>details{border-top:1px solid var(--line)}.gresL summary{display:grid;grid-template-columns:18px minmax(0,1fr);align-items:start;padding:12px 0;cursor:pointer;list-style:none}.gresL summary::-webkit-details-marker,.gntL>summary::-webkit-details-marker{display:none}.gresL summary::before,.gntL>summary::before{content:'▸';color:var(--mut)}.gresL details[open]>summary::before,.gntL[open]>summary::before{content:'▾'}.gresL .gcat{list-style:none;margin:0 0 10px;padding:0 0 0 18px}
+.gntL>summary{display:grid;grid-template-columns:14px 44px minmax(0,1fr) auto;gap:4px;align-items:center;min-height:44px;padding:10px 0;cursor:pointer;list-style:none}.glist>.gntL{display:block;padding:0;border-top:1px solid var(--line)}.gntL>.glist>div{grid-template-columns:minmax(0,1fr) auto auto}@media(max-width:640px){.gntL .glist .gact{grid-column:1/-1}}.gntL>.glist{margin:0 0 10px 6px;padding-left:12px;border-left:3px solid var(--sec)}.gntL>.glist>div:first-child{border-top:0}
 .gsoc summary{cursor:pointer;font-size:14px;color:var(--mut);padding:6px 0}.gsocs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}.gmeta{display:block;color:var(--mut,#6b6460);font-size:.82em}
 @media(max-width:700px){.gform{grid-template-columns:1fr 1fr}.gform label:first-child,.gform button,.gform .gmed{grid-column:1/-1}}
 .gconta{grid-column:1/-1;background:var(--sec);border-radius:14px;padding:10px 14px;font-size:15px}.gconta b{color:var(--red);white-space:nowrap}.gconta:empty{display:none}
@@ -2157,11 +2163,36 @@ function gCatAdd(){const n=$('gcN').value.replace(/\s+/g,' ').trim();if(!/[\p{L}
  const ja=gCats().find(c=>norm(c)===norm(n));if(!ja){ADM.gcats=[...(ADM.gcats||[]),n];save()}
  gDraft.cat=ja||n;gNova=false;gCatRe();$('gErr').textContent='';toast(ja?`${ja} já estava na lista e foi escolhida`:`Categoria ${n} criada`);$('gCat').focus()}
 function gCatTira(i){const c=ADM.gcats[i],bk=[...ADM.gcats];ADM.gcats=bk.filter((_,k)=>k!==i);if(gDraft.cat===c)gDraft.cat='';save();gCatRe();$('gcN')?.focus();toast(`${c} saiu da lista. Os gastos já lançados continuam com ela.`,()=>{ADM.gcats=bk})}
+/* ---- filtro, resumo por categoria e notas da aba Gastos ---- */
+const GPER=[['hoje','Hoje'],['7','7 dias'],['30','30 dias'],['mes','Este mês'],['tudo','Tudo'],['data','Escolher datas']],GSEM='Não informado',GSEMC='Sem categoria';
+let gF={per:'mes',de:'',ate:'',pag:'',cat:''};
+const gMesTx=t=>{const d=new Date(t);return MESES[d.getMonth()]+' de '+d.getFullYear()},gFaixa=()=>faixa(gF.per,gF.de,gF.ate),gPassa=(g,F)=>g.t>=F[0]&&g.t<F[1]&&(!gF.pag||(g.pag||GSEM)===gF.pag)&&(!gF.cat||norm(g.cat||GSEMC)===norm(gF.cat));
+const gFilTx=()=>(gF.cat?gF.cat===GSEMC?', sem categoria':', em '+gF.cat:'')+(!gF.pag?'':gF.pag===GSEM?', sem informar quem pagou':', pago com '+gF.pag);
+/* o mês atual já começa aberto; ao filtrar, abre o mês mais recente que tem resultado */
+acAb.add('mes:'+gMesTx(Date.now()));
+const gAbre=()=>{const F=gFaixa(),g=gastos().filter(g=>gPassa(g,F)).sort((a,b)=>b.t-a.t)[0];if(g)acAb.add('mes:'+gMesTx(g.t))};
+/* gasto recém-lançado nunca fica escondido pelo filtro */
+const gMostra=g=>{if(!gPassa(g,gFaixa()))gF={per:'tudo',de:'',ate:'',pag:'',cat:''};acAb.add('mes:'+gMesTx(g.t))};
+function gFiltroHtml(G){const F=gFaixa(),P=[...new Set([...gPags(),...G.map(g=>g.pag||GSEM),gF.pag].filter(Boolean))],K=gPorCat([...gCats().map(cat=>({cat,t:0,v:0})),...G]).map(c=>c.n).sort((a,b)=>(a===GSEMC)-(b===GSEMC)||a.localeCompare(b,'pt-BR'));
+ return `<div class="card gfil" role="group" aria-label="Filtrar gastos"><div class="seg per">${GPER.map(p=>`<button type="button" data-gper="${p[0]}" class="${p[0]===gF.per?'on':''}" aria-pressed="${p[0]===gF.per}">${p[1]}</button>`).join('')}</div>
+  ${gF.per==='data'?`<div class="relDatas"><label>De<input type="date" id="gfDe" max="${hojeISO()}" value="${esc(gF.de||isoDe(F[0]))}"></label><label>Até<input type="date" id="gfAte" max="${hojeISO()}" value="${esc(gF.ate||isoDe(F[1]-D1))}"></label></div>`:''}
+  <div class="gfP"><label>Categoria<select id="gfCat"><option value="">Todas</option>${gOps(K,gF.cat)}</select></label><label>Pago com<select id="gfPag"><option value="">Todos</option>${gOps(P,gF.pag)}</select></label></div></div>`}
+function gResumo(L,F){const C=gPorCat(L),T=L.reduce((s,g)=>s+g.v,0),mx=C[0].v;
+ return `<section class="card" id="gRes"><h3>Gastos por categoria</h3><p class="gfrase">${brl(T)} ${esc(F[4]+gFilTx())}. ${gF.cat?'':C.length>1?`A maior parte foi em <b>${esc(C[0].n)}</b>.`:`Tudo em <b>${esc(C[0].n)}</b>.`}</p>
+  <div class="gresL">${C.map(c=>`<details ${gF.cat?'open':acAt('gc:'+c.k)}><summary><span class="gcatT"><strong>${esc(c.n)}</strong><b>${brl(c.v)}</b><i aria-hidden="true" style="width:${c.v/mx*100}%"></i>${gF.cat?'':`<small>${pctG(c.v,T)} dos gastos</small>`}</span></summary>
+   <ul class="gcat">${gPorItem(c.L).map(i=>`<li><span>${esc(i.n)}${i.L.length>1?`<small>${i.L.length} vezes</small>`:''}</span><b>${brl(i.v)}</b></li>`).join('')}</ul></details>`).join('')}</div></section>`}
+/* de qual nota veio: g.nt; importados antes disso são juntados por data e loja */
+const gNt=g=>g.nt||(g.imp&&g.loja?['',isoDe(g.t),norm(g.loja)].join('|'):'');
+function gLinhas(m,apaga){const B=[],por={};
+ m.it.forEach(g=>{const k=gNt(g);if(!k)B.push(g);else if(por[k])por[k].L.push(g);else B.push(por[k]={k,L:[g]})});
+ const linha=(g,n)=>`<div>${n?'':`<span class="gd">${ddmm(g.t)}</span>`}<span>${esc(g.item)}${gQt(g)?`<small class="gmeta">${esc(gQtTx(g))}, <strong>${esc(gCuTx(g))}</strong></small>`:''}${(x=>x?`<small class="gmeta">${esc(x)}</small>`:'')([n&&ddmm(g.t)!==ddmm(n.L[0].t)&&ddmm(g.t),g.cat,(!n||!n.pag)&&g.pag,!n&&g.loja,g.quem&&'por '+g.quem].filter(Boolean).join(', '))}</span><b>${brl(g.v)}</b>${apaga(g)?`<span class="gact"><button type="button" class="g" data-ged="${esc(g.id)}" aria-label="Editar ${esc(g.item)}">Editar</button><button type="button" class="g" data-gdel="${esc(g.id)}" aria-label="Apagar ${esc(g.item)}">Apagar</button></span>`:''}</div>`;
+ return B.map(n=>{if(!n.L)return linha(n);const pg=[...new Set(n.L.map(g=>g.pag||GSEM))];n.pag=pg.length===1;
+  return `<details class="gntL" ${acAt('nt:'+m.l+n.k)}><summary><span class="gd">${ddmm(n.L[0].t)}</span><span>${esc(n.L[0].loja||'Loja sem nome')}<small class="gmeta">${n.L.length===1?'1 item':n.L.length+' itens'}, ${esc(pg.join(' e '))}</small></span><b>${brl(n.L.reduce((s,g)=>s+g.v,0))}</b></summary><div class="glist">${n.L.map(g=>linha(g,n)).join('')}</div></details>`}).join('')}
 function vGastos(){carregaX().catch(()=>{});
  const G=[...gastos()].sort((a,b)=>b.t-a.t),t0=d0(),mesIni=new Date(new Date().getFullYear(),new Date().getMonth(),1).getTime();
  const somaDe=(a,b)=>gastos().filter(g=>g.t>=a&&g.t<b).reduce((s,g)=>s+g.v,0);
- const vendMes=S.orders.filter(o=>o.t>=mesIni&&!o.naoConta&&o.status!=='cancelado').reduce((s,o)=>s+total(o),0),gMes=somaDe(mesIni,Infinity);
- const meses={};G.forEach(g=>{const d=new Date(g.t),k=d.getFullYear()+'-'+String(d.getMonth()).padStart(2,'0');(meses[k]=meses[k]||{l:MESES[d.getMonth()]+' de '+d.getFullYear(),it:[],s:0}).it.push(g);meses[k].s+=g.v});
+ const vendMes=S.orders.filter(o=>o.t>=mesIni&&o.t<t0+D1&&!o.naoConta&&o.status!=='cancelado').reduce((s,o)=>s+total(o),0),gMes=somaDe(mesIni,Infinity);
+ const FX=gFaixa(),L=G.filter(g=>gPassa(g,FX)),meses={};L.forEach(g=>{const l=gMesTx(g.t);(meses[l]=meses[l]||{l,it:[],s:0}).it.push(g);meses[l].s+=g.v});
  const lanca=pode('gastos_lancar'),todos=pode('gastos'),apaga=g=>dono()||lanca&&g.por===PAPEL?.uid;
  return `<div class="h2row"><div><h2>Gastos</h2><p class="note" style="margin:6px 0 0">${dono()?'Anote o que a loja comprou ou pagou. Os valores entram no relatório e mostram o lucro.':!todos?'Anote o que a loja comprou ou pagou. Aqui aparecem só os gastos que você lançou.':lanca?'Anote o que a loja comprou ou pagou. Você pode editar e apagar os gastos que você lançou.':'Os gastos lançados pela loja.'}</p></div><div class="gtopo">${lanca?'<button type="button" class="y" id="gImp">Importar nota (Excel)</button><input type="file" id="gImpArq" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>':''}${gastos().length?'<button type="button" class="g" id="gXls">Baixar gastos em Excel</button>':''}</div></div>
  ${lanca?`<form class="card gform" id="gAdd" novalidate>
@@ -2183,7 +2214,8 @@ function vGastos(){carregaX().catch(()=>{});
   ${pode('relatorios')?`<div class="kpi"><span>Vendas este mês</span><b>${brl(vendMes)}</b></div>
   <div class="kpi"><span>Lucro este mês</span><b style="color:${vendMes-gMes<0?'var(--red)':'#1f7a45'}">${brl(vendMes-gMes)}</b><small>vendas menos gastos</small></div>`:''}
  </div>
- ${G.length?Object.values(meses).map(m=>`<details class="card gacc" ${acAt('mes:'+m.l)}><summary><h3>${esc(m.l[0].toUpperCase()+m.l.slice(1))}</h3><span class="note">${m.it.length} gasto${m.it.length>1?'s':''}</span><b>${brl(m.s)}</b></summary><div class="glist">${m.it.map(g=>`<div><span class="gd">${ddmm(g.t)}</span><span>${esc(g.item)}${gQt(g)?`<small class="gmeta">${esc(gQtTx(g))}, <strong>${esc(gCuTx(g))}</strong></small>`:''}${g.cat||g.pag||g.loja||g.quem?`<small class="gmeta">${esc([g.cat,g.pag,g.loja,g.quem&&'por '+g.quem].filter(Boolean).join(', '))}</small>`:''}</span><b>${brl(g.v)}</b>${apaga(g)?`<span class="gact"><button type="button" class="g" data-ged="${esc(g.id)}" aria-label="Editar ${esc(g.item)}">Editar</button><button type="button" class="g" data-gdel="${esc(g.id)}" aria-label="Apagar ${esc(g.item)}">Apagar</button></span>`:''}</div>`).join('')}</div></details>`).join('')
+ ${G.length?`${gFiltroHtml(G)}${L.length?`${gResumo(L,FX)}${Object.values(meses).map(m=>`<details class="card gacc" ${acAt('mes:'+m.l)}><summary><h3>${esc(m.l[0].toUpperCase()+m.l.slice(1))}</h3><span class="note">${nGas(m.it.length)}</span><b>${brl(m.s)}</b></summary><div class="glist">${gLinhas(m,apaga)}</div></details>`).join('')}`
+  :`<div class="card empty">Nenhum gasto ${esc(FX[4]+gFilTx())}.<br><button type="button" class="g" id="gfTudo" style="margin-top:12px">Ver todos os gastos</button></div>`}`
  :`<div class="card empty">Nenhum gasto lançado ainda.${lanca?' Comece pelo que você comprou hoje.':''}</div>`}`;
 }
 async function gExcel(){try{await carregaX()}catch(e){toast('Não deu para preparar o Excel agora. Confira a internet.');return}
@@ -2196,7 +2228,7 @@ async function gExcel(){try{await carregaX()}catch(e){toast('Não deu para prepa
  const u=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})),a=document.createElement('a');a.href=u;a.download=nome;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Gastos baixados em Excel')}
 function gLancar(){const o=gLe('g'),d=$('gData').value||hojeISO(),pag=$('gPag').value,er=gProblema(o,d);
  if(er){$('gErr').textContent=er[0];$('g'+er[1]).focus();return}
- const g={id:uid(),t:isoT(d,new Date().setHours(12,0,0,0)),item:o.item,v:o.v,cat:o.cat,pag,cr:Date.now(),...gSoQt(o),...gAutor()};gastos().push(g);gDraft={...gVazio(),d:d===hojeISO()?'':d,pag};save();render();
+ const g={id:uid(),t:isoT(d,new Date().setHours(12,0,0,0)),item:o.item,v:o.v,cat:o.cat,pag,cr:Date.now(),...gSoQt(o),...gAutor()};gastos().push(g);gMostra(g);gDraft={...gVazio(),d:d===hojeISO()?'':d,pag};save();render();
  toast(`${g.item}: ${brl(g.v)} lançado em ${ddmm(g.t)}`,()=>{ADM.gastos=gastos().filter(x=>x.id!==g.id);save();render()});setTimeout(()=>$('gItem')?.focus(),0)}
 const gAutor=()=>dono()?{}:{por:PAPEL.uid,quem:PAPEL.nome};
 /* tira os ouvintes da janela anterior: cada tela da janela liga os seus no próprio formulário */
@@ -2297,12 +2329,16 @@ function gConfere(I,fora){const ler=x=>({item:x.item.trim(),v:Math.round(numBR(x
  F.onsubmit=e=>{e.preventDefault();const l=I.filter(x=>x.on);if(!l.length)return;
   for(const x of l){const er=gProblema(ler(x),x.d);if(er){const i=I.indexOf(x),c=$('gi'+i+'_'+er[1]);abre(N.indexOf(x.n),true);for(let d=c.closest('details');d;d=d.parentElement.closest('details'))d.open=true;$('giErr').textContent=`${x.item.trim()||'Item sem nome'}: ${er[0]}`;c.focus();return}}
   const ids=new Set(),agora=new Date().setHours(12,0,0,0);
-  l.forEach(x=>{const o=ler(x),g={id:uid(),t:isoT(x.d,agora),item:o.item.slice(0,80),v:o.v,cat:o.cat,pag:x.n.pag,cr:Date.now(),...gSoQt(o),...(x.loja?{loja:x.loja}:{}),imp:x.imp,...gAutor()};gastos().push(g);ids.add(g.id);const d=new Date(g.t);acAb.add('mes:'+MESES[d.getMonth()]+' de '+d.getFullYear())});
+  l.forEach(x=>{const o=ler(x),g={id:uid(),t:isoT(x.d,agora),item:o.item.slice(0,80),v:o.v,cat:o.cat,pag:x.n.pag,cr:Date.now(),...gSoQt(o),...(x.loja?{loja:x.loja}:{}),imp:x.imp,nt:x.nota,...gAutor()};gastos().push(g);ids.add(g.id);gMostra(g)});
   $('dlg').close();save();render();toast(`${l.length} ${l.length===1?'gasto lançado':'gastos lançados'}`,()=>{ADM.gastos=gastos().filter(x=>!ids.has(x.id));save();render()})}}
 $('main').addEventListener('keydown',e=>{if(e.target.id!=='gcN')return;if(e.key==='Enter'){e.preventDefault();gCatAdd()}else if(e.key==='Escape'){gNova=false;gCatRe();$('gCat').focus()}});
 $('main').addEventListener('submit',e=>{if(e.target.id==='gAdd'){e.preventDefault();gLancar()}});
 $('main').addEventListener('input',e=>{const t=e.target;if(t.id==='gItem')gDraft.item=t.value;else if(t.id==='gVal'){gDraft.v=t.value;gQtRe('g')}else if(['gCx','gUc','gUm'].includes(t.id)){gDraft[t.id.slice(1).toLowerCase()]=t.value;gQtRe('g')}else if(t.id==='gData')gDraft.d=t.value;else if(t.id==='gCat'){if(t.value==='+'){gNova=true;gCatRe();$('gcN').focus()}else gDraft.cat=t.value}else if(t.id==='gPag')gDraft.pag=t.value});
 $('main').addEventListener('change',e=>{const t=e.target;if(t.id!=='gS1'&&t.id!=='gS2')return;ADM.socios=[$('gS1').value.trim(),$('gS2').value.trim()];save();const sel=$('gPag');if(sel)sel.innerHTML=gPags().map(c=>`<option${gDraft.pag===c?' selected':''}>${esc(c)}</option>`).join('');toast('Nomes dos sócios salvos')});
+const gFiltra=(o,foco)=>{Object.assign(gF,o);gAbre();render();$('main').querySelector(foco)?.focus()};
+$('main').addEventListener('click',e=>{const b=e.target.closest('[data-gper]');if(b)gFiltra({per:b.dataset.gper},`[data-gper="${b.dataset.gper}"]`);else if(e.target.id==='gfTudo')gFiltra({per:'tudo',pag:'',cat:''},'[data-gper="tudo"]')});
+$('main').addEventListener('change',e=>{const t=e.target;if(t.id==='gfPag')gFiltra({pag:t.value},'#gfPag');else if(t.id==='gfCat')gFiltra({cat:t.value},'#gfCat');
+ else if(t.id==='gfDe'||t.id==='gfAte'){let de=$('gfDe').value,ate=$('gfAte').value;if(de&&ate&&de>ate){if(t.id==='gfDe')ate=de;else de=ate}gFiltra({de,ate},'#'+t.id)}});
 $('main').addEventListener('change',e=>{if(e.target.id!=='gImpArq')return;const f=e.target.files[0];e.target.value='';gImporta(f)});
 $('main').addEventListener('click',e=>{if(e.target.closest('#gXls')){gExcel();return}if(e.target.id==='gImp'){$('gImpArq').click();return}const ed=e.target.closest('[data-ged]');if(ed){gEditar(ed.dataset.ged);return}if(e.target.id==='gcOk'){gCatAdd();return}if(e.target.id==='gcX'){gNova=false;gCatRe();$('gCat').focus();return}const rc=e.target.closest('[data-gcrm]');if(rc){gCatTira(+rc.dataset.gcrm);return}const b=e.target.closest('[data-gdel]');if(!b)return;const g=gastos().find(x=>x.id===b.dataset.gdel);if(!g)return;
  ADM.gastos=gastos().filter(x=>x!==g);save();render();toast(`${g.item} apagado`,()=>{gastos().push(g);save();render()})});
@@ -2367,7 +2403,7 @@ let relDe='',relAte='';
 const D1=864e5,d0=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()};
 const ddmm=t=>{const d=new Date(t);return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')};
 const ddmmaa=t=>ddmm(t)+'/'+new Date(t).getFullYear();
-function faixa(per){const t=d0();if(per==='data'){const b=(relAte?isoT(relAte,new Date().setHours(0,0,0,0)):t)+D1,a=relDe?isoT(relDe,new Date().setHours(0,0,0,0)):b-7*D1,n=Math.round((b-a)/D1);return[a,b,a-n*D1,a,n===1?'em '+ddmmaa(a):`de ${ddmmaa(a)} a ${ddmmaa(b-D1)}`,`os ${n} dia${n===1?'':'s'} anteriores`]}return{hoje:[t,t+D1,t-D1,t,'hoje','ontem'],ontem:[t-D1,t,t-2*D1,t-D1,'ontem','anteontem'],'7':[t-6*D1,t+D1,t-13*D1,t-6*D1,'nos últimos 7 dias','os 7 dias anteriores'],'30':[t-29*D1,t+D1,t-59*D1,t-29*D1,'nos últimos 30 dias','os 30 dias anteriores'],tudo:[0,Infinity,null,null,'desde o início','']}[per]}
+function faixa(per,de=relDe,ate=relAte){const t=d0(),m=new Date(t);if(per==='data'){const b=Math.min(ate?isoT(ate,t):t,t)+D1,a=Math.min(de?isoT(de,t):b-7*D1,b-D1),n=Math.round((b-a)/D1);return[a,b,a-n*D1,a,n===1?'em '+ddmmaa(a):`de ${ddmmaa(a)} a ${ddmmaa(b-D1)}`,`os ${n} dia${n===1?'':'s'} anteriores`]}return{hoje:[t,t+D1,t-D1,t,'hoje','ontem'],ontem:[t-D1,t,t-2*D1,t-D1,'ontem','anteontem'],'7':[t-6*D1,t+D1,t-13*D1,t-6*D1,'nos últimos 7 dias','os 7 dias anteriores'],'30':[t-29*D1,t+D1,t-59*D1,t-29*D1,'nos últimos 30 dias','os 30 dias anteriores'],mes:[new Date(m.getFullYear(),m.getMonth(),1).getTime(),t+D1,null,null,'este mês',''],tudo:[-Infinity,t+D1,null,null,'desde o início','']}[per]}
 const catDe=i=>S.prods.find(p=>p.id===i.pid)?.cat||'Sem categoria';
 function calcRel(a,b){
  const os=S.orders.filter(o=>o.t>=a&&o.t<b&&!o.naoConta),ok=os.filter(o=>o.status!=='cancelado');
@@ -2385,14 +2421,18 @@ function calcRel(a,b){
 const agr=(arr,k,v)=>{const m={};arr.forEach(x=>{const key=k(x);m[key]=(m[key]||0)+v(x)});return Object.entries(m).sort((a,b)=>b[1]-a[1])};
 const pct=x=>Math.round(x*100)+'%';
 const delta=(a,b,inv)=>{if(b==null||!isFinite(b)||b===0)return'';const d=(a-b)/b;if(Math.abs(d)<.005)return'igual ao período anterior';return(d>0?'▲ ':'▼ ')+Math.abs(Math.round(d*100))+'% vs período anterior'};
-function serieTempo(F,R){
- if(periodo==='hoje'||periodo==='ontem'||F[1]-F[0]<=D1){const hs=R.ok.map(o=>new Date(o.t).getHours());const lo=Math.min(11,...hs),hi=Math.max(23,...hs);
-  return Array.from({length:hi-lo+1},(_,k)=>{const h=lo+k,os=R.ok.filter(o=>new Date(o.t).getHours()===h);return{l:h+'h',v:os.reduce((s,o)=>s+total(o),0),n:os.length}})}
- let a=F[0];if(periodo==='tudo'){const ts=R.ok.map(o=>o.t);if(!ts.length)return[];a=new Date(Math.min(...ts)).setHours(0,0,0,0)}
- const dias=Math.max(1,Math.round((Math.min(F[1],d0()+D1)-a)/D1));
- if(dias>62){const m={};R.ok.forEach(o=>{const d=new Date(o.t),k=d.getFullYear()*12+d.getMonth();(m[k]=m[k]||{v:0,n:0}).v+=total(o);m[k].n++});
-  const ks=Object.keys(m).map(Number).sort((x,y)=>x-y),out=[];for(let k=ks[0];k<=ks.at(-1);k++)out.push({l:['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'][k%12]+'/'+String(Math.floor(k/12)).slice(2),v:m[k]?.v||0,n:m[k]?.n||0});return out}
- return Array.from({length:dias},(_,k)=>{const t=a+k*D1,os=R.ok.filter(o=>o.t>=t&&o.t<t+D1);return{l:ddmm(t),v:os.reduce((s,o)=>s+total(o),0),n:os.length,dia:t}});
+/* soma por hora, dia ou mês; serve para pedidos e gastos: l tem .t, val diz o valor de cada um */
+const umDia=F=>F[1]-F[0]<=D1;
+function serieTempo(F,l,val){const soma=x=>x.reduce((s,o)=>s+val(o),0);
+ if(umDia(F)){const hs=l.map(o=>new Date(o.t).getHours());const lo=Math.min(11,...hs),hi=Math.max(23,...hs);
+  return Array.from({length:hi-lo+1},(_,k)=>{const h=lo+k,os=l.filter(o=>new Date(o.t).getHours()===h);return{l:h+'h',v:soma(os),n:os.length}})}
+ let a=F[0];if(periodo==='tudo'){if(!l.length)return[];a=new Date(Math.min(...l.map(o=>o.t))).setHours(0,0,0,0)}
+ const dias=Math.max(1,Math.round((F[1]-a)/D1));
+ if(dias>62){const m={};l.forEach(o=>{const d=new Date(o.t),k=d.getFullYear()*12+d.getMonth();(m[k]=m[k]||{v:0,n:0}).v+=val(o);m[k].n++});
+  const ks=Object.keys(m).map(Number).sort((x,y)=>x-y),mes=k=>({l:['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'][k%12]+'/'+String(Math.floor(k/12)).slice(2),v:m[k]?.v||0,n:m[k]?.n||0});
+  /* uma data digitada com o ano errado não pode criar centenas de meses vazios */
+  return ks.length&&ks.at(-1)-ks[0]<36?Array.from({length:ks.at(-1)-ks[0]+1},(_,i)=>mes(ks[0]+i)):ks.map(mes)}
+ return Array.from({length:dias},(_,k)=>{const t=a+k*D1,os=l.filter(o=>o.t>=t&&o.t<t+D1);return{l:ddmm(t),v:soma(os),n:os.length,dia:t}});
 }
 function vbars(ser,fmt,tipFn){
  if(!ser.length||ser.every(x=>!x.v))return'<div class="empty"><img class="e3" src="img/emoji/1f4c8.webp" alt="" onerror="this.remove()">Sem vendas no período</div>';
@@ -2404,9 +2444,36 @@ function vbars(ser,fmt,tipFn){
 }
 function hbars(l,fmt,extra){if(!l.length)return'<div class="empty"><img class="e3" src="img/emoji/1f4c8.webp" alt="" onerror="this.remove()">Sem vendas no período</div>';const mx=Math.max(...l.map(x=>x[1]));
  return `<div class="hb">${l.map(x=>`<div data-tip="${esc(x[0]+': '+fmt(x[1])+(extra?' · '+extra(x):''))}"><span>${esc(x[0])}</span><i style="width:${x[1]/mx*100}%"></i><b>${esc(fmt(x[1]))}</b></div>`).join('')}</div>`}
+/* ---- análise dos gastos: tudo à vista, no mesmo período das vendas ---- */
+const nGas=n=>n===1?'1 gasto':n+' gastos';
+/* junta por nome sem ligar para maiúscula, acento ou espaço a mais; mostra a escrita mais recente */
+function gGrupos(l,nome,vazio){const m={};[...l].sort((a,b)=>b.t-a.t).forEach(g=>{const n=String(nome(g)||'').replace(/\s+/g,' ').trim()||vazio,k=norm(n),x=m[k]=m[k]||{k,n,v:0,L:[]};x.v+=g.v;x.L.push(g)});return Object.values(m).sort((a,b)=>b.v-a.v)}
+const gPorCat=l=>gGrupos(l,g=>g.cat,'Sem categoria'),gPorItem=l=>gGrupos(l,g=>g.item,'Sem nome');
+const pctG=(v,t)=>{const p=v/t*100;return p>0&&p<1?'menos de 1%':Math.round(p)+'%'};
+function gAnalise(F,R,P){const bn=v=>brl(v).replace(' ','\u00a0');const G=R.gs,T=R.gas;
+ if(!G.length)return `<section class="card wide" id="gAn"><h3>Análise dos gastos</h3><p class="sub">Nenhum gasto ${F[4]}.${pode('gastos_lancar')?' <a href="#gastos">Lançar um gasto</a>':''}</p></section>`;
+ const C=gPorCat(G),mx=C[0].v,ant=P&&P.gs.length?gPorCat(P.gs):null,vAnt=k=>ant.find(x=>x.k===k)?.v||0;
+ const sobe=ant?C.map(c=>[c,c.v-vAnt(c.k)]).sort((a,b)=>b[1]-a[1])[0]:null,dif=ant?T-P.gas:0;
+ const linha=i=>`<li><span>${esc(i.n)}${i.L.length>1?`<small>${i.L.length} vezes</small>`:''}</span><b>${brl(i.v)}</b></li>`;
+ const cat=c=>{const I=gPorItem(c.L),r=I.slice(5);return `<li class="gcat"><div class="gcatT"><h4>${esc(c.n)}</h4><b>${brl(c.v)}</b><i aria-hidden="true" style="width:${c.v/mx*100}%"></i><small>${pctG(c.v,T)} dos gastos</small></div>
+  <ul>${I.slice(0,5).map(linha).join('')}</ul>${r.length?`<details ${acAt('gan:'+c.k)}><summary>Ver mais ${r.length===1?'1 item':r.length+' itens'} (${brl(r.reduce((s,x)=>s+x.v,0))})</summary><ul>${r.map(linha).join('')}</ul></details>`:''}</li>`};
+ const barras=l=>hbars(l.slice(0,8).map(x=>[x.n,x.v]),brl,x=>pctG(x[1],T)+' dos gastos');
+ const it=gPorItem(G),lj=gGrupos(G,g=>g.loja,'Sem loja anotada'),pg=gGrupos(G,g=>g.pag,'Não informado'),sr=umDia(F)?[]:serieTempo(F,G,g=>g.v),top=[...sr].sort((a,b)=>b.v-a.v)[0],mes=sr.length&&!sr[0].dia;
+ return `<section class="card wide" id="gAn"><h3>Análise dos gastos</h3>
+  <p class="gfrase">Você gasta mais com <b>${esc(C[0].n)}</b>: ${bn(C[0].v)} de ${bn(T)}, ${pctG(C[0].v,T)} do total.</p>
+  ${ant?`<p class="sub">${Math.abs(dif)<.005?`O total ficou igual: ${F[5]} somaram o mesmo valor.`:`No total, ${bn(Math.abs(dif))} ${dif>0?'a mais':'a menos'} que ${F[5]}.`}${sobe[1]>=.005?` O que mais subiu foi ${esc(sobe[0].n)}: ${bn(sobe[1])} a mais.`:''}</p>`:''}
+  <ul class="gcatL">${C.map(cat).join('')}</ul></section>
+ <div class="dash" id="gAnG">
+  ${sr.length>1?`<div class="card"><h3>Gastos por ${mes?'mês':'dia'}</h3><p class="sub">Maior ${mes?'mês':'dia'}: ${esc(top.l)}, com ${brl(top.v)}</p>${vbars(sr,brl,x=>`${x.l}: ${brl(x.v)} · ${nGas(x.n)}`)}</div>`:''}
+  ${C.length>1?`<div class="card"><h3>Itens que mais pesam</h3><p class="sub">${esc(it[0].n)} é o maior gasto</p>${barras(it)}</div>`:''}
+  ${G.some(g=>g.loja)?`<div class="card"><h3>Onde você compra</h3><p class="sub">Total gasto em cada loja</p>${barras(lj)}</div>`:''}
+  <div class="card"><h3>De onde saiu o dinheiro</h3><p class="sub">Caixa da loja ou dinheiro dos sócios</p>${barras(pg)}</div>
+ </div>
+ <details class="card" style="margin-bottom:14px" ${acAt('ganT')}><summary><strong>Ver ${G.length===1?'o gasto':`os ${G.length} gastos`} do período em tabela</strong></summary><div class="scroll"><table class="stack"><thead><tr><th>Data</th><th>Item</th><th>Categoria</th><th>Loja</th><th>Pago com</th><th>Valor</th></tr></thead><tbody>
+  ${[...G].sort((a,b)=>b.t-a.t).slice(0,300).map(g=>`<tr><td>${ddmmaa(g.t)}</td><td>${esc(g.item)}</td><td>${esc(g.cat||'Sem categoria')}</td><td>${esc(g.loja||'')}</td><td>${esc(g.pag||'Não informado')}</td><td>${brl(g.v)}</td></tr>`).join('')}</tbody></table></div>${G.length>300?'<p class="note">Mostrando os 300 mais recentes. O Excel leva todos.</p>':''}</details>`}
 function vRel(){avPuxa();
  const F=faixa(periodo),R=calcRel(F[0],F[1]),P=F[2]!=null?calcRel(F[2],F[3]):null;rel={F,R};
- const ser=serieTempo(F,R),porHora=periodo==='hoje'||periodo==='ontem'||F[1]-F[0]<=D1;
+ const ser=serieTempo(F,R.ok,total),porHora=umDia(F);
  const canal=agr(R.ok,o=>tipoTxt[o.tipo]||o.tipo,total),pag=agr(R.ok.flatMap(o=>!o.pgs?[[(o.pag||'').replace(/ \(.*\)$/,'')||'Não informado',total(o)]]:pgErrado(o)?[['Pagamento a conferir',total(o)]]:o.pgs),x=>x[0],x=>x[1]);
  const prodQ=agr(R.its,i=>i.nome,i=>i.q).slice(0,10),prodV=Object.fromEntries(agr(R.its,i=>i.nome,i=>i.preco*i.q));
  const cat=agr(R.its,catDe,i=>i.preco*i.q);
@@ -2419,7 +2486,6 @@ function vRel(){avPuxa();
  const DS=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
  const sem=[1,2,3,4,5,6,0].map(d=>{const os=R.ok.filter(o=>new Date(o.t).getDay()===d);return{l:DS[d].slice(0,3),n:DS[d],v:os.reduce((s,o)=>s+total(o),0),c:os.length}}),semMx=[...sem].sort((a,b)=>b.v-a.v)[0];
  const ent=R.ok.filter(o=>o.tipo==='entrega'),bai=agr(ent,o=>o.bairro||'Sem bairro',total).slice(0,8),baiN=Object.fromEntries(agr(ent,o=>o.bairro||'Sem bairro',()=>1));
- const gIt=agr(R.gs,g=>g.item.trim().toLowerCase().replace(/^./,c=>c.toUpperCase()),g=>g.v).slice(0,8);
  return `<div class="h2row"><div><h2>${R.n?`${brl(R.fat)} em vendas ${F[4]}`:`Nenhuma venda ${F[4]}`}</h2>${R.n&&P&&P.fat?`<p class="note" style="margin:6px 0 0">${dt.replace('período anterior',F[5])}</p>`:''}</div>
   <div style="display:grid;gap:8px;justify-items:end"><div class="seg per">${PER.map(p=>`<button type="button" data-per="${p[0]}" class="${p[0]===periodo?'on':''}" aria-pressed="${p[0]===periodo}">${p[1]}</button>`).join('')}</div>
   ${periodo==='data'?`<div class="relDatas"><label>De<input type="date" id="relDe" max="${hojeISO()}" value="${esc(relDe||new Date(F[0]).toLocaleDateString('sv'))}"></label><label>Até<input type="date" id="relAte" max="${hojeISO()}" value="${esc(relAte||new Date(F[1]-D1).toLocaleDateString('sv'))}"></label></div>`:''}</div></div>
@@ -2441,6 +2507,7 @@ function vRel(){avPuxa();
  </div>
  <div class="card wide"><h3>${porHora?'Faturamento por hora':'Faturamento por dia'}</h3><p class="sub">${melhor&&melhor.v?`Melhor ${porHora?'hora':'dia'}: ${esc(melhor.l)}, com ${brl(melhor.v)}`:'Passe o dedo ou o mouse nas barras para ver os valores'}</p>
   ${vbars(ser,brl,x=>`${x.l}: ${brl(x.v)} · ${x.n} pedido${x.n===1?'':'s'}`)}</div>
+ ${gAnalise(F,R,P)}
  <div class="dash">
   <div class="card"><h3>Produtos mais vendidos</h3><p class="sub">Quantidade vendida${prodQ[0]?` · campeão: ${esc(prodQ[0][0])}`:''}</p>${hbars(prodQ,v=>v+' un.',x=>brl(prodV[x[0]]||0))}</div>
   <div class="card"><h3>Receita por categoria</h3><p class="sub">${cat[0]?`${esc(cat[0][0])} traz ${pct(cat[0][1]/cat.reduce((s,x)=>s+x[1],0))} da receita`:''}</p>${hbars(cat,brl)}</div>
@@ -2449,7 +2516,6 @@ function vRel(){avPuxa();
   <div class="card"><h3>Horários de pico</h3><p class="sub">${pico&&pico.v?`Mais pedidos às ${esc(pico.l)}: reforce a cozinha nesse horário`:''}</p>${vbars(horas,v=>Math.round(v)+' pedidos',x=>`${x.l}: ${x.v} pedido${x.v===1?'':'s'}`)}</div>
   <div class="card"><h3>Vendas por dia da semana</h3><p class="sub">${semMx&&semMx.v?`${esc(semMx.n)} é o dia mais forte`:'Média de vendas em cada dia'}</p>${vbars(sem,brl,x=>`${x.n}: ${brl(x.v)} em ${x.c} pedido${x.c===1?'':'s'}`)}</div>
   <div class="card"><h3>Entregas por bairro</h3><p class="sub">${bai[0]?`${esc(bai[0][0])} pede mais`:'Aparece quando houver entregas'}</p>${hbars(bai,brl,x=>baiN[x[0]]+' entrega'+(baiN[x[0]]===1?'':'s'))}</div>
-  <div class="card"><h3>Onde vai o dinheiro</h3><p class="sub">${gIt[0]?`${esc(gIt[0][0])} é o maior gasto`:'<a href="#gastos">Lance os gastos</a> para ver aqui'}</p>${gIt.length?hbars(gIt,brl,x=>pct(x[1]/R.gas)+' dos gastos'):''}</div>
   <div class="card"><h3>Melhores clientes</h3><p class="sub">Quem mais gastou no período</p>${hbars(cli,brl,x=>cliN[x[0]]+' pedido'+(cliN[x[0]]===1?'':'s'))}</div>
    ${avCard(R.os)}
  </div>
@@ -2459,6 +2525,11 @@ function vRel(){avPuxa();
 }
 /* ---- exportar ---- */
 function pedidosLinhas(){return [['Nº','Data','Hora','Cliente','Telefone','Tipo','Status','Pagamento','Bairro','Referência','Itens','Subtotal','Taxa/serviço','Desconto','Total']].concat([...rel.R.os].sort((a,b)=>a.t-b.t).map(o=>[o.n,ddmmaa(o.t),hm(o.t),o.cli,o.tel||'',tipoTxt[o.tipo]||o.tipo,STATUS[o.status]||o.status,pagTxt(o),o.bairro||'',o.ref||'',o.itens.map(i=>i.q+'x '+i.nome+(xt(i).length?' ('+xt(i).join(' · ')+')':'')).join('; '),+sub(o).toFixed(2),+o.taxa.toFixed(2),+o.desc.toFixed(2),+total(o).toFixed(2)]))}
+/* gastos do mesmo período da tela: resumo por categoria e, embaixo, um por linha */
+function gastosFolha(){const {F,R}=rel,L=[['Gastos '+F[4]],[],['Categoria','Total','Parte dos gastos']],fmt={},v2=v=>+v.toFixed(2);
+ gPorCat(R.gs).forEach(c=>{fmt[L.length+',1']='r';fmt[L.length+',2']='p';L.push([c.n,v2(c.v),c.v/R.gas])});fmt[L.length+',1']='r';L.push(['Total',v2(R.gas)],[],['Data','Valor','Item','Categoria','Loja','Pago com']);
+ [...R.gs].sort((a,b)=>a.t-b.t).forEach(g=>{fmt[L.length+',1']='r';L.push([ddmmaa(g.t),v2(g.v),g.item,g.cat||'Sem categoria',g.loja||'',g.pag||'Não informado'])});
+ return{L,fmt,w:[22,13,40,18,24,18]}}
 function folhaUma(XL,{L,fmt,w}){const ws=XL.utils.aoa_to_sheet(L);ws['!cols']=w.map(x=>({wch:x}));
  for(const k in fmt){const [r,c]=k.split(',').map(Number),cell=ws[XL.utils.encode_cell({r,c})];if(cell)cell.z=fmt[k]==='r'?'"R$" #,##0.00':fmt[k]==='u'?'"R$" #,##0.00##':'0.0%'}return ws}
 let xlsxP=null;
@@ -2467,6 +2538,7 @@ async function baixarExcel(){const bt=$('xlsx');if(bt){bt.disabled=true;bt.textC
 async function baixarExcel2(){
  try{await carregaX()}catch(e){toast('Não deu para preparar o Excel. Use "Copiar pedidos".');return}
  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,folhaUma(XLSX,{L:pedidosLinhas(),fmt:{},w:[6,11,6,22,15,10,12,11,12,14,60,10,12,10,10]}),'Pedidos');
+ if(rel.R.gs.length)XLSX.utils.book_append_sheet(wb,folhaUma(XLSX,gastosFolha()),'Gastos');
  const buf=XLSX.write(wb,{bookType:'xlsx',type:'array'});
  const nome=`relatorio-${S.loja.nome.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-')}-${periodo}-${ddmmaa(Date.now()).replace(/\//g,'-')}.xlsx`;
  if(!DL){try{const u=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})),a=document.createElement('a');a.href=u;a.download=nome;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Relatório em Excel baixado')}catch(e){toast('Não deu para baixar aqui. Use "Copiar pedidos".')}return}
@@ -2773,7 +2845,7 @@ const GUIA=[
   p:['Toque no número da mesa. Mesa vermelha está ocupada; amarela pediu a conta.','Escolha o produto, a quantidade e toque em Lançar.','Toque em Enviar para a cozinha: os itens novos aparecem em Pedidos.','Informe quantas pessoas vão dividir e veja quanto dá para cada uma (já com 10% de serviço).','Toque em Fechar mesa e receber. A venda entra nos relatórios e a mesa fica livre.'],
   dica:'Item com a etiqueta "não enviado" ainda não foi para a cozinha.'},
  {v:'relatorios',t:'Ver como foram as vendas',d:'Os números se atualizam sozinhos a cada pedido concluído.',
-  p:['Escolha Hoje, Ontem, 7 dias, 30 dias ou Tudo. Cada número mostra se subiu ▲ ou caiu ▼ em relação ao período anterior.','Os indicadores: faturamento, pedidos, ticket médio (quanto cada pedido gasta em média), itens vendidos, tempo de preparo, vendas em combos, cancelamentos e clientes que voltaram.','Gráficos: faturamento por dia, produtos mais vendidos, receita por categoria, tipo de pedido, pagamento, horários de pico, melhores clientes e as avaliações deles. Toque numa barra para ver o valor.','Baixar relatório em Excel gera uma planilha com várias abas (resumo, pedidos, itens, produtos, por dia...). Ou copie os pedidos e cole no Excel.'],
+  p:['Escolha Hoje, Ontem, 7 dias, 30 dias ou Tudo. Cada número mostra se subiu ▲ ou caiu ▼ em relação ao período anterior.','Os indicadores: faturamento, pedidos, ticket médio (quanto cada pedido gasta em média), itens vendidos, tempo de preparo, vendas em combos, cancelamentos e clientes que voltaram.','A análise dos gastos mostra com o que você gasta mais, por categoria, item, loja e forma de pagamento, no mesmo período das vendas.','Gráficos: faturamento por dia, produtos mais vendidos, receita por categoria, tipo de pedido, pagamento, horários de pico, melhores clientes e as avaliações deles. Toque numa barra para ver o valor.','Baixar relatório em Excel gera uma planilha com os pedidos e os gastos do período escolhido. Ou copie os pedidos e cole no Excel.'],
   dica:'Para o tempo de preparo funcionar, marque Pronto no painel quando o pedido sair da cozinha. Quer ver o painel cheio? Use Simular 30 dias de vendas.'},
  {v:'caixa',t:'Fechar o caixa',d:'Confira se o dinheiro da gaveta bate com as vendas.',
   p:['No começo do dia, toque em Abrir caixa e escreva quanto tem na gaveta.','Venda normalmente. Pedido em dinheiro entra na conta quando você marca como concluído.','Se tirar ou colocar dinheiro, anote em Colocar ou tirar dinheiro.','No fim do dia, conte a gaveta, escreva o total e toque em Fechar caixa. O painel mostra se bateu, faltou ou sobrou.'],
@@ -2983,8 +3055,9 @@ $('abertoBtn').onclick=()=>{if(S!==ADM||!dono())return;const l=S.loja,h=horOk(l)
  else{const v=!aberta(l,t);if(horDentro(h,horW(t))===v)delete l.man;else l.man={v,ate:horTroca(h,t)||t+864e5};l.aberto=true;
   const x=lojaTroca(l,t);toast(x===null?(v?'Loja aberta':'Loja fechada'):v?`Loja aberta. Fecha sozinha ${horQuando(x)}.`:`Loja fechada. Abre sozinha ${horQuando(x)}.`)}
  save();render();pubAberto()};
-/* vira a tela quando chega a hora, sem atrapalhar quem está escrevendo */
-setInterval(()=>{if(abVisto===abAgora()||$('dlg').open||syOcupado())return;syRender()},15000);
+/* vira a tela quando chega a hora ou muda o dia (Hoje, 7 dias e 30 dias andam junto), sem atrapalhar quem está escrevendo */
+let diaTela=hojeISO();
+setInterval(()=>{const dia=hojeISO();if(dia===diaTela&&abVisto===abAgora()||$('dlg').open||syOcupado())return;diaTela=dia;syRender()},15000);
 /* cartão em Minha loja */
 const horD=()=>{const d=S.loja.hor?.d;return Array.isArray(d)&&d.length===7?d.map(x=>horDia(x)?x:null):Array(7).fill(null)};
 const horTxt=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
@@ -3127,7 +3200,8 @@ $('main').addEventListener('change',e=>{
  else if(t.id==='pdvPag'){pdv().pag=t.value;save();render();$(t.value===PGDIV?'pdvPgs':'pdvPag')?.querySelector('[data-pgv],option')?.focus()}
  else if(d.pgf!==undefined){if(pgMexe(e,$('pdvPgs'),pdvPgs(),pdvTotal()))save()}
  else if(t.id==='psemArq'){const f=t.files?.[0];t.value='';if(f)planilhaSemanal(f)}
- else if(t.id==='relDe'||t.id==='relAte'){if(t.id==='relDe')relDe=t.value;else relAte=t.value;if(relDe&&relAte&&relDe>relAte){const x=relDe;relDe=relAte;relAte=x}render()}
+ else if(t.id==='relDe'||t.id==='relAte'){/* vale o que está escrito nos dois campos; se o começo passar do fim, o outro acompanha a data que a pessoa acabou de escolher */
+  relDe=$('relDe').value;relAte=$('relAte').value;if(relDe&&relAte&&relDe>relAte){if(t.id==='relDe')relAte=relDe;else relDe=relAte}render()}
  else if(t.id==='pdvData'){const v=t.value;pdv().data=v&&v<hojeISO()?v:'';save();render()}
  else if(t.id==='pdvBairro'){pdv().bairro=t.value;save();if(!entKm(S))render()}
  else if(ENTC[t.id])entMuda(t)
@@ -3152,7 +3226,7 @@ $('main').addEventListener('change',e=>{
  else if(d.bn!==undefined){S.bairros[+d.bn][0]=t.value.trim()||'Bairro';save()}
  else if(d.bv!==undefined){const b=S.bairros[+d.bv],v=+t.value;if(t.value===''||!(v>=0)){toast('A taxa não pode ser negativa. Use 0 para entrega grátis.');t.value=b[1];return}b[1]=v;save()}
  else if(t.id==='lNome'){S.loja.nome=t.value.trim()||'Minha loja';save();render()}
- else if(['agOn','agDias','agMin'].includes(t.id)){const a=S.loja.ag||{},v={on:a.on===true,dias:a.dias??1,min:a.min??60};if(t.id==='agOn')v.on=t.checked;else v[t.id==='agDias'?'dias':'min']=+t.value;S.loja.ag=v;save();render();$(t.id)?.focus()}
+ else if(['agOn','agDias','agMin'].includes(t.id)){const a=S.loja.ag||{},v={on:a.on===true,dias:a.dias??1,min:a.min??60};if(t.id==='agOn')v.on=t.checked;else v[t.id==='agDias'?'dias':'min']=+t.value;S.loja.ag=v;save();render()}
   else if(t.id==='horOn'||d.hord!==undefined||d.hori!==undefined||d.horf!==undefined)horMuda(t)
  else if(t.id==='lTempo'){S.loja.tempo=t.value.trim();save()}
  else if(t.id==='lTel'){const v=t.value.trim();if(v&&!telOk(v)){$('lTelE').textContent=TELMSG+' O número anterior continua valendo.';return}S.loja.tel=v;save();render()}
