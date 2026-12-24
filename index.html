@@ -2147,18 +2147,20 @@ function gEditar(id){const g=gastos().find(x=>x.id===id);if(!g)return;
 const gLeData=v=>{v=String(v).trim();let m;if(m=v.match(/^(\d{4})-(\d{2})-(\d{2})/))return m[0];if(m=v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/))return `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
  return +v>20000&&+v<80000?new Date(Date.UTC(1899,11,30)+Math.floor(+v)*864e5).toISOString().slice(0,10):''};
 const gLeNum=v=>/^-?\d+(\.\d+)?(e[+-]?\d+)?$/i.test(String(v).trim())?+v:numBR(v);
+/* categoria escolhida no Custo da nota; escrita igual a uma da loja, vira a da loja */
+const gLeCat=v=>{const n=txtL(String(v||'').trim(),30);return gCats().find(c=>norm(c)===norm(n))||n};
 async function gLeNota(arq){await carregaZip();const zip=await JSZip.loadAsync(await arq.arrayBuffer()),P=new DOMParser(),xml=async n=>P.parseFromString(await zip.file(n).async('string'),'application/xml');
  const wd=await xml('xl/workbook.xml'),rd=await xml('xl/_rels/workbook.xml.rels'),SS=zip.file('xl/sharedStrings.xml')?[...(await xml('xl/sharedStrings.xml')).getElementsByTagNameNS(NSX,'si')].map(si=>[...si.getElementsByTagNameNS(NSX,'t')].map(t=>t.textContent).join('')):[];
  const alvo={};for(const r of rd.getElementsByTagName('Relationship')){const t=r.getAttribute('Target');alvo[r.getAttribute('Id')]=t.startsWith('/')?t.slice(1):'xl/'+t}
  const abas=[...wd.getElementsByTagNameNS(NSX,'sheet')].map(x=>[x.getAttribute('name'),alvo[x.getAttribute('r:id')]]).filter(x=>zip.file(x[1]||'')).sort((a,b)=>(norm(b[0])==='compras')-(norm(a[0])==='compras'));
- const NOMES={d:['data'],item:['produto','item','descricao'],loja:['loja','fornecedor'],q:['quantidade','qtd'],um:['unidade','medida'],v:['valor pago','valor total','valor']};
+ const NOMES={d:['data'],item:['produto','item','descricao'],loja:['loja','fornecedor'],q:['quantidade','qtd'],um:['unidade','medida'],v:['valor pago','valor total','valor'],cat:['categoria']};
  for(const [,cam] of abas){const f=folha(await xml(cam),SS),fim=Math.min(f.ultima(0,26),5000);
   for(let n=1;n<=Math.min(fim,15);n++){const cab=Array.from({length:26},(_,c)=>norm(f.val(c,n))),C={};for(const k in NOMES)C[k]=cab.findIndex(x=>NOMES[k].includes(x));
    if(C.item<0||C.v<0)continue;const L=[];let fora=0;const vez={};
    for(let i=n+1;i<=fim;i++){const c=k=>C[k]<0?'':f.val(C[k],i),item=String(c('item')).replace(/\s+/g,' ').trim(),v=Math.round(gLeNum(c('v'))*100)/100;if(!item&&!v)continue;if(!item||!(v>0)){fora++;continue}
     const d=gLeData(c('d'))||hojeISO(),loja=txtL(String(c('loja')).trim(),60),u=norm(c('um')),q0=gLeNum(c('q')),k=marca([d,norm(item),norm(loja),q0,u,v]);vez[k]=(vez[k]||0)+1;
     const um=['g','kg'].includes(u)?'kg':['ml','l'].includes(u)?'L':'un',q=u==='g'||u==='ml'?q0/1000:q0;
-    L.push({imp:k+'#'+vez[k],d,item:item.slice(0,80),loja,v,q:q>0?Math.round(q*1e6)/1e6:0,um})}
+    L.push({imp:k+'#'+vez[k],d,item:item.slice(0,80),loja,v,q:q>0?Math.round(q*1e6)/1e6:0,um,cat:gLeCat(c('cat'))})}
    return{L,fora}}}
  return{L:[],fora:0}}
 /* categoria: a última usada para o mesmo item; se não houver, pelo nome */
@@ -2172,7 +2174,7 @@ async function gImporta(arq){if(!arq)return;let R;
  const I=R.L.map(x=>{let ja=feitos.has(x.imp);if(!ja){const k=livres.findIndex(g=>isoDe(g.t)===x.d&&norm(g.item)===norm(x.item)&&Math.abs(g.v-x.v)<.005);if(k>=0){livres.splice(k,1);ja=true}}
   /* "c/100" no nome diz quanto vem em cada caixa, quando a nota contou só as caixas */
   const m=x.um==='un'&&norm(x.item).match(/\bc\/ ?(\d{1,4})\b/),n=m?+m[1]:0,cx=n>1&&x.q>0&&x.q<n;
-  return{...x,ja,on:!ja,sug:cx,cx:cx?nIn(x.q):'',uc:cx?String(n):nIn(x.q),v:x.v.toFixed(2).replace('.',','),cat:gCatDe(x.item)}}).sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0);
+  return{...x,ja,on:!ja,sug:cx,cx:cx?nIn(x.q):'',uc:cx?String(n):nIn(x.q),v:x.v.toFixed(2).replace('.',','),cat:x.cat||gCatDe(x.item)}}).sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0);
  gConfere(I,R.fora)}
 function gConfere(I,fora){const ler=x=>({item:x.item.trim(),v:Math.round(numBR(x.v)*100)/100,cx:numBR(x.cx),uc:numBR(x.uc),um:x.um,cat:x.cat});
  const res=x=>{const g=ler(x);return `<span><b>${esc(g.item||'Sem nome')}</b><small>${esc([x.loja,ddmm(isoT(x.d))].filter(Boolean).join(', '))}</small>${x.sug?'<small class="gav">Confira a quantidade em cada caixa</small>':''}</span><b>${brl(g.v)}</b>`};
