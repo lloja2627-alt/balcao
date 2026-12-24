@@ -609,6 +609,7 @@ body:not(.cli) .chips button{border:1px solid var(--line)!important;border-radiu
 body:not(.cli) .chips button.on{background:var(--ink);color:#fffdf9;border-color:var(--ink)!important}
 .seg button[aria-pressed=true]{background:var(--card);color:var(--ink);border-color:transparent;box-shadow:var(--sh)}
 .seg button.g{border:0;background:transparent;box-shadow:none}
+@media(max-width:640px){.seg.per{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.seg.per button{padding-inline:6px}}
 .sw input{appearance:none;-webkit-appearance:none;width:48px;height:28px;border-radius:99px;background:#e2d5bf;position:relative;cursor:pointer;margin:0;flex:none;transition:background .2s}
 .sw input::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
 .sw input:checked{background:var(--ok)}.sw input:checked::after{transform:translateX(20px)}
@@ -1088,7 +1089,7 @@ const limpaItem=i=>{const p=ADM.prods.find(p=>p.id===i.pid),L=x=>Array.isArray(x
  return{pid:txtL(i.pid,60),nome:txtL(p?.nome||i.nome,80),q:Math.max(1,Math.round(numL(i.q,99))),preco:numL(i.preco,1e4),ad:L(i.ad).filter(par).map(a=>[txtL(a[0],60),numL(a[1],1e4)]),esco:L(i.esco).filter(x=>typeof x==='string').map(x=>txtL(x,120)),inc:p?.inclui||[],obs:txtL(i.obs,200)}};
 /* Cupom: c.pid vazio vale para o pedido todo; preenchido, só para aquele item. O mínimo é sempre do pedido todo. */
 const cupomBase=(c,itens)=>itens.reduce((s,i)=>s+(!c.pid||i.pid===c.pid?i.preco*i.q:0),0);
-const cupomDesc=(c,itens,taxa)=>{const b=cupomBase(c,itens);return !b?0:c.tipo==='frete'?taxa:Math.max(0,Math.min(b,c.tipo==='%'?b*c.v/100:c.v))};
+const cupomDesc=(c,itens,taxa)=>{const b=cupomBase(c,itens);return !b?0:c.tipo==='frete'?taxa:Math.max(0,Math.min(b,c.tipo==='%'?Math.round(b*c.v)/100:c.v))};
 const cupomItem=c=>c.pid?S.prods.find(p=>p.id===c.pid)?.nome||'':'';
 /* c.ate (AAAA-MM-DD, vale o dia todo), c.dias (0 = domingo) e c.max (total de usos). Vale o dia em que o pedido é entregue, na hora de Brasília.
    O banco confere as mesmas regras quando o pedido entra (confere_regras_cupom). */
@@ -1655,7 +1656,7 @@ const temFotos=()=>S.prods.filter(p=>fotoPad(p)).length>=3;
 function vCardapio(){
  const cs=cats(),list=S.prods.filter(p=>catSel==='Todas'||p.cat===catSel);
  const grupos=cs.filter(c=>list.some(p=>p.cat===c));
- return `${S===ADM?'<div class="cliban"><span>Modo teste: pedidos feitos aqui caem direto no seu painel.</span><a href="#editar">Voltar ao cardápio</a></div>':''}<section class="hero${temFotos()?' h2x':''}"><div>${temFotos()?'<span class="kick">Peça agora</span>':''}<h2>${esc(S.loja.nome)}</h2>
+ return `${S===ADM?'<div class="cliban"><span>Modo teste: pedidos feitos aqui caem direto no seu painel.</span><a href="#editar">Voltar ao cardápio</a></div>':''}<section class="hero${temFotos()?' h2x':''}"><div>${temFotos()&&(aberta(S.loja)||agHoras(S.loja).length)?'<span class="kick">Peça agora</span>':''}<h2>${esc(S.loja.nome)}</h2>
   <p>${aberta(S.loja)?(S!==ADM?(SB_ON?'Escolha, monte sua sacola e envie: o pedido chega na hora para a loja.':'Escolha, monte sua sacola e envie o pedido direto no WhatsApp da loja.'):'Peça aqui e acompanhe tudo pelo WhatsApp.'):`<strong>Fechado agora.${horFrase(S.loja)?' '+horFrase(S.loja)+'.':''}</strong> ${agHoras(S.loja).length?'Você já pode pedir e marcar a hora de receber.':'Você pode olhar o cardápio, mas os pedidos voltam quando a loja abrir.'}`}</p>
   <div class="facts">${aberta(S.loja)&&horFrase(S.loja)?`<span>${horFrase(S.loja)}</span>`:''}${atende().includes('entrega')?`<span>Entrega ${esc(S.loja.tempo)}</span>`:''}${S.loja.minimo>0?`<span>Pedido mínimo ${brl(S.loja.minimo)}</span>`:''}${S.loja.tel?`<span>${esc(S.loja.tel)}</span>`:''}${atende().includes('entrega')&&entKm(S)?`<span>Entrega ${brl(entKm(S).v)} por km</span>`:atende().includes('entrega')&&S.bairros.length&&Math.min(...S.bairros.map(b=>b[1]))>0?`<span>Taxa a partir de ${brl(Math.min(...S.bairros.map(b=>b[1])))}</span>`:''}${atende().includes('retirada')?'<span>Retirada no balcão</span>':''}</div></div>
   ${temFotos()?'<img class="heroimg" src="img/hero.webp" alt="Hambúrguer, batata frita e copo de Ativ Plus">':S.loja.ramo&&S.loja.ramo!=='pizzaria'?`<img class="heroimg" src="${IMG[ICMAP[(RAMOS[S.loja.ramo]||RAMOS.outro).ic]==='hamb'||(RAMOS[S.loja.ramo]||{}).ic==='lanche'?'combo':ICMAP[(RAMOS[S.loja.ramo]||RAMOS.outro).ic]||'prato']}" alt="">`:`<svg viewBox="0 0 320 220" aria-hidden="true"><rect x="0" y="150" width="320" height="70" rx="16" fill="#8c4a26"/><rect x="0" y="150" width="320" height="10" fill="#6b351b"/>
@@ -1729,7 +1730,9 @@ function abrirSacola(){if(enviando)return;
  const freteCls=()=>'frete'+(f.ent?.erro||f.ent?.fora?' frav':f.ent?.km?' frok':'');
  const trava=()=>enviando||S.loja.minimo-sub({itens:cart})>0||!podePedir()||!cart.length||(f.tipo==='entrega'&&!!entKm(S)&&!!(f.ent?.calc||f.ent?.fora));
  /* atualiza só a taxa e o total, sem tirar o cursor do campo que o cliente está preenchendo */
- const reTaxa=()=>{if(!$('cTotais'))return;const {o,cupMsg}=draw();if($('cFrete')){$('cFrete').innerHTML=frete();$('cFrete').className=freteCls()}$('cTotais').innerHTML=totais(o);$('cCupMsg').textContent=cupMsg;$('enviar').disabled=trava()};
+ /* cupom é um por cliente: com cupom, o WhatsApp é preciso também na retirada */
+ const telOpc=()=>f.tipo==='entrega'||cupCod()?'':' (opcional)';
+ const reTaxa=()=>{if(!$('cTotais'))return;if($('cTelO'))$('cTelO').textContent=telOpc();const {o,cupMsg}=draw();if($('cFrete')){$('cFrete').innerHTML=frete();$('cFrete').className=freteCls()}$('cTotais').innerHTML=totais(o);$('cCupMsg').textContent=cupMsg;$('enviar').disabled=trava()};
  /* sair de um campo tocando num botão dispara a mudança no meio do toque: espera o toque terminar para mexer na tela */
  const adia=fn=>{const vai=()=>setTimeout(()=>{if($('cNome')&&!enviando)fn()},0);if(dedo)addEventListener('pointerup',vai,{once:true});else vai()};
  const entCh=()=>[f.end,f.bairro,f.loc].map(x=>String(x||'').trim()).join('|');
@@ -1747,7 +1750,7 @@ function abrirSacola(){if(enviando)return;
   <div class="seg" role="group" aria-label="Como você quer receber">${tipos.map(t=>`<button type="button" data-tipo="${t}" aria-pressed="${f.tipo===t}" class="${f.tipo===t?'on':''}"> ${em3(tipoEmo[t])} ${tipoTxt[t]}</button>`).join('')}</div>
   ${quando()}
   <label>Seu nome<input id="cNome" maxlength="80" autocomplete="name" value="${esc(f.nome||'')}"></label>
-  <label>Seu WhatsApp${f.tipo==='entrega'?'':' (opcional)'}<input id="cTel" type="tel" maxlength="20" autocomplete="tel" placeholder="11 90000-0000" value="${esc(f.tel||'')}"></label>
+  <label>Seu WhatsApp<span id="cTelO">${telOpc()}</span><input id="cTel" type="tel" maxlength="20" autocomplete="tel" placeholder="11 90000-0000" value="${esc(f.tel||'')}"></label>
   ${f.tipo==='entrega'?`<label>Endereço<input id="cEnd" autocomplete="street-address" maxlength="160" ${ek?'placeholder="Rua, número e complemento"':''} value="${esc(f.end||'')}"></label>
   ${ek?`<label>Bairro<input id="cBairro" maxlength="60" autocomplete="address-level3" value="${esc(f.bairro)}"></label>`:`<label>Bairro<select id="cBairro">${S.bairros.map(b=>`<option ${b[0]===f.bairro?'selected':''}>${esc(b[0])}</option>`).join('')}</select></label>`}
   <label>Ponto de referência (opcional)<input id="cRef" maxlength="120" placeholder="Ex.: perto da padaria, portão azul" value="${esc(f.ref||'')}"></label>
@@ -1978,7 +1981,7 @@ function pdvEnviar(){
  if(P.obs.trim())itens[0].obs=[itens[0].obs,P.obs.trim()].filter(Boolean).join(' · ');
  const pass=P.tipo!=='mesa'&&P.data&&P.data<hojeISO();
  const o={id:uid(),n:S.seq++,t:pass?isoT(P.data):Date.now(),cli:P.tipo==='mesa'?'Mesa '+(+P.mesa):P.nome.trim(),tel:P.tipo==='entrega'?(P.tel||'').trim():'',tipo:P.tipo,itens,status:'preparo',pag:P.tipo==='mesa'?'Na mesa':P.pag,bairro:P.tipo==='entrega'?(P.bairro||(entKm(S)?'':S.bairros[0]?.[0])||''):'',end:P.tipo==='entrega'?(P.end||'').trim():'',ref:P.tipo==='entrega'?(P.ref||'').trim():'',loc:P.tipo==='entrega'?(P.loc||'').trim():'',taxa:P.tipo==='entrega'?pdvTaxa():0,...(P.tipo==='entrega'&&P.km&&entKm(S)?{km:P.km}:{}),desc:0,novo:1,pdv:1};if(pass){o.status='concluido';o.manual=1;delete o.novo;(o.ts={}).concluido=o.t}
- if(P.tipo==='mesa'){const n=+P.mesa;while(S.mesas.length<n)S.mesas.push({n:S.mesas.length+1,itens:[],pessoas:0,conta:false});const m=S.mesas[n-1];m.itens.push(...itens.map(i=>({...i,env:1})));if(!m.pessoas)m.pessoas=1;o.mesa=n;o.naoConta=1}
+ if(P.tipo==='mesa'){const n=+P.mesa;let m=S.mesas.find(x=>x.n===n);if(!m){m={n,itens:[],pessoas:0,conta:false};S.mesas.push(m);S.mesas.sort((x,y)=>x.n-y.n)}m.itens.push(...itens.map(i=>({...i,env:1})));if(!m.pessoas)m.pessoas=1;o.mesa=n;o.naoConta=1}
  S.orders.push(o);S.pdv={tipo:P.tipo,data:pass?P.data:'',nome:'',mesa:'',tel:'',end:'',ref:'',loc:'',bairro:entKm(S)?'':P.bairro||'',itens:[],obs:'',pag:'Pagar depois'};pdvEntN++;pdvEnt=null;save();render();
  toast(pass?`Venda #${o.n} de ${o.cli} lançada em ${ddmm(o.t)}`:`Pedido #${o.n} de ${o.cli} enviado para a cozinha`);scrollTo({top:0});
 }
@@ -2271,7 +2274,7 @@ let relDe='',relAte='';
 const D1=864e5,d0=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()};
 const ddmm=t=>{const d=new Date(t);return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')};
 const ddmmaa=t=>ddmm(t)+'/'+new Date(t).getFullYear();
-function faixa(per){const t=d0();if(per==='data'){const a=relDe?isoT(relDe,new Date().setHours(0,0,0,0)):t-6*D1,b=(relAte?isoT(relAte,new Date().setHours(0,0,0,0)):t)+D1,n=Math.round((b-a)/D1);return[a,b,a-n*D1,a,n===1?'em '+ddmmaa(a):`de ${ddmmaa(a)} a ${ddmmaa(b-D1)}`,`os ${n} dia${n===1?'':'s'} anteriores`]}return{hoje:[t,t+D1,t-D1,t,'hoje','ontem'],ontem:[t-D1,t,t-2*D1,t-D1,'ontem','anteontem'],'7':[t-6*D1,t+D1,t-13*D1,t-6*D1,'nos últimos 7 dias','os 7 dias anteriores'],'30':[t-29*D1,t+D1,t-59*D1,t-29*D1,'nos últimos 30 dias','os 30 dias anteriores'],tudo:[0,Infinity,null,null,'desde o início','']}[per]}
+function faixa(per){const t=d0();if(per==='data'){const b=(relAte?isoT(relAte,new Date().setHours(0,0,0,0)):t)+D1,a=relDe?isoT(relDe,new Date().setHours(0,0,0,0)):b-7*D1,n=Math.round((b-a)/D1);return[a,b,a-n*D1,a,n===1?'em '+ddmmaa(a):`de ${ddmmaa(a)} a ${ddmmaa(b-D1)}`,`os ${n} dia${n===1?'':'s'} anteriores`]}return{hoje:[t,t+D1,t-D1,t,'hoje','ontem'],ontem:[t-D1,t,t-2*D1,t-D1,'ontem','anteontem'],'7':[t-6*D1,t+D1,t-13*D1,t-6*D1,'nos últimos 7 dias','os 7 dias anteriores'],'30':[t-29*D1,t+D1,t-59*D1,t-29*D1,'nos últimos 30 dias','os 30 dias anteriores'],tudo:[0,Infinity,null,null,'desde o início','']}[per]}
 const catDe=i=>S.prods.find(p=>p.id===i.pid)?.cat||'Sem categoria';
 function calcRel(a,b){
  const os=S.orders.filter(o=>o.t>=a&&o.t<b&&!o.naoConta),ok=os.filter(o=>o.status!=='cancelado');
@@ -2325,7 +2328,7 @@ function vRel(){avPuxa();
  const ent=R.ok.filter(o=>o.tipo==='entrega'),bai=agr(ent,o=>o.bairro||'Sem bairro',total).slice(0,8),baiN=Object.fromEntries(agr(ent,o=>o.bairro||'Sem bairro',()=>1));
  const gIt=agr(R.gs,g=>g.item.trim().toLowerCase().replace(/^./,c=>c.toUpperCase()),g=>g.v).slice(0,8);
  return `<div class="h2row"><div><h2>${R.n?`${brl(R.fat)} em vendas ${F[4]}`:`Nenhuma venda ${F[4]}`}</h2>${R.n&&P&&P.fat?`<p class="note" style="margin:6px 0 0">${dt.replace('período anterior',F[5])}</p>`:''}</div>
-  <div style="display:grid;gap:8px;justify-items:end"><div class="seg">${PER.map(p=>`<button type="button" data-per="${p[0]}" class="${p[0]===periodo?'on':''}" aria-pressed="${p[0]===periodo}">${p[1]}</button>`).join('')}</div>
+  <div style="display:grid;gap:8px;justify-items:end"><div class="seg per">${PER.map(p=>`<button type="button" data-per="${p[0]}" class="${p[0]===periodo?'on':''}" aria-pressed="${p[0]===periodo}">${p[1]}</button>`).join('')}</div>
   ${periodo==='data'?`<div class="relDatas"><label>De<input type="date" id="relDe" max="${hojeISO()}" value="${esc(relDe||new Date(F[0]).toLocaleDateString('sv'))}"></label><label>Até<input type="date" id="relAte" max="${hojeISO()}" value="${esc(relAte||new Date(F[1]-D1).toLocaleDateString('sv'))}"></label></div>`:''}</div></div>
  <div class="exp" style="margin-bottom:14px"><button type="button" class="p" id="xlsx">Baixar relatório em Excel</button><button type="button" class="g" id="psem">Baixar planilha semanal</button><button type="button" class="g" id="psemUp">Atualizar minha planilha</button><input type="file" id="psemArq" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden><button type="button" class="g" id="xcopy">Copiar pedidos para colar no Excel</button>
   ${S.orders.length<15&&!demo?'<button type="button" class="g" id="demo">Simular 30 dias de vendas (exemplo)</button>':''}${demo?'<button type="button" class="g" id="demoX">Apagar vendas simuladas</button>':''}</div>
@@ -2341,7 +2344,7 @@ function vRel(){avPuxa();
   <div class="kpi"><span>Cancelamentos</span><b>${R.canc}</b><small>${pct(R.pcanc)} dos pedidos</small></div>
   <div class="kpi"><span>Clientes que voltaram</span><b>${R.volta}</b><small>de ${R.clientes} clientes identificados</small></div>
   <div class="kpi"><span>Taxas de entrega</span><b>${brl(R.taxas)}</b><small>${R.ok.filter(o=>o.tipo==='entrega').length} entregas</small></div>
-  <div class="kpi"><span>Descontos dados</span><b>${brl(R.descs)}</b><small>${R.ok.filter(o=>o.desc>0).length} pedidos com cupom</small></div>
+  <div class="kpi"><span>Descontos dados</span><b>${brl(R.descs)}</b><small>${(n=>n+(n===1?' pedido':' pedidos'))(R.ok.filter(o=>o.desc>0).length)} com cupom</small></div>
  </div>
  <div class="card wide"><h3>${porHora?'Faturamento por hora':'Faturamento por dia'}</h3><p class="sub">${melhor&&melhor.v?`Melhor ${porHora?'hora':'dia'}: ${esc(melhor.l)}, com ${brl(melhor.v)}`:'Passe o dedo ou o mouse nas barras para ver os valores'}</p>
   ${vbars(ser,brl,x=>`${x.l}: ${brl(x.v)} · ${x.n} pedido${x.n===1?'':'s'}`)}</div>
