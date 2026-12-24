@@ -1093,12 +1093,21 @@ const cupomDesc=(c,itens,taxa)=>{const b=cupomBase(c,itens);return !b?0:c.tipo==
 const cupomItem=c=>c.pid?S.prods.find(p=>p.id===c.pid)?.nome||'':'';
 /* c.ate (AAAA-MM-DD, vale o dia todo), c.dias (0 = domingo) e c.max (total de usos). Vale o dia em que o pedido é entregue, na hora de Brasília.
    O banco confere as mesmas regras quando o pedido entra (confere_regras_cupom). */
-const cupUsos=c=>ADM.orders.filter(o=>o.sbId&&o.status!=='cancelado'&&(o.cupom||'').trim().toUpperCase()===c.cod).length;
+/* o pedido colado do WhatsApp já entrou pelo link: não conta de novo */
+const cupUsos=c=>ADM.orders.filter(o=>o.origem!=='whatsapp'&&o.status!=='cancelado'&&(o.cupom||'').trim().toUpperCase()===c.cod).length;
 const cupAcabou=c=>!!c.acabou||(S===ADM&&c.max>0&&cupUsos(c)>=c.max);
 const diaBr=t=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).format(t);
 const cupAte=c=>c.ate.slice(8)+'/'+c.ate.slice(5,7);
 const cupDias=c=>{const L=[1,2,3,4,5,6,0].filter(d=>c.dias.includes(d)).map(d=>DIAS[d]);return L.length>1?L.slice(0,-1).join(', ')+' e '+L.at(-1):L[0]};
 const cupFora=(c,t)=>c.ate&&diaBr(t)>c.ate?`Este cupom valia até ${cupAte(c)}.`:c.dias&&!c.dias.includes(Math.floor(horW(t)/1440))?`Este cupom vale só para pedidos de ${cupDias(c)}.`:'';
+const cupJaUsou=(cod,o)=>{const tel=waNum(o.tel);return tel?ADM.orders.filter(x=>x!==o&&x.status!=='cancelado'&&(x.cupom||'').trim().toUpperCase()===cod&&waNum(x.tel)===tel).length:0};
+const cupOpt=(c,sel)=>`<option value="${esc(c.cod)}" ${c.cod===sel?'selected':''}>${esc(c.cod)} – ${c.tipo==='%'?esc(c.v)+'% de desconto':c.tipo==='frete'?'frete grátis':brl(c.v)+' de desconto'}</option>`;
+/* Cupom lançado pela loja no Balcão ou em Ajustar, com as regras do link do cliente. era: o pedido já tinha este cupom, então o uso já foi contado */
+function cupNoPedido(c,o,itens,taxa,era){const n=m=>({d:0,m}),fora=cupFora(c,o.t);if(!itens.length)return n('');
+ if(!era&&cupJaUsou(c.cod,o))return n('Este cliente já usou este cupom em outro pedido. Cada cliente usa 1 vez.');if(!era&&cupAcabou(c))return n('Este cupom já acabou.');if(fora)return n(fora);
+ if(sub({itens})<c.min)return n(`Vale para pedidos a partir de ${brl(c.min)} em itens.`);if(!cupomBase(c,itens))return n(cupomItem(c)?`Este cupom vale só para ${cupomItem(c)}.`:'Este cupom vale para um item que saiu do cardápio.');
+ if(c.tipo==='frete'&&(o.tipo!=='entrega'||!taxa))return n('Este cupom é de frete grátis, e este pedido não tem taxa de entrega.');
+ const d=cupomDesc(c,itens,taxa);return{d,m:`Cupom aplicado${c.pid&&c.tipo!=='frete'?' em '+cupomItem(c):''}: −${brl(d)}${era||waNum(o.tel)?'':'. Pedido sem WhatsApp: não dá para saber se o cliente já usou.'}`}}
 /* total pelo cardápio deste painel; avisa quando o pedido chega mais barato */
 function valorCardapio(o){let s=0;const T=o.cr||o.t||Date.now();const its=[];for(const i of o.itens){const p=ADM.prods.find(p=>p.id===i.pid);if(!p)return null;const la=adDe(p,1);const preco=Math.min(precoDe(p,T),precoDe(p,T-12e4))+i.ad.reduce((t,a)=>t+(+la.find(x=>x[0]===a[0])?.[1]||0),0);s+=preco*i.q;its.push({pid:i.pid,q:i.q,preco})}
  const ek=entKm(ADM),taxa=o.tipo!=='entrega'?0:ek?(o.km?taxaKm(ek,o.km):0):+(ADM.bairros.find(b=>b[0]===o.bairro)?.[1]||0),c=ADM.cupons.find(c=>c.cod===o.cupom.trim().toUpperCase());
@@ -1116,7 +1125,7 @@ function confPedido(o){const R=[],vc=valorCardapio(o);
  /* 2 minutos de folga para quem já estava com a sacola aberta. No agendado, conta também a hora da entrega */
  const T=o.cr||o.t||Date.now(),hf=o.itens.map(i=>ADM.prods.find(p=>p.id===i.pid)).filter(p=>p?.hr&&(!(regOk(p.hr,T)||regOk(p.hr,T-12e4))||(o.ag&&!regOk(p.hr,o.ag)))).map(p=>`${p.nome} (só ${regTxt(p.hr)})`);if(hf.length)R.push(`Fora do dia ou da hora de venda: ${[...new Set(hf)].slice(0,3).join(', ')}.`);
  if(est.length)R.push(`Não está no cardápio: ${[...new Set(est)].slice(0,3).join(', ')}. Confira o valor antes de aceitar.`);
- const cod=o.cupom.trim().toUpperCase();if(cod){const tel=waNum(o.tel),n=tel?ADM.orders.filter(x=>x!==o&&x.status!=='cancelado'&&(x.cupom||'').trim().toUpperCase()===cod&&waNum(x.tel)===tel).length:0;
+ const cod=o.cupom.trim().toUpperCase();if(cod){const tel=waNum(o.tel),n=cupJaUsou(cod,o);
   if(n)R.push(`Cupom ${cod} já usado ${n===1?'1 vez':n+' vezes'} por este WhatsApp.`);else if(!tel)R.push(`Cupom ${cod} sem WhatsApp: não dá para saber se o cliente já usou.`)}
  const ce=confEntrega(o);if(ce)R.push(ce);return R.join(' ')}
 async function sbCupom(cod){const sb=await sbP();if(!sb||!LOJA_ID)throw 0;const {data,error}=await sb.rpc('cupom_da_loja',{p_loja:LOJA_ID,p_cod:cod});if(error)throw error;return data?formCupom(data):null}
@@ -1451,17 +1460,22 @@ function colarPedido(){
 function ajustar(id){
  const o=S.orders.find(x=>x.id===id);if(!o)return;
  const w=JSON.parse(JSON.stringify(o.itens));let tx=o.taxa||0,ds=o.desc||0,ab=-1;
+ /* cp: cupom escolhido. auto: o desconto sai do cupom e acompanha os itens e a taxa; escrever no campo Desconto desliga */
+ const cp0=(o.cupom||'').trim().toUpperCase();let cp=cp0,cv=null;const cupV=()=>{const c=S.cupons.find(c=>c.cod===cp);return c?cupNoPedido(c,o,w,tx,cp===cp0):null};
+ let auto=!!cp&&ds>0&&cupV()?.d===ds;
+ const cupMsg=()=>!cp?'':!cv?'Este cupom foi apagado em Minha loja. O desconto fica como está.':auto?cv.m:cv.d&&cv.d!==ds?`Desconto escrito à mão. Pelo cupom seria −${brl(cv.d)}.`:cv.d?cv.m:'';
  const laI=i=>adDe(S.prods.find(p=>p.id===i.pid)),ctI=(i,l)=>l.map(a=>(i.ad||[]).filter(x=>x[0]===a[0]).length);
  const html=()=>`<div class="mb"><h2>Ajustar pedido #${o.n}</h2><p class="note" style="margin:0">${esc(o.cli)} · ${tipoTxt[o.tipo]}${o.mesa?' '+esc(o.mesa):''}</p>
   ${w.map((i,k)=>`<div class="li"><div><b>${esc(i.nome)}</b>${xt(i).length?`<div class="note">${xt(i).map(esc).join(' · ')}</div>`:''}<div class="note">${brl(i.preco)} cada</div></div><div class="qty"><button type="button" data-aj="${k}" data-d="-1" aria-label="Menos ${esc(i.nome)}">−</button><span>${i.q}</span><button type="button" data-aj="${k}" data-d="1" aria-label="Mais ${esc(i.nome)}">+</button></div></div>${laI(i).length?`<div class="acad"><button type="button" class="acb" data-ajad="${k}" aria-expanded="${ab===k}" aria-label="Adicionais de ${esc(i.nome)}: ${esc(adRes(i.ad))}"><span><b>Adicionais</b><small>${esc(adRes(i.ad))}</small></span>${ACH}</button>${ab===k?`${i.q>1?`<div class="note">Os adicionais vão em cada uma das ${i.q} unidades.</div>`:''}${(l=>adLinhas(l,ctI(i,l)))(laI(i))}`:''}</div>`:''}`).join('')||'<div class="empty"><img class="e3" src="img/emoji/1f6cd-fe0f.webp" alt="" onerror="this.remove()">Pedido sem itens</div>'}
   <div class="grid" style="grid-template-columns:minmax(0,1fr) 76px;align-items:end"><label>Pôr mais um item<select id="ajP">${cats().map(c=>`<optgroup label="${esc(c)}">${S.prods.filter(p=>p.cat===c).map(p=>`<option value="${esc(p.id)}">${esc(p.nome)} – ${brl(precoDe(p))}</option>`).join('')}</optgroup>`).join('')}</select></label><label>Qtd.<input id="ajQ" type="number" min="1" value="1" inputmode="numeric"></label></div>
   <button type="button" class="g" id="ajAdd">Adicionar ao pedido</button>
+  ${S.cupons.length||cp?`<div><label>Cupom<select id="ajC" aria-describedby="ajCM"><option value="">Sem cupom</option>${cp&&!S.cupons.some(c=>c.cod===cp)?`<option value="${esc(cp)}" selected>${esc(cp)}</option>`:''}${S.cupons.map(c=>cupOpt(c,cp)).join('')}</select></label><div class="note" id="ajCM" role="status" style="margin-top:8px">${esc(cupMsg())}</div></div>`:''}
   <div class="grid" style="grid-template-columns:1fr 1fr"><label>Taxa de entrega (R$)<input id="ajT" type="number" step="0.5" min="0" value="${tx}"></label><label>Desconto (R$)<input id="ajD" type="number" step="0.5" min="0" value="${ds}"></label></div>
   <div class="tot"><span>Novo total</span><span>${brl(total({itens:w,taxa:tx,desc:ds}))}</span></div>
   ${pode('pedidos_excluir')?'<button type="button" class="g" id="ajDel" style="color:var(--red)">Excluir este pedido</button>':''}</div>
   <div class="mf"><button type="button" class="g" id="dlgX">Cancelar</button><button type="button" class="p" id="ajOk" ${w.length?'':'disabled'}>Salvar ajuste</button></div>`;
- const re=()=>{const pv=$('ajP')?.value;$('dlgBody').innerHTML=html();if(pv&&$('ajP'))$('ajP').value=pv};re();
- $('dlgBody').onchange=e=>{if(e.target.id==='ajT'){tx=Math.max(0,+e.target.value||0);re()}else if(e.target.id==='ajD'){ds=Math.max(0,+e.target.value||0);re()}};
+ const re=()=>{const pv=$('ajP')?.value;cv=cupV();if(auto)ds=cv?.d||0;$('dlgBody').innerHTML=html();if(pv&&$('ajP'))$('ajP').value=pv};re();
+ $('dlgBody').onchange=e=>{if(e.target.id==='ajT'){tx=Math.max(0,+e.target.value||0);re()}else if(e.target.id==='ajD'){ds=Math.max(0,+e.target.value||0);auto=false;re()}else if(e.target.id==='ajC'){if(cp&&!e.target.value)ds=0;cp=e.target.value;auto=!!cp;re();$('ajC').focus()}};
  $('dlgBody').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.aj!==undefined){const k=+b.dataset.aj;w[k].q+=+b.dataset.d;if(w[k].q<1){w.splice(k,1);ab=-1}re()}
   else if(b.dataset.ajad!==undefined){const k=+b.dataset.ajad;ab=ab===k?-1:k;re();$('dlgBody').querySelector(`[data-ajad="${k}"]`)?.focus()}
@@ -1471,7 +1485,7 @@ function ajustar(id){
   else if(b.id==='ajAdd'){const p=S.prods.find(x=>x.id===$('ajP').value);if(!p)return;const q=Math.max(1,+$('ajQ').value||1),i=w.find(x=>x.pid===p.id&&!x.esco?.length&&!x.ad?.length&&!x.obs);if(i)i.q+=q;else w.push({pid:p.id,nome:p.nome,inc:p.inclui||[],q,ad:[],esco:[],preco:precoDe(p)});re()}
   else if(b.id==='dlgX')$('dlg').close();
   else if(b.id==='ajDel'){$('dlg').close();excluirPedido(o.id)}
-  else if(b.id==='ajOk'){const bk={i:o.itens,t:o.taxa,d:o.desc};o.itens=w;o.taxa=tx;o.desc=ds;o.ajuste=Date.now();save();$('dlg').close();render();toast(`Pedido #${o.n} ajustado: ${brl(total(o))}`,()=>{o.itens=bk.i;o.taxa=bk.t;o.desc=bk.d})}};
+  else if(b.id==='ajOk'){const bk={i:o.itens,t:o.taxa,d:o.desc,c:o.cupom};/* cupom que não deu desconto não fica marcado como usado */if(cp!==cp0||ds!==(o.desc||0))o.cupom=cp&&ds>0&&(cp===cp0||cv?.d)?cp:'';o.itens=w;o.taxa=tx;o.desc=ds;o.ajuste=Date.now();save();$('dlg').close();render();toast(`Pedido #${o.n} ajustado: ${brl(total(o))}`,()=>{o.itens=bk.i;o.taxa=bk.t;o.desc=bk.d;o.cupom=bk.c})}};
  $('dlg').showModal();
 }
 
@@ -1934,7 +1948,12 @@ const pdv=()=>{const P=S.pdv||(S.pdv={tipo:'balcao',nome:'',mesa:'',itens:[],obs
 let pdvEnt=null,pdvEntN=0;
 const pdvEntTxt=()=>!pdvEnt?'Se já souber o valor, escreva direto no campo da taxa.':pdvEnt.calc?'Calculando…':pdvEnt.erro==='falta'?'Escreva o endereço e o bairro, ou cole a localização.':pdvEnt.erro==='nada'?'Não achamos esse endereço no mapa. Confira a rua e o bairro, ou escreva a taxa.':pdvEnt.erro?'Sem resposta do mapa agora. Tente de novo ou escreva a taxa.':`${kmTxt(pdvEnt.km)} da loja${pdvEnt.aprox?' (aproximado)':''}.${pdvEnt.onde?' Achamos: '+esc(pdvEnt.onde)+'.':''}${pdvEnt.fora?' <b>Fora da sua área de entrega.</b>':''}`;
 const pdvEntLimpa=()=>{const P=pdv();pdvEntN++;pdvEnt=null;if(P.km){delete P.km;delete P.taxa;if($('pdvTx'))$('pdvTx').value=''}if($('pdvEntMsg'))$('pdvEntMsg').innerHTML=pdvEntTxt();if($('pdvCalc'))$('pdvCalc').disabled=false;pdvTot()};
-const pdvTot=()=>{if(!$('pdvTotV'))return;const t=pdvTaxa();$('pdvTaxaV').textContent=brl(t);$('pdvTotV').textContent=brl(pdv().itens.reduce((s,i)=>s+i.preco*i.q,0)+t)};
+/* data de venda passada, ou vazio para hoje */
+const pdvPass=()=>{const P=pdv();return P.tipo!=='mesa'&&P.data&&P.data<hojeISO()?P.data:''};
+const pdvCup=()=>{const P=pdv(),c=P.tipo!=='mesa'&&P.cupom?S.cupons.find(c=>c.cod===P.cupom):null,d=pdvPass();if(!c||!P.itens.length)return{d:0,m:'',cod:''};
+ const x=cupNoPedido(c,{t:d?isoT(d):Date.now(),tel:P.tipo==='entrega'?P.tel||'':'',tipo:P.tipo},P.itens,P.tipo==='entrega'?pdvTaxa():0);return x.d?{...x,cod:c.cod}:{...x,m:x.m+' O pedido segue sem o desconto.',cod:''}};
+const pdvTot=()=>{if(!$('pdvTotV'))return;const P=pdv(),t=P.tipo==='entrega'?pdvTaxa():0,c=pdvCup();if($('pdvTaxaV'))$('pdvTaxaV').textContent=brl(t);if($('pdvCupM')){$('pdvCupM').textContent=c.m;$('pdvDescL').hidden=!c.d;$('pdvDescV').textContent='−'+brl(c.d)}
+ $('pdvTotV').textContent=brl(total({itens:P.itens,taxa:t,desc:c.d}))};
 function pdvCalcula(){const P=pdv(),e=entKm(S);if(!e)return;const d={end:P.end||'',bairro:P.bairro||'',loc:P.loc||''};
  if(!coordDe(d.loc)&&(d.end.trim().length<4||!d.bairro.trim())){pdvEnt={erro:'falta'};render();return}
  const n=++pdvEntN;pdvEnt={calc:1};render();
@@ -1944,7 +1963,7 @@ function vBalcao(){
  const P=pdv(),q=pdvBusca.toLowerCase();
  const list=S.prods.filter(p=>vende(p)&&(pdvCat==='Todas'||p.cat===pdvCat)&&(!q||p.nome.toLowerCase().includes(q)));
  const qtd=id=>P.itens.filter(i=>i.pid===id).reduce((s,i)=>s+i.q,0);
- const tot=P.itens.reduce((s,i)=>s+i.preco*i.q,0);
+ const tot=P.itens.reduce((s,i)=>s+i.preco*i.q,0),cu=pdvCup();
  const mesaAt=P.tipo==='mesa'&&+P.mesa?S.mesas.find(m=>m.n===+P.mesa):null;
  const hoje=S.orders.filter(o=>(o.tipo==='balcao'||o.tipo==='mesa'||o.pdv)&&dayKey(o.t)===dayKey(Date.now())&&!['concluido','cancelado'].includes(o.status)).sort((a,b)=>b.t-a.t);
  return `<div class="h2row"><h2>Anotar pedido</h2></div>
@@ -1962,8 +1981,10 @@ function vBalcao(){
   ${P.tipo!=='mesa'?`<label>Data do pedido<input id="pdvData" type="date" max="${hojeISO()}" value="${esc(P.data&&P.data<hojeISO()?P.data:hojeISO())}"></label>${P.data&&P.data<hojeISO()?`<div class="pdvdt">Lançando venda do dia ${ddmmaa(isoT(P.data))}. Ela entra direto como concluída no relatório. <button type="button" class="g" id="pdvHoje" style="min-height:40px;padding:4px 12px">Voltar para hoje</button></div>`:''}`:''}
   <label>Observação do pedido<input id="pdvObs" value="${esc(P.obs)}" placeholder="Ex.: X-Tudo sem cebola"></label>
   ${P.tipo!=='mesa'?`<label>Pagamento<select id="pdvPag">${PG.map(x=>`<option value="${x}" ${x===P.pag?'selected':''}>${pgEmo(x)} ${x}</option>`).join('')}</select></label>`:''}
+  ${P.tipo!=='mesa'&&S.cupons.length?`<div><label>Cupom<select id="pdvCupom" aria-describedby="pdvCupM"><option value="">Sem cupom</option>${S.cupons.map(c=>cupOpt(c,P.cupom)).join('')}</select></label><div class="note" id="pdvCupM" role="status" style="margin-top:8px">${esc(cu.m)}</div></div>`:''}
   ${P.tipo==='entrega'?`<div class="note" style="display:flex;justify-content:space-between"><span>Taxa de entrega</span><span id="pdvTaxaV">${brl(pdvTaxa())}</span></div>`:''}
-  <div class="big-tot"><span style="font-size:18px">Total</span><span id="pdvTotV">${brl(tot+(P.tipo==='entrega'?pdvTaxa():0))}</span></div>
+  ${P.tipo!=='mesa'&&S.cupons.length?`<div class="note" id="pdvDescL" ${cu.d?'':'hidden'}><span style="display:flex;justify-content:space-between"><span>Desconto</span><span id="pdvDescV">−${brl(cu.d)}</span></span></div>`:''}
+  <div class="big-tot"><span style="font-size:18px">Total</span><span id="pdvTotV">${brl(total({itens:P.itens,taxa:P.tipo==='entrega'?pdvTaxa():0,desc:cu.d}))}</span></div>
   <div class="note" id="pdvErr"></div>
   <div class="tools"><button type="button" class="g" id="pdvLimpa" ${P.itens.length?'':'disabled'}>Limpar</button><button type="button" class="p" id="pdvEnvia" style="flex:1" ${P.itens.length?'':'disabled'}>${P.tipo!=='mesa'&&P.data&&P.data<hojeISO()?'Lançar venda de '+ddmm(isoT(P.data)):'Enviar para a cozinha'}</button></div>
  </aside></div>
@@ -1979,8 +2000,8 @@ function pdvEnviar(){
  if(P.tipo==='mesa'&&!(+P.mesa>0)){$('pdvErr').textContent='Escreva o número da mesa.';$('pdvMesa').focus();return}
  const itens=P.itens.map(i=>({...i,obs:i.obs||''}));
  if(P.obs.trim())itens[0].obs=[itens[0].obs,P.obs.trim()].filter(Boolean).join(' · ');
- const pass=P.tipo!=='mesa'&&P.data&&P.data<hojeISO();
- const o={id:uid(),n:S.seq++,t:pass?isoT(P.data):Date.now(),cli:P.tipo==='mesa'?'Mesa '+(+P.mesa):P.nome.trim(),tel:P.tipo==='entrega'?(P.tel||'').trim():'',tipo:P.tipo,itens,status:'preparo',pag:P.tipo==='mesa'?'Na mesa':P.pag,bairro:P.tipo==='entrega'?(P.bairro||(entKm(S)?'':S.bairros[0]?.[0])||''):'',end:P.tipo==='entrega'?(P.end||'').trim():'',ref:P.tipo==='entrega'?(P.ref||'').trim():'',loc:P.tipo==='entrega'?(P.loc||'').trim():'',taxa:P.tipo==='entrega'?pdvTaxa():0,...(P.tipo==='entrega'&&P.km&&entKm(S)?{km:P.km}:{}),desc:0,novo:1,pdv:1};if(pass){o.status='concluido';o.manual=1;delete o.novo;(o.ts={}).concluido=o.t}
+ const pass=pdvPass(),cu=pdvCup();
+ const o={id:uid(),n:S.seq++,t:pass?isoT(P.data):Date.now(),cli:P.tipo==='mesa'?'Mesa '+(+P.mesa):P.nome.trim(),tel:P.tipo==='entrega'?(P.tel||'').trim():'',tipo:P.tipo,itens,status:'preparo',pag:P.tipo==='mesa'?'Na mesa':P.pag,bairro:P.tipo==='entrega'?(P.bairro||(entKm(S)?'':S.bairros[0]?.[0])||''):'',end:P.tipo==='entrega'?(P.end||'').trim():'',ref:P.tipo==='entrega'?(P.ref||'').trim():'',loc:P.tipo==='entrega'?(P.loc||'').trim():'',taxa:P.tipo==='entrega'?pdvTaxa():0,...(P.tipo==='entrega'&&P.km&&entKm(S)?{km:P.km}:{}),desc:cu.d,cupom:cu.cod,novo:1,pdv:1};if(pass){o.status='concluido';o.manual=1;delete o.novo;(o.ts={}).concluido=o.t}
  if(P.tipo==='mesa'){const n=+P.mesa;let m=S.mesas.find(x=>x.n===n);if(!m){m={n,itens:[],pessoas:0,conta:false};S.mesas.push(m);S.mesas.sort((x,y)=>x.n-y.n)}m.itens.push(...itens.map(i=>({...i,env:1})));if(!m.pessoas)m.pessoas=1;o.mesa=n;o.naoConta=1}
  S.orders.push(o);S.pdv={tipo:P.tipo,data:pass?P.data:'',nome:'',mesa:'',tel:'',end:'',ref:'',loc:'',bairro:entKm(S)?'':P.bairro||'',itens:[],obs:'',pag:'Pagar depois'};pdvEntN++;pdvEnt=null;save();render();
  toast(pass?`Venda #${o.n} de ${o.cli} lançada em ${ddmm(o.t)}`:`Pedido #${o.n} de ${o.cli} enviado para a cozinha`);scrollTo({top:0});
@@ -2668,7 +2689,7 @@ const GUIA=[
   p:['Toque num produto, use o + para pôr adicionais (bacon, ovo, cheddar) e escrever uma observação ("sem cebola").','Escolha a quantidade e toque em Adicionar. A sacola aparece embaixo da tela.','Na sacola, escolha Entrega ou Retirada. Na entrega, a taxa sai pelo bairro ou pela distância, como você escolher em Minha loja.','Preencha nome, WhatsApp e endereço, escolha o pagamento e, se tiver, o cupom.','Toque em Fazer pedido. No link do cliente, o pedido vai para o WhatsApp da loja; no teste, cai direto em Pedidos.'],
   dica:'Teste você mesmo: faça um pedido como se fosse cliente e veja ele chegar no painel.'},
  {v:'balcao',t:'Anotar pedido no balcão',d:'Para quem pede pessoalmente ou por telefone: retirada no balcão ou delivery.',
-  p:['Toque nos produtos: cada toque soma 1. Use a busca para achar rápido.','Escolha Retirada no balcão (escreva o nome) ou Delivery (nome, endereço e bairro: a taxa entra pelo bairro, ou toque em Calcular entrega se você cobra por km).','Ajuste quantidades com − e + e escreva uma observação, se precisar.','Toque em Enviar para a cozinha. O pedido aparece em Pedidos, já em preparo.','Na mesa, os itens também entram na conta da mesa. Feche em Mesas quando o cliente pedir a conta.'],
+  p:['Toque nos produtos: cada toque soma 1. Use a busca para achar rápido.','Escolha Retirada no balcão (escreva o nome) ou Delivery (nome, endereço e bairro: a taxa entra pelo bairro, ou toque em Calcular entrega se você cobra por km).','Ajuste quantidades com − e + e escreva uma observação, se precisar. Se o cliente tiver um cupom, escolha em Cupom.','Toque em Enviar para a cozinha. O pedido aparece em Pedidos, já em preparo.','Na mesa, os itens também entram na conta da mesa. Feche em Mesas quando o cliente pedir a conta.'],
   dica:'Chame o cliente pelo nome quando o pedido ficar pronto: o nome aparece grande no painel.'},
  {v:'pedidos',t:'Cuidar dos pedidos',d:'Cada pedido anda da esquerda para a direita, coluna por coluna.',
   p:['Pedido do link toca um som até alguém ver. Deixe o painel aberto e a tela ligada para ouvir. A chave Som de pedido novo vale só para aquele aparelho.','Em Novos, confira os itens, toque em Aceitar e escolha em quanto tempo fica pronto ou chega. O cliente vê a hora na tela do pedido, e você muda quando quiser.','Precisou cancelar? Escolha o motivo: ele aparece para o cliente.','Pedido agendado: ligue em Minha loja, no Horário de funcionamento. Depois de aceito, ele espera em Agendados e passa sozinho para Em preparo, com aviso.','Em Em preparo, quando ficar pronto, toque em Saiu para entrega (ou Pronto, na retirada).','Quando o cliente receber, toque em Entregue ou Retirado.','Errou? Use Desfazer na mensagem que aparece embaixo.','Imprimir abre a impressão do aparelho com a comanda na largura da bobina. Escolha antes o papel, 80 ou 58 mm, no alto da tela.','Copiar comanda copia o pedido inteiro para mandar ao motoboy.'],
@@ -2710,7 +2731,7 @@ function vComo(){
  <div class="flow"><span>Cliente pede no cardápio</span><b>→</b><span>Você aceita no painel</span><b>→</b><span>Robô avisa no WhatsApp</span><b>→</b><span>Entrega</span><b>→</b><span>Venda no relatório</span></div>
  <div class="steps">${GUIA.filter(g=>(g.v!=='mesas'||usaMesa())&&veTela(g.v)).map((g,i)=>`<article class="step"><h3><span>${i+1}</span>${g.t}</h3><p>${g.d}</p><ol>${g.p.map(x=>`<li>${x}</li>`).join('')}</ol><div class="dica"><strong>Dica:</strong> ${g.dica}</div><button type="button" class="g" data-ir="${g.v}">Abrir esta parte</button></article>`).join('')}</div>
  <h3 style="font-size:24px;margin:26px 0 10px">Perguntas comuns</h3>
- <div class="grid">${[['Qual link mando para o cliente?','Em Cardápio e ajustes fica o Link do cliente: ele mostra só o cardápio e a sacola, e o pedido chega no WhatsApp da loja. O link da loja (este) tem tudo e não deve ir para clientes. Quando o pedido chegar no WhatsApp, use Colar pedido do WhatsApp na aba Pedidos.'],['Errei um item do pedido. Como corrijo?','Na aba Pedidos, toque em Ajustar no pedido: mude quantidades, tire ou ponha itens, mude a taxa e o desconto, ou exclua o pedido.'],['Como mudo o ramo ou passo a vender combos?','Em Cardápio e ajustes, toque em Refazer cadastro da loja, ou crie combos com o botão Novo combo sem perder nada.'],['Onde ficam meus dados?','Na nuvem, no banco de dados da loja. Entre com o mesmo login em outro aparelho e tudo aparece lá. A nuvem no topo mostra se está salvo; clique nela para sincronizar na hora.'],['Os pedidos de exemplo atrapalham?','Apague em Cardápio e ajustes → Apagar pedidos e conversas. Dá para desfazer logo em seguida.'],['O WhatsApp manda mensagem de verdade?','Ainda não: é uma simulação para testar o atendimento. Mandar de verdade exige ligar uma conta do WhatsApp Business.'],['Apaguei algo sem querer','Logo depois de apagar aparece o botão Desfazer embaixo da tela.']].map(q=>`<details class="card"><summary><strong>${q[0]}</strong></summary><p>${q[1]}</p></details>`).join('')}</div>`;
+ <div class="grid">${[['Qual link mando para o cliente?','Em Cardápio e ajustes fica o Link do cliente: ele mostra só o cardápio e a sacola, e o pedido chega no WhatsApp da loja. O link da loja (este) tem tudo e não deve ir para clientes. Quando o pedido chegar no WhatsApp, use Colar pedido do WhatsApp na aba Pedidos.'],['Errei um item do pedido. Como corrijo?','Na aba Pedidos, toque em Ajustar no pedido: mude quantidades, tire ou ponha itens, lance um cupom, mude a taxa e o desconto, ou exclua o pedido.'],['Como mudo o ramo ou passo a vender combos?','Em Cardápio e ajustes, toque em Refazer cadastro da loja, ou crie combos com o botão Novo combo sem perder nada.'],['Onde ficam meus dados?','Na nuvem, no banco de dados da loja. Entre com o mesmo login em outro aparelho e tudo aparece lá. A nuvem no topo mostra se está salvo; clique nela para sincronizar na hora.'],['Os pedidos de exemplo atrapalham?','Apague em Cardápio e ajustes → Apagar pedidos e conversas. Dá para desfazer logo em seguida.'],['O WhatsApp manda mensagem de verdade?','Ainda não: é uma simulação para testar o atendimento. Mandar de verdade exige ligar uma conta do WhatsApp Business.'],['Apaguei algo sem querer','Logo depois de apagar aparece o botão Desfazer embaixo da tela.']].map(q=>`<details class="card"><summary><strong>${q[0]}</strong></summary><p>${q[1]}</p></details>`).join('')}</div>`;
 }
 let tI=-1;
 function tourShow(){
@@ -3028,6 +3049,7 @@ $('main').addEventListener('change',e=>{
  else if(t.id==='pdvNome'){pdv().nome=t.value;save()}
  else if(t.id==='pdvMesa'){pdv().mesa=t.value;save();render()}
  else if(t.id==='pdvObs'){pdv().obs=t.value;save()}
+ else if(t.id==='pdvCupom'){pdv().cupom=t.value;save();pdvTot()}
  else if(t.id==='pdvPag'){pdv().pag=t.value;save()}
  else if(t.id==='psemArq'){const f=t.files?.[0];t.value='';if(f)planilhaSemanal(f)}
  else if(t.id==='relDe'||t.id==='relAte'){if(t.id==='relDe')relDe=t.value;else relAte=t.value;if(relDe&&relAte&&relDe>relAte){const x=relDe;relDe=relAte;relAte=x}render()}
@@ -3065,7 +3087,7 @@ $('main').addEventListener('change',e=>{
  else if(t.id==='lMin'){S.loja.minimo=Math.max(0,+t.value||0);t.value=S.loja.minimo;save()}
  else if(t.id==='lBV'){S.loja.boasVindas=t.value;save()}
 });
-$('main').addEventListener('input',e=>{const t=e.target;if(t.id==='pdvBusca'){pdvBusca=t.value;const pos=t.selectionStart;render();const n=$('pdvBusca');n.focus();n.setSelectionRange(pos,pos)}else if(t.id==='pdvNome'){pdv().nome=t.value;save()}else if(t.id==='pdvObs'){pdv().obs=t.value;save()}else if(t.id==='pdvTel'){pdv().tel=t.value;save()}else if(t.id==='pdvEnd'){pdv().end=t.value;save();pdvEntLimpa()}else if(t.id==='pdvBairro'&&t.tagName==='INPUT'){pdv().bairro=t.value;save();pdvEntLimpa()}else if(t.id==='pdvTx'){pdvEntN++;if(pdvEnt?.calc)pdvEnt=null;pdv().taxa=t.value;save();pdvTot()}else if(t.id==='pdvRef'){pdv().ref=t.value;save()}else if(t.id==='pdvLoc'){pdv().loc=t.value;save();pdvEntLimpa()}});
+$('main').addEventListener('input',e=>{const t=e.target;if(t.id==='pdvBusca'){pdvBusca=t.value;const pos=t.selectionStart;render();const n=$('pdvBusca');n.focus();n.setSelectionRange(pos,pos)}else if(t.id==='pdvNome'){pdv().nome=t.value;save()}else if(t.id==='pdvObs'){pdv().obs=t.value;save()}else if(t.id==='pdvTel'){pdv().tel=t.value;save();pdvTot()}else if(t.id==='pdvEnd'){pdv().end=t.value;save();pdvEntLimpa()}else if(t.id==='pdvBairro'&&t.tagName==='INPUT'){pdv().bairro=t.value;save();pdvEntLimpa()}else if(t.id==='pdvTx'){pdvEntN++;if(pdvEnt?.calc)pdvEnt=null;pdv().taxa=t.value;save();pdvTot()}else if(t.id==='pdvRef'){pdv().ref=t.value;save()}else if(t.id==='pdvLoc'){pdv().loc=t.value;save();pdvEntLimpa()}});
 $('main').addEventListener('toggle',e=>{const ac=e.target.dataset?.ac;if(ac){e.target.open?acAb.add(ac):acAb.delete(ac)}else if(e.target.id==='adCard')adAberto=e.target.open;else if(e.target.dataset?.cacc!=null){const c=e.target.dataset.cacc;e.target.open?catAb.add(c):catAb.delete(c)}},true);
 $('main').addEventListener('keydown',e=>{if(e.key==='Enter'&&['adNome','adPreco'].includes(e.target.id)){e.preventDefault();adNovo();return}if(e.key==='Enter'&&e.target.closest('[data-qbox]')&&e.target.matches('input')){e.preventDefault();e.target.closest('[data-qbox]').querySelector('[data-qadd]').click();return}if(e.key==='Enter'&&['pdvNome','pdvMesa','pdvObs'].includes(e.target.id)){e.preventDefault();e.target.dispatchEvent(new Event('change',{bubbles:true}));if(pdv().itens.length)pdvEnviar()}});
 $('main').addEventListener('submit',e=>{if(e.target.id==='waForm'){e.preventDefault();const i=$('waMsg');enviarMsg(i.value);setTimeout(()=>$('waMsg')?.focus(),0)}});
