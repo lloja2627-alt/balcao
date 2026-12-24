@@ -650,6 +650,10 @@ body:not(.cli) .chips button.on{background:var(--ink);color:#fffdf9;border-color
 .cxL>div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line)}.cxL b{white-space:nowrap}.cxL.cxT{border-top:2px solid var(--line)}
 .cxS{margin-bottom:14px}.cxP{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line);margin-top:8px}.cxP button{min-height:44px}
 .cxG{display:flex!important;align-items:center;gap:10px;min-height:44px;border-top:1px solid var(--line)}.cxG input{width:22px;height:22px;flex:none}.cxG b{margin-left:auto}
+.mtL>div{display:grid;grid-template-columns:44px minmax(0,1fr) 108px;gap:4px 8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.mtL label:first-child{display:grid;place-items:center;width:44px;height:44px;cursor:pointer}.mtL input[type=checkbox]{width:22px;height:22px;min-height:0;margin:0;accent-color:var(--red)}.mtL>div>span{min-width:0;overflow-wrap:anywhere}.mtL .off>span{opacity:.6}.mtL .mtS{grid-template-columns:minmax(0,1fr) auto auto}.mtL .mtS button{min-height:44px}
+.mtV{display:flex;align-items:center;gap:6px;font-weight:600}.mtV input{min-height:44px;min-width:0;text-align:right;font-variant-numeric:tabular-nums}.mtF{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--line);padding-top:10px}.mtF .mtV{width:128px;flex:none}
+.mtA{display:grid;grid-template-columns:minmax(0,1fr) 108px auto;gap:10px;align-items:end}.mtA button{min-height:46px}.mtP{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin-top:10px}.mtP label{flex:1 1 160px}.mtP button{min-height:46px}@media(max-width:560px){.mtA{grid-template-columns:minmax(0,1fr) 108px}.mtA button{grid-column:1/-1}.mtP button{flex:1 1 100%}}
+.mtT{border-top:2px solid var(--line)}.mtT b{font-size:20px}
 /* comanda em papel: só aparece na impressão, e na impressão só ela aparece */
 #cup{display:none}
 @media print{html.imp,html.imp body{background:#fff!important;height:auto!important;margin:0!important;padding:0!important}html.imp body>*{display:none!important}html.imp body>#cup{display:block!important}}
@@ -695,6 +699,7 @@ body.cli #h1Adm,body.gate .pular,body.gate #h1Adm{display:none}
   <a href="#relatorios" data-v="relatorios"><svg class="lic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M7 16v-5M12 16V6M17 16v-8"/></svg><span>Relatórios</span></a>
   <a href="#gastos" data-v="gastos"><svg class="lic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg><span>Gastos</span></a>
   <a href="#caixa" data-v="caixa"><svg class="lic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16v8H4zM6 12l1.5-7h9L18 12M10 16h4M10 8h4"/></svg><span>Caixa</span></a>
+  <a href="#motoboy" data-v="motoboy"><svg class="lic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="17" r="3"/><circle cx="18.5" cy="17" r="3"/><path d="M8.5 17h5l3.5-7h-3M17 10l1.5 4M4 11h6l3 3M14 6h2l1 4"/></svg><span>Motoboy</span></a>
   <a href="#loja" data-v="loja"><svg class="lic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9l1.5-5h13L20 9M4 9h16v2a3 3 0 0 1-5.3 1.9A3 3 0 0 1 12 14a3 3 0 0 1-2.7-1.1A3 3 0 0 1 4 11zM5 13v8h14v-8M10 21v-5h4v5"/></svg><span>Minha loja</span></a>
   <a href="#equipe" data-v="equipe"><svg class="lic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.5c2.2.8 3.5 2.8 3.5 5.5"/></svg><span>Atendentes</span></a>
   <a href="#como-usar" data-v="como-usar" data-also="whatsapp"><svg class="lic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7M12 17.5v.1"/></svg><span>Ajuda</span></a>
@@ -819,7 +824,7 @@ const ehAd=a=>Array.isArray(a)&&typeof a[0]==='string'&&Number.isFinite(a[1]),eh
 const formItem=v=>{const i={...v};i.q=i.q??1;i.preco=i.preco??0;poeNum(i,['q','preco','env']);poeTxt(i,['pid','nome','obs']);poeLista(i,['ad'],ehAd);poeLista(i,['esco'],ehTxt);poeLista(i,['inc'],ehInc);return i};
 function formPedido(v){if(!ehObj(v)||!idOk(v.id)||(v.sbId!=null&&!idOk(v.sbId))||!Array.isArray(v.itens)||!Object.hasOwn(STATUS,v.status))return null;
  const o={...v,itens:v.itens.filter(ehObj).map(formItem)};o.taxa=o.taxa??0;o.desc=o.desc??0;if(!Object.hasOwn(tipoTxt,o.tipo))o.tipo='balcao';
- poeNum(o,['n','t','taxa','desc','km','mesa','prev']);['ag','cr'].forEach(k=>{if(o[k]!==undefined&&!(Number.isFinite(o[k])&&o[k]>0))delete o[k]});poeTxt(o,['mot','cli','tel','pag','bairro','end','ref','loc','cupom','conf','obs','origem']);if(o.pgs!==undefined&&!pgOk(o.pgs)){delete o.pgs;o.pag='A combinar'}if(o.ts!==undefined){o.ts=ehObj(o.ts)?{...o.ts}:{};poeNum(o.ts,Object.keys(o.ts))}return o}
+ poeNum(o,['n','t','taxa','desc','km','mesa','prev']);['ag','cr'].forEach(k=>{if(o[k]!==undefined&&!(Number.isFinite(o[k])&&o[k]>0))delete o[k]});poeTxt(o,['mot','cli','tel','pag','bairro','end','ref','loc','cupom','conf','obs','origem']);if(o.pgs!==undefined&&!pgOk(o.pgs)){delete o.pgs;o.pag='A combinar'}if(o.mb!==undefined){const m=ehObj(o.mb)?o.mb:{};o.mb={...(Number.isFinite(m.v)&&m.v>=0?{v:m.v}:{}),...(m.off?{off:1}:{})};if(!Object.keys(o.mb).length)delete o.mb}if(o.ts!==undefined){o.ts=ehObj(o.ts)?{...o.ts}:{};poeNum(o.ts,Object.keys(o.ts))}return o}
 /* regra de dia e hora de um produto: dias (0 = domingo), h (começo e fim em minutos) e ate (AAAA-MM-DD), todos opcionais */
 const formReg=v=>{if(!ehObj(v))return null;const x={};if(Array.isArray(v.dias)){const d=v.dias.filter(d=>Number.isInteger(d)&&d>=0&&d<7);if(d.length)x.dias=d}
  if(Array.isArray(v.h)&&v.h.length===2&&v.h.every(m=>Number.isInteger(m)&&m>=0&&m<1440)&&v.h[0]!==v.h[1])x.h=[...v.h];if(typeof v.ate==='string'&&/^\d{4}-\d\d-\d\d$/.test(v.ate))x.ate=v.ate;return x};
@@ -831,6 +836,9 @@ const formMesa=v=>{if(!ehObj(v)||!Number.isFinite(v.n))return null;const m={...v
 /* validade, dias e limite de usos são opcionais: o que vem com formato errado some, e o cupom continua valendo sem aquela regra */
 const formCupom=v=>{if(!ehObj(v)||!ehTxt(v.cod))return null;const c={...v};if(c.ate!==undefined&&!/^\d{4}-\d\d-\d\d$/.test(c.ate))delete c.ate;
  if(c.dias!==undefined){c.dias=(Array.isArray(c.dias)?c.dias:[]).filter(d=>Number.isInteger(d)&&d>=0&&d<7);if(!c.dias.length)delete c.dias}if(c.max!==undefined&&!(Number.isInteger(c.max)&&c.max>0))delete c.max;return c};
+/* motoboy: fx são os valores fixos por dia, cada um valendo a partir de uma data; dias guarda só o que foi mudado à mão */
+const formMoto=v=>{if(!ehObj(v))return undefined;const nu=x=>Number.isFinite(x)&&x>=0,dt=x=>ehTxt(x)&&/^\d{4}-\d\d-\d\d$/.test(x),m={fx:(Array.isArray(v.fx)?v.fx:[]).filter(x=>ehObj(x)&&ehTxt(x.de)&&nu(x.v)),dias:{}};
+ for(const [k,d] of Object.entries(ehObj(v.dias)?v.dias:{}))if(dt(k)&&ehObj(d)){const x={};if(nu(d.fixo))x.fixo=d.fixo;const av=(Array.isArray(d.av)?d.av:[]).filter(a=>ehObj(a)&&idOk(a.id)&&nu(a.v)).map(a=>({...a,m:ehTxt(a.m)?a.m:''}));if(av.length)x.av=av;if(Object.keys(x).length)m.dias[k]=x}return m};
 const formBairro=b=>Array.isArray(b)&&ehTxt(b[0])?[b[0],Number.isFinite(+b[1])?+b[1]:0]:null;
 const lista=(v,f)=>Array.isArray(v)?v.map(f).filter(Boolean):undefined;
 /* uma linha da tabela "painel"; undefined = formato errado, ignora */
@@ -841,7 +849,7 @@ function formLinha(k,v){const id=k.slice(2),t=k[0];
  if(t!=='c'||!/^[A-Za-z0-9]{1,40}$/.test(id))return undefined;
  if(id==='ordem')return lista(v,x=>idOk(x)?x:null);if(id==='adics')return lista(v,formAdic);if(id==='mesas')return lista(v,formMesa);if(id==='bairros')return lista(v,formBairro);
  if(id==='catOrd'||id==='gcats')return lista(v,x=>ehTxt(x)?x:null);if(id==='cupons')return lista(v,formCupom);if(id==='socios')return Array.isArray(v)?v:undefined;
- if(id==='loja')return ehObj(v)?v:undefined;return v}
+ if(id==='moto')return formMoto(v);if(id==='loja')return ehObj(v)?v:undefined;return v}
 const seedState=()=>{
  const prods=QUERO.map((x,i)=>({id:'q'+(i+1),cat:x[0],nome:x[1],desc:x[2],preco:x[3],ic:x[4],on:true,ad:[],tipo:x[0]==='Combos'?'combo':'produto',grupos:[],inclui:parseInc(x[5]||'')}));
  return{loja:{nome:'Quero Lanche',tel:'(22) 99950-7427',ramo:'hamburgueria',venda:'ambos',atende:['entrega','retirada'],aberto:true,tempo:'40–55 min',minimo:0,auto:false,boasVindas:'Olá! Sou o atendente automático do {loja}. Como posso ajudar?'},
@@ -2360,6 +2368,72 @@ $('main').addEventListener('click',e=>{const b=e.target.closest('[data-cxpg],[da
  else if(d.cxdiv)abrePag(d.cxdiv,1);
  else{const o=ADM.orders.find(o=>o.id===d.o);if(!o)return;const an=[o.pag,o.pgs];pgPoe(o,d.cxpg);save();render();toast(`Pedido #${o.n} pago com ${d.cxpg}`,()=>{const x=ADM.orders.find(x=>x.id===d.o);if(x)pgPoe(x,...an)})}});
 
+/* ---------- motoboy ----------
+   O que ele recebe no dia: um valor fixo mais a taxa de cada entrega que levou. Só o dono vê.
+   A taxa vem do pedido (o.taxa). Se a loja mudar aqui, fica em o.mb.v; o.mb.off marca entrega que não foi ele que levou.
+   ADM.moto = {fx:[{de,v,em}], dias:{'AAAA-MM-DD':{fixo,av:[{id,v,m}]}}}: av são viagens sem pedido.
+   O pagamento é um gasto comum com g.moto = o dia; apagar o gasto deixa o dia a pagar de novo. */
+const MTP=[['hoje','Hoje'],['ontem','Ontem'],['7','7 dias'],['mes','Este mês'],['data','Escolher datas']];
+let mtPer='hoje',mtDe='',mtAte='',mtPag='Caixa';
+const moto=()=>{const m=ADM.moto||(ADM.moto={});m.fx=m.fx||[];m.dias=m.dias||{};return m},mtRec=d=>{const D=moto().dias;return D[d]||(D[d]={})};
+const mtLimpa=d=>{const D=moto().dias,x=D[d];if(x&&!x.av?.length)delete x.av;if(x&&!Object.keys(x).length)delete D[d]};
+/* o fixo que valia naquele dia; antes do primeiro cadastro vale o primeiro */
+const mtFixo=d=>{const L=[...(ADM.moto?.fx||[])].sort((a,b)=>a.de<b.de?-1:1);return L.length?([...L].reverse().find(x=>x.de<=d)||L[0]).v:0};
+const mtTx=o=>o.mb?.v??(+o.taxa||0),mtVg=n=>n===1?'1 viagem':n+' viagens',mtIn=v=>v.toFixed(2).replace('.',',');
+const mtEnt=()=>ADM.orders.filter(o=>o.tipo==='entrega'&&!o.demo&&!o.naoConta&&o.status!=='cancelado');
+function mtDia(d,os=mtEnt().filter(o=>isoDe(o.t)===d)){const L=os.filter(o=>['saiu','concluido'].includes(o.status)).sort((a,b)=>a.t-b.t),x=ADM.moto?.dias?.[d]||{},av=x.av||[],vai=L.filter(o=>!o.mb?.off),n=vai.length+av.length,
+ tx=cent(vai.reduce((s,o)=>s+mtTx(o),0)+av.reduce((s,a)=>s+a.v,0)),fixo=x.fixo??(n?mtFixo(d):0),G=gastos().filter(g=>g.moto===d),pago=cent(G.reduce((s,g)=>s+g.v,0)),tot=cent(fixo+tx);
+ return{d,L,av,n,tx,fixo,tot,pago,falta:cent(tot-pago),esp:os.length-L.length,sem:gastos().filter(g=>!g.moto&&g.cat==='Motoboy'&&isoDe(g.t)===d).reduce((s,g)=>s+g.v,0)}}
+function mtFaixa(){const h=hojeISO(),t=d0(),menos=n=>{const x=new Date(t);x.setDate(x.getDate()-n);return isoDe(x)};
+ if(mtPer==='ontem')return[menos(1),menos(1)];if(mtPer==='7')return[menos(6),h];if(mtPer==='mes')return[h.slice(0,8)+'01',h];
+ if(mtPer==='data'){const b=mtAte&&mtAte<h?mtAte:h,a=mtDe||menos(6);return[a<b?a:b,b]}return[h,h]}
+function mtLista(){const [a,b]=mtFaixa(),m={};mtEnt().forEach(o=>{const d=isoDe(o.t);if(d>=a&&d<=b)(m[d]=m[d]||[]).push(o)});
+ for(const d of [...Object.keys(ADM.moto?.dias||{}),...gastos().map(g=>g.moto).filter(Boolean),...(a===b?[a]:[])])if(d>=a&&d<=b)m[d]=m[d]||[];
+ return Object.keys(m).sort().reverse().map(d=>mtDia(d,m[d]))}
+const mtKpis=R=>{const s=k=>cent(R.reduce((t,x)=>t+x[k],0)),dias=R.filter(x=>x.fixo>0).length,falta=cent(R.reduce((t,x)=>t+Math.max(0,x.falta),0)),pago=s('pago');
+ return `<div class="kpi"><span>A pagar</span><b id="mtFalta">${brl(falta)}</b><small>${pago?`já foram pagos ${brl(pago)}`:'fixo mais as taxas'}</small></div><div class="kpi"><span>Viagens</span><b>${s('n')}</b></div><div class="kpi"><span>Soma das taxas</span><b>${brl(s('tx'))}</b></div><div class="kpi"><span>Valor fixo</span><b>${brl(s('fixo'))}</b><small>${dias===1?'1 dia':dias+' dias'}</small></div>`};
+const mtCab=R=>`<h3>${ddmm(isoT(R.d))}, ${DIAS[new Date(isoT(R.d)).getDay()]}</h3><span class="note">${mtVg(R.n)}${R.pago&&R.falta<.005?', pago':''}</span><b>${brl(R.tot)}</b>`;
+const mtConta=R=>`<div class="cxL">${cxLin(`Taxas de ${mtVg(R.n)}`,'+ '+brl(R.tx))}</div><div class="cxL mtT">${cxLin('Total do dia',brl(R.tot))}${R.pago?cxLin('Já lançado em Gastos','− '+brl(R.pago)):''}${R.pago&&R.falta>=.005?cxLin('Falta pagar',brl(R.falta)):''}</div>
+ ${R.falta>=.005?`${R.sem?`<p class="note" style="margin:8px 0 0">Já existe em Gastos ${brl(R.sem)} de Motoboy neste dia. Se for este pagamento, não lance de novo.</p>`:''}<div class="mtP"><label>Pago com<select data-mtpag>${gOps(gPags(),mtPag)}</select></label><button type="button" class="p" data-mtgasto="${R.d}">Lançar ${brl(R.falta)} em Gastos</button></div>`
+  :R.falta<=-.005?`<p class="note" style="margin:8px 0 0">Foram lançados ${brl(-R.falta)} a mais que o total. Corrija em <a href="#gastos">Gastos</a>.</p>`:R.pago?'<p class="note" style="margin:8px 0 0">Pagamento lançado em Gastos. Para desfazer, apague o gasto lá.</p>':''}`;
+function mtCard(R,um){const d=R.d;return `<details class="card gacc" data-mtd="${d}" ${um?'open':acAt('mt:'+d)}><summary>${mtCab(R)}</summary><div class="gaccB">
+ ${R.L.length||R.av.length?`<div class="mtL">${R.L.map(o=>{const x=`do pedido ${esc(o.n)}, ${esc(o.cli)}`;return `<div class="${o.mb?.off?'off':''}"><label><input type="checkbox" data-mton="${esc(o.id)}" ${o.mb?.off?'':'checked'} aria-label="O motoboy levou a entrega ${x}"></label><span><b>#${esc(o.n)} ${esc(o.cli)}</b><small class="gmeta">${esc([o.bairro,o.km&&kmTxt(o.km)].filter(Boolean).join(', '))}</small></span><label class="mtV">R$<input inputmode="decimal" data-mtv="${esc(o.id)}" value="${mtIn(mtTx(o))}" ${o.mb?.off?'disabled':''} autocomplete="off" aria-label="Taxa ${x}"></label></div>`}).join('')}
+  ${R.av.map(a=>`<div class="mtS"><span><b>${esc(a.m||'Viagem sem pedido')}</b>${a.m?'<small class="gmeta">Viagem sem pedido</small>':''}</span><b>${brl(a.v)}</b><button type="button" class="g" data-mtdel="${esc(a.id)}" aria-label="Apagar a viagem ${esc(a.m||'sem pedido')}">Apagar</button></div>`).join('')}</div>`:'<p class="note" style="margin:0">Nenhuma entrega saiu neste dia.</p>'}
+ ${R.esp?`<p class="note" style="margin:0">${R.esp===1?'1 entrega ainda não saiu. Ela entra':R.esp+' entregas ainda não saíram. Elas entram'} na conta quando você marcar Saiu para entrega em <a href="#pedidos">Pedidos</a>.</p>`:''}
+ <details class="gsoc" ${acAt('mtav:'+d)}><summary style="min-height:44px;display:flex;align-items:center">+ Viagem sem pedido no painel</summary><form class="mtA" data-mtav novalidate><label>O que foi (opcional)<input name="m" maxlength="60" placeholder="Ex.: buscar pão" autocomplete="off"></label><label>Taxa (R$)<input name="v" inputmode="decimal" placeholder="0,00" autocomplete="off"></label><button type="submit" class="g">Adicionar</button></form></details>
+ <label class="mtF"><span>Valor fixo deste dia</span><span class="mtV">R$<input inputmode="decimal" data-mtfixo value="${mtIn(R.fixo)}" autocomplete="off"></span></label>
+ <div class="cxE" role="alert" data-mterr></div><div data-mtc>${mtConta(R)}</div></div></details>`}
+function vMotoboy(){const R=mtLista(),F=mtFaixa(),um=F[0]===F[1],fx=ADM.moto?.fx?.length,v=mtFixo(hojeISO());
+ return `<div class="h2row"><div><h2>Motoboy</h2><p class="note" style="margin:6px 0 0">O fixo do dia mais a taxa de cada entrega.</p></div>
+  <div style="display:grid;gap:8px;justify-items:end"><div class="seg per" role="group" aria-label="Período">${MTP.map(([k,t])=>`<button type="button" data-mtper="${k}" aria-pressed="${k===mtPer}">${t}</button>`).join('')}</div>
+  ${mtPer==='data'?`<div class="relDatas"><label>De<input type="date" id="mtDe" max="${hojeISO()}" value="${F[0]}"></label><label>Até<input type="date" id="mtAte" max="${hojeISO()}" value="${F[1]}"></label></div>`:''}</div></div>
+ <div class="kpis" id="mtK">${mtKpis(R)}</div>
+ <details class="card gacc" style="margin-top:0" ${fx?acAt('mtfx'):'open'}><summary><h3>Valor fixo por dia</h3><b>${fx?brl(v):'Falta preencher'}</b></summary><form class="cxF" id="mtFx" novalidate style="margin-top:8px"><label>Quanto ele ganha por dia, fora as taxas? (R$)<input id="mtFxV" inputmode="decimal" placeholder="0,00" autocomplete="off" value="${fx?mtIn(v):''}" aria-describedby="mtFxE"></label><p class="note" style="margin:0">Entra nos dias em que ele fez alguma viagem.${fx?' Se mudar, o novo valor vale de hoje em diante.':''}</p><div id="mtFxE" role="alert" class="cxE"></div><button type="submit" class="${fx?'g':'p'}">Salvar valor fixo</button></form></details>
+ ${R.length?`${R.some(x=>x.L.length)?'<p class="note" style="margin:16px 0 0">A taxa vem do pedido. Se pagar outro valor ao motoboy, mude aqui: o total do cliente não muda. Desmarque a entrega que ele não levou.</p>':''}${R.map(x=>mtCard(x,um)).join('')}`:'<div class="card empty" style="margin-top:14px">Nenhuma entrega neste período.</div>'}`}
+/* atualiza só as contas, para não tirar o cursor de quem está passando de uma taxa para a outra */
+function mtRe(d){const C=document.querySelector(`[data-mtd="${d}"]`);if(!C)return;const R=mtDia(d);C.querySelector('summary').innerHTML=mtCab(R);C.querySelector('[data-mtc]').innerHTML=mtConta(R);const f=C.querySelector('[data-mtfixo]');if(f!==document.activeElement)f.value=mtIn(R.fixo);$('mtK').innerHTML=mtKpis(mtLista())}
+$('main').addEventListener('change',e=>{if(view!=='motoboy'||!dono())return;const t=e.target,s=t.dataset;
+ if(t.id==='mtDe'||t.id==='mtAte'){if(t.id==='mtDe')mtDe=t.value;else mtAte=t.value;render();$(t.id)?.focus();return}
+ if('mtpag' in s){mtPag=t.value;return}
+ const C=t.closest('[data-mtd]');if(!C)return;const d=C.dataset.mtd,er=C.querySelector('[data-mterr]'),ruim=()=>{er.textContent='Escreva só o valor, como 7,00.';t.setAttribute('aria-invalid','true')},bom=()=>{er.textContent='';t.removeAttribute('aria-invalid')};
+ if(s.mton||s.mtv){const o=ADM.orders.find(x=>x.id===(s.mton||s.mtv));if(!o){render();toast('Esse pedido foi apagado em outro aparelho');return}const m={...o.mb};
+  if(s.mton){if(t.checked)delete m.off;else m.off=1;const l=t.closest('.mtL>div');l.classList.toggle('off',!t.checked);l.querySelector('[data-mtv]').disabled=!t.checked}
+  /* campo vazio volta para a taxa do pedido */
+  else{const v=t.value.trim()?cxNum(t.value):+o.taxa||0;if(v===null)return ruim();bom();if(v===(+o.taxa||0))delete m.v;else m.v=v;t.value=mtIn(v)}
+  if(Object.keys(m).length)o.mb=m;else delete o.mb;save();mtRe(d)}
+ else if('mtfixo' in s){const v=t.value.trim()?cxNum(t.value):undefined;if(v===null)return ruim();bom();const x=mtRec(d);if(v===undefined)delete x.fixo;else x.fixo=v;mtLimpa(d);save();t.value=mtIn(mtDia(d).fixo);mtRe(d)}});
+$('main').addEventListener('submit',e=>{const f=e.target;if(f.id!=='mtFx'&&!('mtav' in f.dataset))return;e.preventDefault();if(!dono())return;
+ if(f.id==='mtFx'){const v=cxNum($('mtFxV').value);if(v===null){$('mtFxE').textContent='Escreva só o valor, como 50,00. Se ele não tem fixo, escreva 0.';$('mtFxV').setAttribute('aria-invalid','true');$('mtFxV').focus();return}
+  const m=moto(),h=hojeISO(),bk=m.fx,u=bk.at(-1);/* corrigir no mesmo dia troca o valor; mudar em outro dia não mexe nos dias já passados */
+  m.fx=!u?[{de:'0000-00-00',v,em:h}]:u.em===h?[...bk.slice(0,-1),{...u,v}]:[...bk,{de:h,v,em:h}];acAb.delete('mtfx');save();render();toast(`Valor fixo: ${brl(v)} por dia`,()=>{moto().fx=bk});return}
+ const C=f.closest('[data-mtd]'),d=C.dataset.mtd,er=C.querySelector('[data-mterr]'),v=cxNum(f.elements.v.value);if(v===null){er.textContent='Escreva a taxa da viagem, como 7,00.';f.elements.v.setAttribute('aria-invalid','true');f.elements.v.focus();return}
+ const x=mtRec(d),a={id:uid(),v,m:f.elements.m.value.trim()};(x.av=x.av||[]).push(a);acAb.add('mt:'+d);save();render();toast(`Viagem de ${brl(v)} adicionada`,()=>{const y=mtRec(d);y.av=(y.av||[]).filter(z=>z.id!==a.id);mtLimpa(d)})});
+$('main').addEventListener('click',e=>{const b=e.target.closest('[data-mtper],[data-mtdel],[data-mtgasto]');if(!b||!dono())return;const s=b.dataset;
+ if(s.mtper){mtPer=s.mtper;render();document.querySelector(`[data-mtper="${s.mtper}"]`)?.focus();return}
+ if(s.mtgasto){const d=s.mtgasto,R=mtDia(d);if(R.falta<.005){render();return}
+  const g={id:uid(),t:isoT(d,new Date().setHours(12,0,0,0)),item:'Motoboy '+ddmm(isoT(d)),v:R.falta,cat:'Motoboy',pag:mtPag,cr:Date.now(),moto:d};gastos().push(g);save();render();toast(`${g.item}: ${brl(g.v)} lançado em Gastos`,()=>{ADM.gastos=gastos().filter(x=>x.id!==g.id)});return}
+ const d=b.closest('[data-mtd]').dataset.mtd,x=mtRec(d),a=(x.av||[]).find(z=>z.id===s.mtdel);if(!a)return;x.av=x.av.filter(z=>z!==a);mtLimpa(d);save();render();toast('Viagem apagada',()=>{const y=mtRec(d);(y.av=y.av||[]).push(a)})});
+
 /* ---------- relatórios ---------- */
 let periodo='7',DL=null,rel=null;
 const PER=[['hoje','Hoje'],['ontem','Ontem'],['7','7 dias'],['30','30 dias'],['tudo','Tudo'],['data','Escolher datas']];
@@ -2778,6 +2852,9 @@ const GUIA=[
  {v:'caixa',t:'Fechar o caixa',d:'Confira se o dinheiro da gaveta bate com as vendas.',
   p:['No começo do dia, toque em Abrir caixa e escreva quanto tem na gaveta.','Venda normalmente. Pedido em dinheiro entra na conta quando você marca como concluído.','Se tirar ou colocar dinheiro, anote em Colocar ou tirar dinheiro.','No fim do dia, conte a gaveta, escreva o total e toque em Fechar caixa. O painel mostra se bateu, faltou ou sobrou.'],
   dica:'Compra lançada em Gastos com "Caixa" é descontada. Se não saiu da gaveta, desmarque na tela do caixa.'},
+ {v:'motoboy',t:'Pagar o motoboy',d:'O painel soma o fixo do dia com a taxa de cada entrega.',
+  p:['Na primeira vez, escreva o valor fixo por dia e toque em Salvar.','Cada entrega que saiu aparece com a taxa do pedido. Mude o valor se pagar outro ao motoboy, ou desmarque se não foi ele que levou.','Fez uma viagem que não é de pedido? Toque em Viagem sem pedido no painel.','Confira o total do dia e toque em Lançar em Gastos quando pagar.'],
+  dica:'Escolha 7 dias ou Escolher datas para ver quanto falta pagar no período.'},
  {v:'editar',t:'Ajustar cardápio e loja',d:'Tudo o que o cliente vê sai daqui.',
   p:['Novo produto: foto, nome, descrição, categoria e preço.','Em Editar, o preço de promoção entra e sai sozinho nos dias e horas marcados. Ali também dá para vender um produto só em alguns dias, como um combo só de terça.','Em Adicionais, no alto da tela, ficam os ingredientes extras (bacon, ovo, cheddar): troque o preço, desligue o que acabou e escolha em quais categorias cada um aparece.','Novo combo: dê um preço e diga o que o cliente escolhe (ex.: Lanche: X-Burger, X-Salada · Bebida: Coca, Guaraná). O app mostra quanto ele economiza.','Cada categoria (Lanches, Porções, Bebidas, Combos...) tem o seu cadastro rápido: nome, descrição ou tamanho, preço e Adicionar. Em Bebidas há sugestões prontas, como Refrigerante lata 350 ml.','Crie novas categorias pelas sugestões (Sobremesas, Pastéis, Açaí...) ou escrevendo o nome.','Use Duplicar para criar um item parecido rapidinho. Renomeie e reordene as categorias com ↑ ↓.','Acabou um item? Desligue a chave Disponível: ele aparece como "Esgotado hoje" e volta sozinho amanhã cedo. Embaixo dele você marca outra hora, ou deixa até você ligar.','Em Minha loja, Horário de funcionamento, marque os dias e as horas para a loja abrir e fechar sozinha.','Troque nome da loja, tempo de entrega, pedido mínimo e a mensagem do robô.','Cadastre os bairros com a taxa de cada um.','Crie cupons: % de desconto, valor em reais ou frete grátis, com valor mínimo. Em Vale para, escolha o pedido todo ou um item só.'],
   dica:'Mudou de ramo ou quer começar de novo? Toque em Refazer cadastro da loja. O botão Aberto/Fechado no topo liga e desliga os pedidos na hora.'}
@@ -2950,8 +3027,8 @@ const rodapeHtml=l=>`<div><p><b>${esc(l.razao||l.nome)}</b>${l.doc?`<br>${l.doc.
  <nav aria-label="Informações legais">${Object.entries(LEGAIS).map(([k,t])=>`<a href="#${k}"${view===k?' aria-current="page"':''}>${t}</a>`).join('')}</nav>
  <p>Fotos ilustrativas. Tem alergia? Fale com a loja antes de pedir.</p>
  <p>Ilustrações: Fluent Emoji 3D, © Microsoft, licença MIT. Foto do hambúrguer: Renee Comet, National Cancer Institute (domínio público). Fotos de bebidas: <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.pt-br" target="_blank" rel="noopener">CC BY-SA 3.0</a>, com fundo recortado. Fotos de porções: Adobe Stock.</p></div>`;
-const TIT={...LEGAIS,inicio:'Início',pedidos:'Pedidos',balcao:'Balcão',mesas:'Mesas',editar:'Cardápio',cardapio:'Cardápio',relatorios:'Relatórios',gastos:'Gastos',caixa:'Caixa',loja:'Minha loja',equipe:'Atendentes',whatsapp:'WhatsApp','como-usar':'Ajuda'};
-const VIEWS={privacidade:vLegal,termos:vLegal,trocas:vLegal,inicio:vInicio,loja:vLoja,cardapio:vCardapio,balcao:vBalcao,pedidos:vPedidos,whatsapp:vWhats,mesas:vMesas,relatorios:vRel,gastos:vGastos,caixa:vCaixa,equipe:vEquipe,editar:vEditar,'como-usar':vComo};
+const TIT={...LEGAIS,inicio:'Início',pedidos:'Pedidos',balcao:'Balcão',mesas:'Mesas',editar:'Cardápio',cardapio:'Cardápio',relatorios:'Relatórios',gastos:'Gastos',caixa:'Caixa',motoboy:'Motoboy',loja:'Minha loja',equipe:'Atendentes',whatsapp:'WhatsApp','como-usar':'Ajuda'};
+const VIEWS={privacidade:vLegal,termos:vLegal,trocas:vLegal,inicio:vInicio,loja:vLoja,cardapio:vCardapio,balcao:vBalcao,pedidos:vPedidos,whatsapp:vWhats,mesas:vMesas,relatorios:vRel,gastos:vGastos,caixa:vCaixa,motoboy:vMotoboy,equipe:vEquipe,editar:vEditar,'como-usar':vComo};
 function render(){nuvem();
  gate();const fora=gated();
  if(S===ADM&&!fora&&!veTela(view)){view=telaInicial();history.replaceState(null,'','#'+view)}
