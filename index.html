@@ -888,7 +888,9 @@ const bebSemente=A=>{if(!A||A.bebBase)return false;A.bebBase=1;if(A.loja.ramo&&A
  for(const [id,nome,preco,re] of BEBPAD)if(!A.prods.some(p=>re.test(norm(p.nome+' '+(p.desc||'')))))A.prods.push({id:'beb-'+id,cat:'Bebidas',nome,desc:'',preco,ic:'bebida',on:true,ad:[],tipo:'produto',grupos:[],inclui:[]});
  return true};
 let cart=[],view='cardapio',catSel='Todas',chatTel=Object.keys(S.chats)[0]||'11 95555-0105',mesaSel=null,filtro='todos';
-const save=()=>{if(S!==ADM)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}syAgenda();pubAgenda()};
+/* o dono saiu da conta: nada mais grava neste aparelho até a página recarregar */
+let saindo=false;
+const save=()=>{if(S!==ADM||saindo)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}syAgenda();pubAgenda()};
 const ADM=S;let CS=null;
 /* ===== Supabase (versão do GitHub Pages). Preencha url e key (chave anon/publishable). ===== */
 const SB_CFG={url:'https://hzxxdheumrhmwdnhpkhv.supabase.co',key:'sb_publishable_zHZFb_lclfZOpO__jnoU4Q_YClwbR6b',slug:'quero-lanche'};
@@ -1354,7 +1356,7 @@ async function syRoda(){const sb=SBC,loja=LOJA_ID,T=()=>sb.from('painel');
  for(const [L,novo] of [[muda,false],[novos,true]])for(let i=0;i<L.length;i+=200)if(!await envia(L.slice(i,i+200),novo))return false;
  syEm=Date.now();sySalva();syMostra(recusa?'recusa':'ok');const env=syResumo(idos);if(env&&!recusa&&!mudou.length)nuvAviso('Salvo na nuvem',env+'.');
  if(ADM.pubHash!==pubSig())pubAgenda();return true}
-const sySalva=()=>{try{localStorage.setItem(KEY,JSON.stringify(ADM))}catch(e){}};
+const sySalva=()=>{if(saindo)return;try{localStorage.setItem(KEY,JSON.stringify(ADM))}catch(e){}};
 function syRender(){const a=document.activeElement,id=a?.closest?.('#main')&&a.id,v=a?.value,y=scrollY;render();const n=id&&$(id);if(n){if('value' in n&&n.type!=='checkbox'&&n.type!=='radio')n.value=v;n.focus({preventScroll:true})}if(scrollY!==y)scrollTo(0,y)}
 const syVolta=()=>{if(SB_USER&&!LOJA_ID)sbAdmin();else confPapel().then(()=>syAgenda(300))};
 addEventListener('online',syVolta);addEventListener('focus',syVolta);
@@ -1426,7 +1428,17 @@ function sbLogin(){const sb=SBC;if(!sb)return;
  $('lgF').onsubmit=async e=>{e.preventDefault();$('lgOk').disabled=true;const {error}=await sb.auth.signInWithPassword({email:$('lgE').value.trim(),password:$('lgS').value});$('lgOk').disabled=false;
   if(error){$('lgErr').textContent='Não deu para entrar: confira o e-mail e a senha.';return}$('dlg').close();toast('Pronto! Os pedidos do link vão chegar aqui.');sbAdmin()};
  $('dlg').showModal()}
-async function sbSair(){const sb=SBC;if(!sb)return;const foi=await sync();if(!dono())return saiAtendente(sb,foi?'Você saiu da conta.':'Você saiu sem internet. O que faltou enviar vai para o banco quando você entrar de novo neste aparelho.',foi);try{await sb.auth.signOut({scope:'local'})}catch(e){}SB_USER=null;PAPEL=null;AV=new Map();avEm=0;LOJA_ID=null;SB_CHK=true;if(sbCanal){try{sb.removeChannel(sbCanal)}catch(e){}sbCanal=null}render();toast('Você saiu da conta')}
+/* tudo o que está neste aparelho já está no banco? Se faltar algo (sem internet, recusa ou exclusão pendente), a cópia daqui fica */
+const syTudoLa=()=>{if(!syPronto()||sySt!=='ok'||(ADM.exc||[]).length)return false;const m=syTudo(),B=ADM.sync.base;
+ for(const [k,v] of m)if(B[k]!==marca(v))return false;for(const k in B)if(B[k]!=='-'&&!m.has(k))return false;return true};
+async function sbSair(){const sb=SBC;if(!sb)return;const foi=await sync();if(!dono())return saiAtendente(sb,foi?'Você saiu da conta.':'Você saiu sem internet. O que faltou enviar vai para o banco quando você entrar de novo neste aparelho.',foi);
+ /* ao sair, o tempo do Desfazer acaba: apaga já do banco os pedidos que o dono excluiu */
+ if((ADM.exc||[]).length){ADM.exc.forEach(x=>{x.t=0});await excluiPend()}
+ const la=foi&&(syTudoLa()||await sync()&&syTudoLa());
+ try{const {error}=await sb.auth.signOut({scope:'local'});if(error)throw error}catch(e){try{Object.keys(localStorage).filter(k=>/^sb-.*-auth-token/.test(k)).forEach(k=>localStorage.removeItem(k))}catch(x){}}
+ /* nome, telefone e endereço dos clientes não ficam no aparelho de quem saiu; no próximo login voltam do banco */
+ if(la){saindo=true;SB_USER=null;clearTimeout(syT);try{localStorage.removeItem(KEY);localStorage.removeItem('balcao-papel');sessionStorage.setItem('balcao-aviso','Você saiu da conta.')}catch(e){}location.reload();return}
+ SB_USER=null;PAPEL=null;AV=new Map();avEm=0;LOJA_ID=null;SB_CHK=true;if(sbCanal){try{sb.removeChannel(sbCanal)}catch(e){}sbCanal=null}render();toast('Você saiu, mas algo ainda não foi para o banco. Uma cópia ficou neste aparelho até você entrar de novo.')}
 const sbBanner=()=>SB_ON&&S===ADM?(SB_USER?`<div class="sbon"><span><i></i>${pode('pedidos')?'Recebendo pedidos do link automaticamente. ':''}<span class="syTxt">${syTxt()}</span></span><button type="button" class="g" id="sbSair">Sair da conta</button></div>`:`<div class="sbon off"><span>Entre na sua conta para os pedidos do link entrarem sozinhos aqui.</span><button type="button" class="p" id="sbEntrar">Entrar</button></div>`):'';
 let pubAutoOff=false,pubTimer=0,ARTP=null;
 const artP=()=>ARTP||(ARTP=Promise.race([Promise.resolve(window.claude?.use?.('artifact')).then(a=>a||null),new Promise(r=>setTimeout(()=>r(null),15000))]).catch(()=>null).then(a=>{if(!a)ARTP=null;return a}));
@@ -1839,7 +1851,7 @@ function abrirSacola(){if(enviando)return;
   ${!cart.some(i=>S.prods.find(p=>p.id===i.pid)?.cat==='Bebidas')&&S.prods.some(p=>p.cat==='Bebidas'&&vende(p))?'<button type="button" class="y" data-bebsug="1">Que tal uma bebida? Ver bebidas</button>':''}
   <div id="cTotais">${totais(o)}</div>
   ${falta>0?`<div class="note">Faltam ${brl(falta)} para o pedido mínimo.</div>`:''}${podePedir()?'':'<div class="note">A loja está fechada agora.'+(horFrase(S.loja)?' '+horFrase(S.loja)+'.':'')+'</div>'}<div class="note" id="cErr" role="alert"></div>
-  <p class="note lgpd" style="margin:0">Usamos seus dados só para preparar, entregar e avisar sobre este pedido. Ao pedir, você concorda com os <a href="#termos" target="_blank">Termos de uso</a>. Veja também a <a href="#privacidade" target="_blank">Política de privacidade</a>.</p></div>
+  <p class="note lgpd" style="margin:0">Usamos seus dados para preparar, entregar e avisar sobre este pedido e para o controle de vendas da loja. Ao pedir, você concorda com os <a href="#termos" target="_blank">Termos de uso</a>. Veja também a <a href="#privacidade" target="_blank">Política de privacidade</a>.</p></div>
   <div class="mf"><button type="button" class="g" id="dlgX">Continuar comprando</button><button type="button" class="p" id="enviar" ${trava()?'disabled':''}>Fazer pedido</button></div>`};
  const keep=()=>{const g=i=>$(i)?.value;f.nome=g('cNome')??f.nome;f.tel=g('cTel')??f.tel;f.end=g('cEnd')??f.end;f.ref=g('cRef')??f.ref;f.bairro=g('cBairro')??f.bairro;f.pag=document.querySelector('#dlg input[name=cPag]:checked')?.value??f.pag;f.troco=g('cTroco')??f.troco;f.cupom=g('cCupom')??f.cupom;if($('cAgH')){f.agD=+g('cAgD');f.ag=+g('cAgH')||0}};
  /* redesenha a sacola sem tirar o foco de quem usa teclado ou leitor de tela */
@@ -3062,7 +3074,7 @@ $('main').addEventListener('change',async e=>{const id=e.target.dataset?.eqon;if
 /* ---------- render e eventos ---------- */
 /* ---------- dados legais, privacidade, termos e trocas ----------
    Mudou o que o site guarda, para onde envia ou por quanto tempo? Mude também o texto daqui e a data. */
-const LEG_DATA='23 de dezembro de 2026';
+const LEG_DATA='28 de dezembro de 2026';
 /* CNPJ (também o novo, com letras) ou CPF: devolve formatado, ou '' se os dígitos não conferem */
 const docFmt=t=>{const d=String(t||'').toUpperCase().replace(/[^0-9A-Z]/g,''),val=c=>c.charCodeAt(0)-48,dv=s=>{const r=s%11;return r<2?0:11-r};
  if(/^(.)\1+$/.test(d))return '';
@@ -3084,19 +3096,22 @@ const LEGTXT={
  <li><b>Localização do aparelho:</b> só se você tocar em Enviar minha localização. Serve para achar o endereço.</li>
  <li><b>Itens, observações e forma de pagamento:</b> para preparar e cobrar o pedido. Não pedimos número de cartão nem senha.</li>
  <li><b>Nota e comentário:</b> só se você avaliar o pedido. Servem para a loja melhorar, e só ela vê.</li></ul>
- <p>Usamos esses dados para atender o pedido que você fez e para cumprir obrigações da lei (artigo 7º, incisos II e V, da LGPD). Não vendemos seus dados e não usamos para propaganda.</p>
+ <p>Usamos esses dados para atender o pedido que você fez e para cumprir obrigações da lei (artigo 7º, incisos II e V, da LGPD).</p>
+ <p>A loja também usa os pedidos nos relatórios dela: quanto vendeu, o que mais sai e quais clientes mais compram ou voltaram. É para cuidar do próprio negócio (legítimo interesse, artigo 7º, inciso IX, da LGPD), e você pode pedir para ficar de fora. Não vendemos seus dados e não usamos para propaganda.</p>
  <h3>Quem recebe os dados</h3><ul>
- <li>A equipe da loja, para preparar e entregar.</li>
- <li>Supabase, que guarda os pedidos em servidores nos Estados Unidos.</li>
+ <li>A equipe da loja e quem faz a entrega, para preparar e levar o pedido.</li>
+ <li>Supabase, que guarda os pedidos a serviço da loja.</li>
  <li>WhatsApp, quando você envia a mensagem do pedido à loja ou recebe avisos.</li>
  <li>OpenStreetMap, que recebe só o endereço ou o ponto no mapa para medir a distância, sem seu nome nem telefone.</li>
  <li>Google Maps, se você ou a loja abrir a localização no mapa.</li>
  <li>GitHub, que hospeda esta página e registra dados técnicos do acesso, como o endereço IP.</li></ul>
+ <h3>Dados fora do Brasil</h3><p>Os pedidos ficam em servidores do Supabase nos Estados Unidos, porque é lá que funciona o banco de dados deste cardápio. Eles ficam lá pelo mesmo tempo em que a loja guarda o pedido. A conexão é protegida, e só a loja e a equipe dela veem os pedidos, com login e senha. A loja continua responsável pelos seus dados, e seus direitos são os mesmos.</p>
  <h3>Por quanto tempo guardamos</h3><p>Os pedidos ficam guardados para o controle da loja e as obrigações da lei. Hoje eles não são apagados sozinhos depois de um prazo. Você pode pedir para apagar seus dados quando quiser. Só fica o que a lei obrigar a guardar.</p>
  <h3>Cookies</h3><p>Este cardápio não usa cookies, anúncios nem ferramentas que seguem você pela internet. O navegador guarda a sacola e o último pedido só enquanto a aba está aberta, para o cardápio funcionar. Para o botão Pedir de novo, ele também guarda neste aparelho os itens e as observações dos seus últimos 5 pedidos, por até 6 meses. Essa lista não tem nome, telefone nem endereço, não é enviada para ninguém e você apaga quando quiser, no próprio cardápio. Por isso não há aviso de cookies.</p>
+ <h3>Crianças e adolescentes</h3><p>O pedido deve ser feito por um adulto. Se você tem menos de 18 anos, peça junto com seu responsável. Se uma criança enviou dados por aqui, o responsável pode pedir para apagar.</p>
  <h3>Seus direitos</h3><p>Você pode pedir para saber quais dados temos, corrigir, receber uma cópia, apagar ou reclamar do uso. É de graça, por ${legContato(l)}. Se não resolver, procure a <a href="https://www.gov.br/anpd/pt-br" target="_blank" rel="noopener">ANPD</a>.</p>`,
  termos:l=>`<p>Este cardápio é de ${legQuem(l)}. Ao fazer um pedido aqui, você concorda com estes termos.</p>
- <h3>Pedido</h3><ul><li>Antes de enviar, a sacola mostra os itens, a taxa de entrega, o desconto e o total. Confira e corrija o que precisar.</li>
+ <h3>Pedido</h3><ul><li>Se você tem menos de 18 anos, faça o pedido com seu responsável.</li><li>Antes de enviar, a sacola mostra os itens, a taxa de entrega, o desconto e o total. Confira e corrija o que precisar.</li>
  <li>O pedido vale quando a loja aceita. Se faltar algum item ou o endereço ficar fora da área de entrega, a loja avisa e combina com você.</li>
  <li>Preencha seus dados certinho: com endereço ou telefone errado, a entrega pode não chegar.</li></ul>
  <h3>Preço e pagamento</h3><ul><li>Os preços estão em reais. A taxa de entrega aparece antes de enviar ou, quando o mapa não acha o endereço, é combinada com a loja.</li>
